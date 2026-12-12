@@ -1,0 +1,151 @@
+using BaseLib.Abstracts;
+using BaseLib.Utils;
+using EudenThePrince.EudenThePrinceCode.Audio;
+using EudenThePrince.EudenThePrinceCode.Enums;
+using EudenThePrince.EudenThePrinceCode.Powers;
+using EudenThePrince.EudenThePrinceCode.Visuals;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Rooms;
+
+namespace EudenThePrince.EudenThePrinceCode.Dragons;
+
+/// <summary>
+/// Dragon Energy and shapeshifting.
+/// <list type="bullet">
+/// <item>Dragon Energy goes from 0 to 100% and is kept between fights. Relics fill it. None is gained while Shapeshifted.</item>
+/// <item>Shapeshifting takes 50% of it, discards the hand and gives a full Shapeshift Gauge (the amount of
+/// <see cref="ShapeshiftedPower"/>), along with the Dragon's two cards.</item>
+/// <item>HP loss (<see cref="Patches.ShapeshiftHpPatch"/>) and the Dragon's cards drain the gauge. At 0, the Prince reverts
+/// and the Dragon's cards leave combat.</item>
+/// </list>
+/// </summary>
+public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
+{
+    public const int MaxEnergy = 100;
+    public const int EnergyCost = 50;
+    public const int MaxGauge = 100;
+
+    /// <summary>Dragon Haste gives fractions of a %: the energy is saved in hundredths.</summary>
+    private const int Unit = 100;
+
+    /// <summary>How long the Prince's Transform plays before the dragon takes his place.</summary>
+    private const float TransformDelay = 0.8f;
+
+    private static readonly SavedSpireField<Player, int> SavedEnergy = new(() => 0, "DragonEnergy");
+
+    // ── Dragon Energy ────────────────────────────────────────────────────────
+
+    /// <summary>The player's Dragon Energy, in %.</summary>
+    public static decimal Energy(Player player) => SavedEnergy.Get(player) / (decimal)Unit;
+
+    public static void GainEnergy(Player player, decimal percent)
+    {
+        if (player.Creature.HasPower<ShapeshiftedPower>()) return;
+        percent *= 1m + player.Creature.GetPowerAmount<DragonHastePower>() / 100m;
+        SetEnergy(player, Energy(player) + percent);
+    }
+
+    private static void SetEnergy(Player player, decimal percent) =>
+        SavedEnergy.Set(player, (int)(Math.Clamp(percent, 0m, MaxEnergy) * Unit));
+
+    // ── Shapeshifting ────────────────────────────────────────────────────────
+
+    public static bool CanShapeshift(Player player) =>
+        CombatManager.Instance.IsInProgress
+        && player.Creature.IsAlive
+        && player.PlayerCombatState?.Phase == PlayerTurnPhase.Play
+        && !player.Creature.HasPower<ShapeshiftedPower>()
+        && Energy(player) >= EnergyCost
+        && DragonPile.DragonsOf(player).Count > 0;
+
+    public static async Task Shapeshift(PlayerChoiceContext choiceContext, Player player, DragonCard dragon)
+    {
+        var creature = player.Creature;
+        if (creature.CombatState is not { } combat) return;
+
+        SetEnergy(player, Energy(player) - EnergyCost);
+        ShapeshiftMusic.Start(player);
+        await CreatureCmd.TriggerAnim(creature, "shapeshift", TransformDelay);
+        ShapeshiftVisuals.Show(creature, dragon);
+
+        if (PileType.Hand.GetPile(player).Cards.ToList() is { Count: > 0 } hand)
+            await CardCmd.Discard(choiceContext, hand);
+
+        var power = await PowerCmd.Apply<ShapeshiftedPower>(choiceContext, creature, MaxGauge, creature, null);
+        if (power == null)
+        {
+            // Combat just ended
+            EndVisuals(player);
+            return;
+        }
+        power.SetDragon(dragon);
+        await CardPileCmd.AddGeneratedCardsToCombat(dragon.CreateSkills(combat), PileType.Hand, player);
+    }
+
+    /// <summary>Back to normal, once the power is gone.</summary>
+    public static async Task Revert(Player player)
+    {
+        EndVisuals(player);
+        if (!CombatManager.Instance.IsInProgress || player.PlayerCombatState == null) return;
+        var skills = player.PlayerCombatState.AllCards.Where(DragonKeywords.IsDragonSkill).ToList();
+        if (skills.Count > 0) await CardPileCmd.RemoveFromCombat(skills);
+    }
+
+    private static void EndVisuals(Player player)
+    {
+        ShapeshiftVisuals.Revert(player.Creature);
+        ShapeshiftMusic.Stop(player);
+    }
+
+    /// <summary>The powers are dropped without any notice when combat ends.</summary>
+    public override Task AfterCombatEnd(CombatRoom room)
+    {
+        foreach (var player in room.CombatState.Players) EndVisuals(player);
+        return Task.CompletedTask;
+    }
+
+    // ── Dragon Pile ──────────────────────────────────────────────────────────
+
+    /// <summary>Right after the deck is copied into the Draw Pile, before anything can be drawn.</summary>
+    public static void MoveDragonsToPile(Player player)
+    {
+        if (DragonPile.For(player) is not { } pile || player.PlayerCombatState == null) return;
+        foreach (var dragon in player.PlayerCombatState.DrawPile.Cards.OfType<DragonCard>().ToList())
+        {
+            dragon.RemoveFromCurrentPile(silent: true);
+            pile.AddInternal(dragon, silent: true);
+        }
+    }
+
+    // ── Dragon Ability and Dragon Ultimate ───────────────────────────────────
+
+    public override bool ShouldPlay(CardModel card, AutoPlayType autoPlayType) =>
+        !DragonKeywords.IsDragonSkill(card) || card.Owner.Creature.GetPowerAmount<ShapeshiftedPower>() > 0;
+
+    public override CardLocation ModifyCardPlayResultLocation(CardModel card, bool isAutoPlay, ResourceInfo resources,
+        CardLocation cardLocation)
+    {
+        if (!card.Keywords.Contains(DragonKeywords.DragonAbility)) return cardLocation;
+        // Copies that vanish and Exhausted cards still do
+        if (cardLocation.pileType is PileType.None or PileType.Exhaust) return cardLocation;
+        return cardLocation with { pileType = PileType.Hand, position = CardPilePosition.Top };
+    }
+
+    public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
+    {
+        var card = cardPlay.Card;
+        // Replays are part of the same use
+        if (cardPlay.PlayIndex < cardPlay.PlayCount - 1) return;
+        if (card.Owner.Creature.GetPower<ShapeshiftedPower>() is not { } power) return;
+
+        if (card.Keywords.Contains(DragonKeywords.DragonUltimate))
+            await power.Drain(power.Amount);
+        else if (card is IDragonAbility ability)
+            await power.Drain(ability.GaugeCost);
+    }
+}

@@ -1,0 +1,31 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://EudenThePrince/images/char_select/background.png" id="1_background"]
+[ext_resource type="Texture2D" path="res://EudenThePrince/images/char_select/euden.png" id="2_euden"]
+[ext_resource type="Script" path="res://EudenThePrince/scenes/screen_fit.gd" id="3_fit"]
+
+[node name="CharSelectBgEuden" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("1_background")
+script = ExtResource("3_fit")
+cover = true
+picture_point = Vector2(0.5, 0.35)
+
+[node name="Euden" type="TextureRect" parent="."]
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("2_euden")
+script = ExtResource("3_fit")
+height_share = 1.08
+picture_point = Vector2(0.5, 0.53)
+screen_point = Vector2(0.63, 0.5)

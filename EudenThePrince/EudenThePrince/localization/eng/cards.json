@@ -1,0 +1,16 @@
+{
+  "EUDENTHEPRINCE-STRIKE_PRINCE.title": "Strike",
+  "EUDENTHEPRINCE-STRIKE_PRINCE.description": "Deal {Damage:diff()} damage.",
+  "EUDENTHEPRINCE-DEFEND_PRINCE.title": "Defend",
+  "EUDENTHEPRINCE-DEFEND_PRINCE.description": "Gain {Block:diff()} [gold]Block[/gold].",
+  "EUDENTHEPRINCE-BLAZING_CIRCLET.title": "Blazing Circlet",
+  "EUDENTHEPRINCE-BLAZING_CIRCLET.description": "Deal {Damage:diff()} damage to ALL enemies.\nApply {BurnPower:diff()} [gold]Burn[/gold] to ALL enemies.",
+  "EUDENTHEPRINCE-EXALTED_FIRE.title": "Exalted Fire",
+  "EUDENTHEPRINCE-EXALTED_FIRE.description": "Deal {Damage:diff()} damage.\nApply {BurnPower:diff()} [gold]Burn[/gold].",
+  "EUDENTHEPRINCE-WINDWYRMS_CLAW.title": "Windwyrm's Claw",
+  "EUDENTHEPRINCE-WINDWYRMS_CLAW.description": "[gold]Dragon Ability[/gold]: {Gauge}.\nDeal {Damage:diff()} damage.",
+  "EUDENTHEPRINCE-TORNADO_TAIL.title": "Tornado Tail",
+  "EUDENTHEPRINCE-TORNADO_TAIL.description": "Deal {CalculatedDamage:diff()} damage to ALL enemies.\nBonus damage scales with the remaining Shapeshift Gauge.",
+  "EUDENTHEPRINCE-MIDGARDSORMR.title": "Midgardsormr",
+  "EUDENTHEPRINCE-MIDGARDSORMR.description": "[gold]Dragon Ability[/gold]: Windwyrm's Claw{IfUpgraded:show:+|}.\n[gold]Dragon Ultimate[/gold]: Tornado Tail{IfUpgraded:show:+|}."
+}

@@ -1,0 +1,19 @@
+{
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.title": "The Prince",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.titleObject": "The Prince",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.shortTitle": "The Prince",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.className": "Euden",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.description": "The Dragonblood Prince from Alberia.\nCan count on the support of his many friends and pactbound Dragons in battle.",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.pronounSubject": "he",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.pronounObject": "him",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.possessiveAdjective": "his",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.pronounPossessive": "his",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.goldMonologue": "TODO",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.eventDeathPrevention": "TODO",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.aromaPrinciple": "TODO",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.cardsModifierTitle": "The Prince Cards",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.cardsModifierDescription": "The Prince's cards will now appear in rewards and shops.",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.banter.alive.endTurnPing": "TODO",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.banter.dead.endTurnPing": "TODO",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.unlockText": "Play a single run with [gold]{Prerequisite}[/gold] to unlock this character."
+}

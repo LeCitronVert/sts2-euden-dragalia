@@ -1,0 +1,159 @@
+using EudenThePrince.EudenThePrinceCode.Overdrive;
+using EudenThePrince.EudenThePrinceCode.Powers;
+using Godot;
+using HarmonyLib;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
+
+namespace EudenThePrince.EudenThePrinceCode.Visuals;
+
+/// <summary>
+/// An enemy's revealed Overdrive Gauge, after Dragalia Lost's: a thinner bar under the right part of its health bar, with
+/// "OVERDRIVE!" over its bottom edge. During a Break, it's full and blue, and says "BREAK!" (tools/build_gauge_words.py).
+/// The powers and the name move down to make room for it.
+/// </summary>
+public static class OverdriveBar
+{
+    private const string NodeName = "EudenOverdriveBar";
+    private const string FillName = "Fill";
+    private const string WordName = "Word";
+
+    private static readonly Color Frame = new("0a1a2e");
+    private static readonly Color Track = new("465058");
+
+    // Under the 16 px high health bar
+    private const float Top = 16f;
+    private const float Height = 12f;
+    private const float Border = 2f;
+    /// <summary>Where the gauge starts, as a part of the health bar's width.</summary>
+    private const float Start = 0.17f;
+    private const float RightInset = 3f;
+
+    private const float WordTop = 5f;
+    private const float WordHeight = 27f;
+    /// <summary>Space right of the word, as a part of the gauge's width.</summary>
+    private const float WordRightGap = 0.13f;
+    /// <summary>On small enemies, the word shrinks to this part of the gauge's width.</summary>
+    private const float MaxWordWidth = 0.8f;
+
+    /// <summary>How far the powers and the name move down.</summary>
+    private const float Room = 30f;
+
+    private const float TweenSeconds = 0.25f;
+
+    private static readonly AccessTools.FieldRef<NPowerContainer, Vector2?> PowersPositionRef =
+        AccessTools.FieldRefAccess<NPowerContainer, Vector2?>("_originalPosition");
+
+    private static Texture2D? _overdriveFill;
+    private static Texture2D? _breakFill;
+
+    public static void Refresh(Creature enemy)
+    {
+        if (OverdriveGauges.Of(enemy) is not { } gauge) return;
+        if (NCombatRoom.Instance?.GetCreatureNode(enemy) is not { } node) return;
+        if (Find<NHealthBar>(node)?.HpBarContainer is not { } container) return;
+
+        var bar = container.GetNodeOrNull<Control>(NodeName);
+        if (bar == null)
+        {
+            bar = Create(container);
+            MakeRoom(node);
+        }
+
+        var isBroken = enemy.HasPower<BreakPower>();
+        var fill = bar.GetNode<TextureRect>($"Track/{FillName}");
+        fill.Texture = isBroken
+            ? _breakFill ??= Gradient("8fdcff", "3c8cf0", "7fd0ff")
+            : _overdriveFill ??= Gradient("f6d766", "ee9c48", "f8cf6a");
+        var ratio = isBroken ? 1f : (float)(gauge.Value / gauge.Max);
+        fill.CreateTween().TweenProperty(fill, "anchor_right", ratio, TweenSeconds);
+
+        SetWord(bar.GetNode<TextureRect>(WordName), isBroken ? "break" : "overdrive",
+            container.Size.X * (1f - Start) - RightInset);
+    }
+
+    private static Control Create(Control container)
+    {
+        var bar = new ColorRect
+        {
+            Name = NodeName,
+            Color = Frame,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            AnchorLeft = Start,
+            AnchorRight = 1f,
+            OffsetTop = Top,
+            OffsetRight = -RightInset,
+            OffsetBottom = Top + Height,
+        };
+        var track = new ColorRect
+        {
+            Name = "Track",
+            Color = Track,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            AnchorRight = 1f,
+            AnchorBottom = 1f,
+            OffsetLeft = Border,
+            OffsetTop = Border,
+            OffsetRight = -Border,
+            OffsetBottom = -Border,
+        };
+        track.AddChild(new TextureRect
+        {
+            Name = FillName,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.Scale,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            AnchorRight = 1f,
+            AnchorBottom = 1f,
+        });
+        bar.AddChild(track);
+        bar.AddChild(new TextureRect
+        {
+            Name = WordName,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            AnchorLeft = 1f,
+            AnchorRight = 1f,
+        });
+        container.AddChild(bar);
+        // Behind the HP number, which is taller than the health bar
+        container.MoveChild(bar, 0);
+        return bar;
+    }
+
+    private static void SetWord(TextureRect word, string name, float gaugeWidth)
+    {
+        word.Texture = GD.Load<Texture2D>(Path.Join(MainFile.ResPath, "images", "gauge", $"{name}.png"));
+        var size = word.Texture.GetSize();
+        var width = Math.Min(WordHeight * size.X / size.Y, gaugeWidth * MaxWordWidth);
+        word.OffsetRight = -gaugeWidth * WordRightGap;
+        word.OffsetLeft = word.OffsetRight - width;
+        word.OffsetTop = WordTop;
+        word.OffsetBottom = WordTop + width * size.Y / size.X;
+    }
+
+    private static void MakeRoom(Node creatureNode)
+    {
+        var down = new Vector2(0f, Room);
+        if (Find<NPowerContainer>(creatureNode) is { } powers)
+        {
+            // It goes back to this one whenever its powers change
+            if (PowersPositionRef(powers) is { } position) PowersPositionRef(powers) = position + down;
+            powers.Position += down;
+        }
+        if (Find<NCreatureStateDisplay>(creatureNode)?.GetNodeOrNull<Control>("%NameplateContainer") is { } name)
+            name.Position += down;
+    }
+
+    private static GradientTexture2D Gradient(string left, string middle, string right) => new()
+    {
+        Gradient = new Gradient { Offsets = [0f, 0.5f, 1f], Colors = [new Color(left), new Color(middle), new Color(right)] },
+        Width = 128,
+        Height = 1,
+    };
+
+    private static T? Find<T>(Node node) where T : Node =>
+        node as T ?? node.GetChildren().Select(Find<T>).FirstOrDefault(found => found != null);
+}

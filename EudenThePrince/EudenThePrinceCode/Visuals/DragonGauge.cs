@@ -1,0 +1,268 @@
+using EudenThePrince.EudenThePrinceCode.Dragons;
+using EudenThePrince.EudenThePrinceCode.Powers;
+using Godot;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Context;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.Nodes.HoverTips;
+using MegaCrit.Sts2.Core.Nodes.Relics;
+using MegaCrit.Sts2.Core.Runs;
+
+namespace EudenThePrince.EudenThePrinceCode.Visuals;
+
+/// <summary>
+/// The local player's Dragon Gauge, after Dragalia Lost's: the Dragon's portrait, grey until it can be clicked to
+/// shapeshift, with a bar of two segments of 50% on its left. The bar shows the Dragon Energy, then the Shapeshift Gauge
+/// (gold) while Shapeshifted, with the Poison damage to come in red. Under the relics, in combat only.
+/// </summary>
+public sealed class DragonGauge
+{
+    private static readonly Color Frame = new("0a1c3c");
+    private static readonly Color Border = new("dfe6f2");
+    private static readonly Color ReadyBorder = new("ffd65a");
+    private static readonly Color PortraitBack = new("14213a");
+    private static readonly Color Track = new("1b3a55");
+    private static readonly Color FullSegment = new("bfe6ff");
+    private static readonly Color PartialSegment = new("4a8ff0");
+    private static readonly Color ShapeshiftSegment = new("ffc94a");
+    private static readonly Color Forecast = new("ff2a2a");
+
+    private static readonly Vector2 Size = new(150f, 118f);
+    private static readonly Rect2 Bar = new(0f, 0f, 26f, 118f);
+    private static readonly Rect2 Portrait = new(30f, 0f, 120f, 118f);
+    private const float BarInset = 5f;
+    private const float SegmentGap = 6f;
+    private const float PortraitInset = 5f;
+    /// <summary>The frame's cut corner, at the top right.</summary>
+    private const float Cut = 28f;
+
+    // Where it goes: under the relics, but never too far down (it then covers them instead)
+    private const float LeftOffset = 12f;
+    private const float VerticalGap = 8f;
+    private const float RelicRowHeight = 68f;
+    private const int MaxRowsAbove = 4;
+
+    private const string GreyscaleShader = """
+        shader_type canvas_item;
+        uniform float grey : hint_range(0.0, 1.0) = 1.0;
+        void fragment() {
+            float light = dot(COLOR.rgb, vec3(0.299, 0.587, 0.114));
+            COLOR.rgb = mix(COLOR.rgb, vec3(light), grey);
+        }
+        """;
+
+    /// <summary>The middle of the gauge on screen: Dragons fly there.</summary>
+    public static Vector2 ScreenCenter { get; private set; }
+
+    /// <param name="Value">The bar, in %.</param>
+    /// <param name="Forecast">The part of it about to be lost, in %.</param>
+    private readonly record struct State(decimal Value, int Forecast, bool IsShapeshifted, bool IsReady, DragonCard? Dragon);
+
+    public Control Root { get; }
+
+    private readonly NRelicInventory _relics;
+    private readonly Polygon2D _portrait;
+    private readonly ShaderMaterial _portraitMaterial;
+    private readonly TextureRect _element;
+    private readonly Label _label;
+    private State _state;
+
+    public DragonGauge(NRelicInventory relics)
+    {
+        _relics = relics;
+        Root = new Control
+        {
+            Name = "EudenDragonGauge",
+            Size = Size,
+            Visible = false,
+            // Placed by hand, even if the parent is a container
+            TopLevel = true,
+            MouseFilter = Control.MouseFilterEnum.Stop,
+        };
+
+        _portraitMaterial = new ShaderMaterial { Shader = new Shader { Code = GreyscaleShader } };
+        _portrait = new Polygon2D { Polygon = Octagon(Portrait, PortraitInset + 2f), Material = _portraitMaterial };
+        Root.AddChild(_portrait);
+
+        _element = new TextureRect
+        {
+            Position = new Vector2(Portrait.Position.X - 8f, Size.Y - 28f),
+            Size = new Vector2(34f, 34f),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        Root.AddChild(_element);
+
+        _label = new Label
+        {
+            Position = new Vector2(Portrait.Position.X, Size.Y - 34f),
+            Size = new Vector2(Portrait.Size.X - 10f, 26f),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        _label.AddThemeFontSizeOverride("font_size", 20);
+        _label.AddThemeColorOverride("font_outline_color", Frame);
+        _label.AddThemeConstantOverride("outline_size", 8);
+        Root.AddChild(_label);
+
+        Root.Draw += Draw;
+        Root.GuiInput += OnGuiInput;
+        Root.MouseEntered += ShowHoverTips;
+        Root.MouseExited += () => NHoverTipSet.Remove(Root);
+    }
+
+    private static Player? LocalPlayer => LocalContext.GetMe(RunManager.Instance.DebugOnlyGetState());
+
+    // ── State ────────────────────────────────────────────────────────────────
+
+    /// <summary>Every frame.</summary>
+    public void Update()
+    {
+        if (!GodotObject.IsInstanceValid(Root) || !GodotObject.IsInstanceValid(_relics)) return;
+
+        var player = CombatManager.Instance.IsInProgress ? LocalPlayer : null;
+        var isVisible = player != null && IsUsedBy(player);
+        if (Root.Visible != isVisible)
+        {
+            Root.Visible = isVisible;
+            if (!isVisible) NHoverTipSet.Remove(Root);
+        }
+        if (!isVisible) return;
+
+        Root.GlobalPosition = TargetPosition();
+        ScreenCenter = Root.GlobalPosition + Size / 2f;
+
+        var state = Read(player!);
+        if (state != _state)
+        {
+            _state = state;
+            Refresh();
+        }
+        // These pulse
+        else if (state.IsReady || state.Forecast > 0)
+        {
+            Root.QueueRedraw();
+        }
+    }
+
+    /// <summary>The Prince, or anybody else who got a Dragon or some Dragon Energy.</summary>
+    private static bool IsUsedBy(Player player) =>
+        player.Character is Character.EudenThePrince || Shapeshifting.Energy(player) > 0m
+        || DragonPile.DragonsOf(player).Count > 0;
+
+    private static State Read(Player player)
+    {
+        var dragon = DragonPile.DragonsOf(player).FirstOrDefault();
+        if (player.Creature.GetPower<ShapeshiftedPower>() is { } power)
+        {
+            var poison = player.Creature.GetPower<PoisonPower>()?.CalculateTotalDamageNextTurn() ?? 0;
+            return new State(power.Amount, Math.Min(poison, power.Amount), true, false, dragon);
+        }
+        return new State(Shapeshifting.Energy(player), 0, false, CanClick(player), dragon);
+    }
+
+    private static bool CanClick(Player player) =>
+        Shapeshifting.CanShapeshift(player)
+        && !CombatManager.Instance.PlayerActionsDisabled
+        && !CombatManager.Instance.IsPlayerReadyToEndTurn(player);
+
+    private void Refresh()
+    {
+        _label.Text = $"{Math.Floor(_state.Value)}%";
+        Root.MouseDefaultCursorShape = _state.IsReady ? Control.CursorShape.PointingHand : Control.CursorShape.Arrow;
+
+        _portrait.Visible = _element.Visible = _state.Dragon != null;
+        if (_state.Dragon is { } dragon)
+        {
+            _portrait.Texture = GD.Load<Texture2D>(dragon.GaugePortraitPath);
+            // The whole image over the frame's square
+            var scale = _portrait.Texture.GetSize() / Portrait.Size;
+            _portrait.UV = _portrait.Polygon.Select(point => (point - Portrait.Position) * scale).ToArray();
+            _element.Texture = GD.Load<Texture2D>(dragon.ElementIconPath);
+        }
+        _portraitMaterial.SetShaderParameter("grey", _state.IsReady || _state.IsShapeshifted ? 0f : 1f);
+        Root.QueueRedraw();
+    }
+
+    private Vector2 TargetPosition()
+    {
+        var rect = _relics.GetGlobalRect();
+        var maxBottom = rect.Position.Y + MaxRowsAbove * RelicRowHeight * _relics.GetGlobalTransform().Scale.Y;
+        return new Vector2(rect.Position.X + LeftOffset, Math.Min(rect.End.Y, maxBottom) + VerticalGap);
+    }
+
+    // ── Mouse ────────────────────────────────────────────────────────────────
+
+    private void OnGuiInput(InputEvent input)
+    {
+        if (input is not InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false }) return;
+        Root.AcceptEvent();
+        if (LocalPlayer is not { } player || !CanClick(player)) return;
+        NHoverTipSet.Remove(Root);
+        RunManager.Instance.ActionQueueSynchronizer.RequestEnqueue(new ShapeshiftAction(player));
+    }
+
+    private void ShowHoverTips()
+    {
+        if (LocalPlayer is not { } player) return;
+        var key = _state.IsShapeshifted ? "EUDENTHEPRINCE-SHAPESHIFT_GAUGE" : "EUDENTHEPRINCE-DRAGON_GAUGE";
+        var description = new LocString("static_hover_tips", $"{key}.description");
+        description.Add("Cost", Shapeshifting.EnergyCost);
+        List<IHoverTip> tips = [new HoverTip(new LocString("static_hover_tips", $"{key}.title"), description)];
+        tips.AddRange(DragonPile.DragonsOf(player).Select(dragon => HoverTipFactory.FromCard(dragon)));
+        NHoverTipSet.CreateAndShow(Root, tips)?.SetGlobalPosition(Root.GlobalPosition + new Vector2(0f, Size.Y + 8f));
+    }
+
+    // ── Drawing ──────────────────────────────────────────────────────────────
+
+    private static float Pulse => 0.5f + 0.5f * Mathf.Sin(Time.GetTicksMsec() / 1000f * 5f);
+
+    private static Vector2[] Octagon(Rect2 rect, float inset)
+    {
+        var (left, top) = rect.Position + new Vector2(inset, inset);
+        var (right, bottom) = rect.End - new Vector2(inset, inset);
+        // Keeps the cut's edge parallel and at the same distance
+        var cut = Cut - inset * 0.6f;
+        return [new(left, top), new(right - cut, top), new(right, top + cut), new(right, bottom), new(left, bottom)];
+    }
+
+    private void Draw()
+    {
+        Root.DrawColoredPolygon(Octagon(Portrait, 0f), Frame);
+        Root.DrawColoredPolygon(Octagon(Portrait, PortraitInset),
+            _state.IsReady ? Border.Lerp(ReadyBorder, 0.4f + 0.6f * Pulse) : Border);
+        Root.DrawColoredPolygon(Octagon(Portrait, PortraitInset + 2f), PortraitBack);
+
+        Root.DrawRect(Bar, Frame);
+        // From the bottom up
+        DrawSegment(0);
+        DrawSegment(1);
+    }
+
+    private void DrawSegment(int index)
+    {
+        const float segmentPercent = Shapeshifting.MaxEnergy / 2f;
+        var height = (Bar.Size.Y - 2f * BarInset - SegmentGap) / 2f;
+        var bottom = Bar.End.Y - BarInset - index * (height + SegmentGap);
+        var left = Bar.Position.X + BarInset;
+        var width = Bar.Size.X - 2f * BarInset;
+
+        // Part of the segment below a value of the whole bar
+        float Filled(float value) => Math.Clamp((value - index * segmentPercent) / segmentPercent, 0f, 1f);
+        void Fill(float from, float to, Color color)
+        {
+            if (to > from) Root.DrawRect(new Rect2(left, bottom - height * to, width, height * (to - from)), color);
+        }
+
+        var value = (float)_state.Value;
+        var filled = Filled(value);
+        var kept = Filled(value - _state.Forecast);
+        Fill(0f, 1f, Track);
+        Fill(0f, filled, _state.IsShapeshifted ? ShapeshiftSegment : filled >= 1f ? FullSegment : PartialSegment);
+        Fill(kept, filled, Forecast.Lerp(ShapeshiftSegment, 0.5f * Pulse));
+    }
+}

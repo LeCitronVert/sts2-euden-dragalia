@@ -1,0 +1,92 @@
+extends "res://EudenThePrince/scenes/dl_model_sprite.gd"
+## The Prince. Animations play on his AnimationPlayer (BaseLib finds it and plays them by trigger name).
+## While shapeshifted he's hidden, and the dragon shown in his place plays the same animations.
+
+## Where each of the texture's expressions is, from the default one (same numbers as in the dl-model viewer).
+const FACES := {
+	1: Vector2(2, -1), 2: Vector2(0, 0), 3: Vector2(1, 0), 4: Vector2(2, 0), 5: Vector2(3, 0),
+	6: Vector2(0, 1), 7: Vector2(1, 1), 8: Vector2(2, 1), 9: Vector2(3, 1),
+}
+const DEFAULT_FACE := 2
+## Expression during an animation, when it isn't the default one.
+const ANIMATION_FACES := { &"hit": 5, &"hit_heavy": 5, &"die": 5 }
+
+const FADE := 0.2
+
+@export var shows_sword := true
+
+@onready var _sword: Node3D = $Viewport/Model/Skeleton3D/WeaponR/Sword
+
+var _face_materials: Array[ShaderMaterial] = []
+var _dragon: Sprite2D
+var _fade: Tween
+
+
+func _ready() -> void:
+	super()
+	_sword.visible = shows_sword
+	animations.current_animation_changed.connect(_on_animation_changed)
+	animations.animation_started.connect(_on_animation_started)
+
+
+func set_face(face: int) -> void:
+	for material in _face_materials:
+		material.set_shader_parameter(&"uv_offset", FACES[face] * 0.25)
+
+
+## Shows a dragon (a scene with dragon_visuals.gd) in the Prince's place, until revert().
+func shapeshift(dragon_scene: PackedScene) -> void:
+	_remove_dragon()
+	_dragon = dragon_scene.instantiate()
+	add_child(_dragon)
+	# At its own size, standing where the Prince stands
+	_dragon.scale /= scale
+	_dragon.position = feet_position() - _dragon.feet_position() * _dragon.scale
+	_dragon.animations.play(&"shapeshift")
+	_dragon.modulate.a = 0.0
+	_fade_to(0.0, 1.0)
+
+
+func revert() -> void:
+	if _dragon == null:
+		return
+	_fade_to(1.0, 0.0)
+	_fade.chain().tween_callback(_remove_dragon)
+
+
+func _fade_to(prince_alpha: float, dragon_alpha: float) -> void:
+	if _fade != null:
+		_fade.kill()
+	_fade = create_tween().set_parallel()
+	_fade.tween_property(self, "self_modulate:a", prince_alpha, FADE)
+	_fade.tween_property(_dragon, "modulate:a", dragon_alpha, FADE)
+
+
+func _remove_dragon() -> void:
+	if _fade != null:
+		_fade.kill()
+		_fade = null
+	if _dragon != null:
+		_dragon.queue_free()
+		_dragon = null
+	self_modulate.a = 1.0
+
+
+func _on_material_applied(material_name: String, material: ShaderMaterial) -> void:
+	if material_name in ["mtEyeCH", "mtMouthCH"]:
+		_face_materials.append(material)
+
+
+func _on_animation_changed(animation: StringName) -> void:
+	if animation != &"":
+		set_face(ANIMATION_FACES.get(animation, DEFAULT_FACE))
+
+
+# The dragon goes back to idle by itself: its animations don't have the same length.
+func _on_animation_started(animation: StringName) -> void:
+	if _dragon == null or animation == default_animation:
+		return
+	if animation == &"die":
+		revert()
+	else:
+		_dragon.play_like(animation)

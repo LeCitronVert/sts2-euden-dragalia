@@ -1,0 +1,23 @@
+{
+  "EUDENTHEPRINCE-BURN_POWER.title": "Burn",
+  "EUDENTHEPRINCE-BURN_POWER.description": "Each time this creature hits with an attack, it takes damage equal to its amount of Burn, then loses 1 Burn.",
+  "EUDENTHEPRINCE-BURN_POWER.smartDescription": "Each time this creature hits with an attack, it takes [blue]{Amount}[/blue] damage, then loses 1 Burn.",
+  "EUDENTHEPRINCE-DRAGON_MASTERY_POWER.title": "Dragon Mastery",
+  "EUDENTHEPRINCE-DRAGON_MASTERY_POWER.description": "Boosts the efficiency of [gold]Dragon Ability[/gold] and [gold]Dragon Ultimate[/gold] cards.",
+  "EUDENTHEPRINCE-DRAGON_MASTERY_POWER.smartDescription": "Boosts the efficiency of [gold]Dragon Ability[/gold] and [gold]Dragon Ultimate[/gold] cards by [blue]{Amount}%[/blue].",
+  "EUDENTHEPRINCE-DRAGON_HASTE_POWER.title": "Dragon Haste",
+  "EUDENTHEPRINCE-DRAGON_HASTE_POWER.description": "Increases the Dragon Energy you gain.",
+  "EUDENTHEPRINCE-DRAGON_HASTE_POWER.smartDescription": "Gain [blue]{Amount}%[/blue] more Dragon Energy.",
+  "EUDENTHEPRINCE-GAUGE_SHREDDER_POWER.title": "Gauge Shredder",
+  "EUDENTHEPRINCE-GAUGE_SHREDDER_POWER.description": "Dealing damage to an enemy reveals their Overdrive Gauge. Every ally's unblocked attack damage reduces that gauge, and yours even more. When it reaches 0, the enemy is stunned and enters [gold]Break[/gold], taking double damage until it recovers. Elites and Bosses resist Gauge Shredding, but take triple damage in [gold]Break[/gold].",
+  "EUDENTHEPRINCE-GAUGE_SHREDDER_POWER.smartDescription": "Dealing damage to an enemy reveals their Overdrive Gauge. Every ally's unblocked attack damage reduces that gauge, and yours by [blue]{Amount}%[/blue] more. When it reaches 0, the enemy is stunned and enters [gold]Break[/gold], taking double damage until it recovers. Elites and Bosses resist Gauge Shredding, but take triple damage in [gold]Break[/gold].",
+  "EUDENTHEPRINCE-GAUGE_PUNISHER_POWER.title": "Gauge Punisher",
+  "EUDENTHEPRINCE-GAUGE_PUNISHER_POWER.description": "Deals more damage to enemies in [gold]Break[/gold].",
+  "EUDENTHEPRINCE-GAUGE_PUNISHER_POWER.smartDescription": "Deals [blue]{Amount}%[/blue] more damage to enemies in [gold]Break[/gold].",
+  "EUDENTHEPRINCE-BREAK_POWER.title": "Break",
+  "EUDENTHEPRINCE-BREAK_POWER.description": "Stunned. Takes multiplied damage until it recovers.",
+  "EUDENTHEPRINCE-BREAK_POWER.smartDescription": "Stunned. Takes [blue]{Multiplier}[/blue] times as much damage until it recovers.",
+  "EUDENTHEPRINCE-SHAPESHIFTED_POWER.title": "Shapeshifted",
+  "EUDENTHEPRINCE-SHAPESHIFTED_POWER.description": "Transformed into a Dragon! HP loss drains your Shapeshift Gauge instead. When it gets to 0 or less, revert to your normal form.",
+  "EUDENTHEPRINCE-SHAPESHIFTED_POWER.smartDescription": "Transformed into [gold]{Dragon}[/gold]! HP loss drains your Shapeshift Gauge ([blue]{Amount}%[/blue]) instead. When it gets to 0 or less, revert to your normal form."
+}

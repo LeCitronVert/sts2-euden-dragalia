@@ -1,0 +1,25 @@
+using BaseLib.Patches.Content;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Models;
+
+namespace EudenThePrince.EudenThePrinceCode.Enums;
+
+/// <summary>The dragons' keywords. What they do is in <see cref="Dragons.Shapeshifting"/>.</summary>
+public static class DragonKeywords
+{
+    /// <summary>Costs part of the Shapeshift Gauge and returns to the hand. Written in the description, with its cost.</summary>
+    [CustomEnum, KeywordProperties(AutoKeywordPosition.None)]
+    public static CardKeyword DragonAbility;
+
+    /// <summary>Costs the whole Shapeshift Gauge.</summary>
+    [CustomEnum, KeywordProperties(AutoKeywordPosition.Before)]
+    public static CardKeyword DragonUltimate;
+
+    /// <summary>Starts combat in the Dragon Pile, can only be shapeshifted into.</summary>
+    [CustomEnum, KeywordProperties(AutoKeywordPosition.Before)]
+    public static CardKeyword Dragon;
+
+    /// <summary>Cards that only exist while Shapeshifted.</summary>
+    public static bool IsDragonSkill(CardModel card) =>
+        card.Keywords.Contains(DragonAbility) || card.Keywords.Contains(DragonUltimate);
+}

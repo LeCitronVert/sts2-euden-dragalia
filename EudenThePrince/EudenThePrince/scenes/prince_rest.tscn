@@ -1,0 +1,39 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://EudenThePrince/scenes/prince_model.tscn" id="1_model"]
+
+[node name="PrinceRest" type="Node2D"]
+
+[node name="ControlRoot" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+
+[node name="Visuals" parent="ControlRoot" instance=ExtResource("1_model")]
+position = Vector2(0, -173)
+scale = Vector2(0.925, 0.925)
+default_animation = &"rest"
+shows_sword = false
+
+[node name="Hitbox" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = -140.0
+offset_top = -295.0
+offset_right = 140.0
+offset_bottom = 210.0
+
+[node name="ThoughtBubbleRight" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 120.0
+offset_top = -230.0
+offset_right = 120.0
+offset_bottom = -230.0
+
+[node name="ThoughtBubbleLeft" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = -120.0
+offset_top = -230.0
+offset_right = -120.0
+offset_bottom = -230.0
