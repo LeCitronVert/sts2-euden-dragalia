@@ -1,6 +1,7 @@
 using BaseLib.Abstracts;
 using BaseLib.Utils;
 using EudenThePrince.EudenThePrinceCode.Audio;
+using EudenThePrince.EudenThePrinceCode.Cards;
 using EudenThePrince.EudenThePrinceCode.Enums;
 using EudenThePrince.EudenThePrinceCode.Powers;
 using EudenThePrince.EudenThePrinceCode.Visuals;
@@ -19,9 +20,10 @@ namespace EudenThePrince.EudenThePrinceCode.Dragons;
 /// <list type="bullet">
 /// <item>Dragon Energy goes from 0 to 100% and is kept between fights. Relics fill it. None is gained while Shapeshifted.</item>
 /// <item>Shapeshifting takes 50% of it, discards the hand and gives a full Shapeshift Gauge (the amount of
-/// <see cref="ShapeshiftedPower"/>), along with the Dragon's two cards.</item>
+/// <see cref="ShapeshiftedPower"/>), along with the Dragon's two cards and <see cref="CancelShapeshift"/>. Until he reverts,
+/// nothing else can be drawn or played.</item>
 /// <item>HP loss (<see cref="Patches.ShapeshiftHpPatch"/>) and the Dragon's cards drain the gauge. At 0, the Prince reverts
-/// and the Dragon's cards leave combat.</item>
+/// and these cards leave combat.</item>
 /// </list>
 /// </summary>
 public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
@@ -48,10 +50,18 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         if (player.Creature.HasPower<ShapeshiftedPower>()) return;
         percent *= 1m + player.Creature.GetPowerAmount<DragonHastePower>() / 100m;
         SetEnergy(player, Energy(player) + percent);
+        DragonPreloader.Update(player);
     }
 
     private static void SetEnergy(Player player, decimal percent) =>
         SavedEnergy.Set(player, (int)(Math.Clamp(percent, 0m, MaxEnergy) * Unit));
+
+    /// <summary>Each turn, for the energy kept from earlier fights. Combat is done loading by then.</summary>
+    public override Task BeforeHandDraw(Player player, PlayerChoiceContext choiceContext, ICombatState combatState)
+    {
+        DragonPreloader.Update(player);
+        return Task.CompletedTask;
+    }
 
     // ── Shapeshifting ────────────────────────────────────────────────────────
 
@@ -70,11 +80,9 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
 
         SetEnergy(player, Energy(player) - EnergyCost);
         ShapeshiftMusic.Start(player);
+        ShapeshiftVisuals.Charge(creature);
         await CreatureCmd.TriggerAnim(creature, "shapeshift", TransformDelay);
         ShapeshiftVisuals.Show(creature, dragon);
-
-        if (PileType.Hand.GetPile(player).Cards.ToList() is { Count: > 0 } hand)
-            await CardCmd.Discard(choiceContext, hand);
 
         var power = await PowerCmd.Apply<ShapeshiftedPower>(choiceContext, creature, MaxGauge, creature, null);
         if (power == null)
@@ -84,6 +92,12 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
             return;
         }
         power.SetDragon(dragon);
+
+        // With the power already there, so the discarded cards can't draw or play anything
+        if (PileType.Hand.GetPile(player).Cards.ToList() is { Count: > 0 } hand)
+            await CardCmd.Discard(choiceContext, hand);
+        // The discard may have hurt him enough to revert already
+        if (!creature.HasPower<ShapeshiftedPower>()) return;
         await CardPileCmd.AddGeneratedCardsToCombat(dragon.CreateSkills(combat), PileType.Hand, player);
     }
 
@@ -122,7 +136,7 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         }
     }
 
-    // ── Dragon Ability and Dragon Ultimate ───────────────────────────────────
+    // ── The Dragon's cards ───────────────────────────────────
 
     public override bool ShouldPlay(CardModel card, AutoPlayType autoPlayType) =>
         !DragonKeywords.IsDragonSkill(card) || card.Owner.Creature.GetPowerAmount<ShapeshiftedPower>() > 0;
@@ -143,7 +157,7 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         if (cardPlay.PlayIndex < cardPlay.PlayCount - 1) return;
         if (card.Owner.Creature.GetPower<ShapeshiftedPower>() is not { } power) return;
 
-        if (card.Keywords.Contains(DragonKeywords.DragonUltimate))
+        if (card is CancelShapeshift || card.Keywords.Contains(DragonKeywords.DragonUltimate))
             await power.Drain(power.Amount);
         else if (card is IDragonAbility ability)
             await power.Drain(ability.GaugeCost);

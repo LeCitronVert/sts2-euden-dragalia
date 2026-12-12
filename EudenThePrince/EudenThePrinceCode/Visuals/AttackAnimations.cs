@@ -1,4 +1,5 @@
 using BaseLib.Abstracts;
+using EudenThePrince.EudenThePrinceCode.Cards;
 using EudenThePrince.EudenThePrinceCode.Powers;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Commands;
@@ -14,13 +15,14 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 /// <summary>
 /// Picks the Prince's animation for each attack:
 /// <list type="bullet">
+/// <item>Attacks with their own animation (<see cref="Named"/>): the one of the same name in Dragalia Lost, or a chosen one</item>
 /// <item>3 hits or more: 3 Spins</item>
 /// <item>2 hits: 2 Slashes Backflip</item>
 /// <item>Heavy attacks (<see cref="HeavyAttackPatch"/>): Front Flip Attack</item>
 /// <item>Anything else: Diagonal Slash</item>
 /// </list>
-/// The number of hits comes first. An animation with several slashes plays once for the whole attack. As a dragon, he
-/// always uses the dragon's own attack.
+/// The first that fits is used. An animation with several slashes plays once for the whole attack. As a dragon, he uses the
+/// dragon's generic attack, except for the dragon's own cards with an animation of the same name (those ask for it themselves).
 /// Also replaces Take Damage by Knocked Away when a single hit takes a lot of HP.
 /// </summary>
 public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
@@ -41,6 +43,16 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
     private const float MultiDelay = 0.6f;
     private const float DragonDelay = 0.65f;
 
+    /// <summary>
+    /// The cards with their own animation: its name in tools/import_dl_animations.py, and when its main slash lands.
+    /// Every new attack with an animation of the same name in the dl-model viewer goes here.
+    /// </summary>
+    private static readonly Dictionary<Type, (string Name, float Delay)> Named = new()
+    {
+        [typeof(BlazingCirclet)] = ("blazing_circlet", 0.65f), // Spin
+        [typeof(ExaltedFire)] = ("exalted_fire", 1.2f),
+    };
+
     /// <summary>Part of the max HP a single hit has to take to knock the Prince away.</summary>
     private const decimal HugeHitRatio = 0.25m;
 
@@ -59,6 +71,13 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
         if (attacker.HasPower<ShapeshiftedPower>())
         {
             command.WithAttackerAnim(Generic, DragonDelay).OnlyPlayAnimOnce();
+            return Task.CompletedTask;
+        }
+
+        if (command.ModelSource is { } source && Named.TryGetValue(source.GetType(), out var named))
+        {
+            PlayAttackSound(attacker);
+            command.WithAttackerAnim(named.Name, named.Delay).OnlyPlayAnimOnce();
             return Task.CompletedTask;
         }
 

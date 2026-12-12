@@ -11,6 +11,8 @@
   "EUDENTHEPRINCE-WINDWYRMS_CLAW.description": "[gold]Dragon Ability[/gold]: {Gauge}.\nDeal {Damage:diff()} damage.",
   "EUDENTHEPRINCE-TORNADO_TAIL.title": "Tornado Tail",
   "EUDENTHEPRINCE-TORNADO_TAIL.description": "Deal {CalculatedDamage:diff()} damage to ALL enemies.\nBonus damage scales with the remaining Shapeshift Gauge.",
+  "EUDENTHEPRINCE-CANCEL_SHAPESHIFT.title": "Cancel Shapeshift",
+  "EUDENTHEPRINCE-CANCEL_SHAPESHIFT.description": "Revert to your normal form.",
   "EUDENTHEPRINCE-MIDGARDSORMR.title": "Midgardsormr",
   "EUDENTHEPRINCE-MIDGARDSORMR.description": "[gold]Dragon Ability[/gold]: Windwyrm's Claw{IfUpgraded:show:+|}.\n[gold]Dragon Ultimate[/gold]: Tornado Tail{IfUpgraded:show:+|}."
 }

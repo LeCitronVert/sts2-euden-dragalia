@@ -36,7 +36,7 @@ public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, Card
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [HoverTipFactory.FromCard(Ability, IsUpgraded), HoverTipFactory.FromCard(Ultimate, IsUpgraded)];
 
-    /// <summary>New copies of its Dragon Ability and Dragon Ultimate, for its owner.</summary>
+    /// <summary>New copies of its Dragon Ability and Dragon Ultimate, then Cancel Shapeshift, for its owner.</summary>
     public IReadOnlyList<CardModel> CreateSkills(ICombatState combat) =>
         new[] { Ability, Ultimate }.Select(canonical =>
         {
@@ -47,7 +47,7 @@ public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, Card
                 card.FinalizeUpgradeInternal();
             }
             return card;
-        }).ToList();
+        }).Append(combat.CreateCard(ModelDb.Card<CancelShapeshift>(), Owner)).ToList();
 
     protected override void OnUpgrade()
     {

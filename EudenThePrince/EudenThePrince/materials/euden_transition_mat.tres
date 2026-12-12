@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[sub_resource type="Shader" id="Shader_fade"]
+code = "shader_type canvas_item;
+
+uniform float threshold : hint_range(0, 1);
+
+void fragment() {
+	COLOR.a = threshold;
+}
+"
+
+[resource]
+resource_local_to_scene = true
+shader = SubResource("Shader_fade")
+shader_parameter/threshold = 1.0

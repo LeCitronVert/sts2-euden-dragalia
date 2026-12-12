@@ -34,8 +34,8 @@ func set_face(face: int) -> void:
 		material.set_shader_parameter(&"uv_offset", FACES[face] * 0.25)
 
 
-## Shows a dragon (a scene with dragon_visuals.gd) in the Prince's place, until revert().
-func shapeshift(dragon_scene: PackedScene) -> void:
+## Shows a dragon (a scene with dragon_visuals.gd) in the Prince's place, until revert(). At once, or with a fade.
+func shapeshift(dragon_scene: PackedScene, at_once: bool) -> void:
 	_remove_dragon()
 	_dragon = dragon_scene.instantiate()
 	add_child(_dragon)
@@ -43,8 +43,11 @@ func shapeshift(dragon_scene: PackedScene) -> void:
 	_dragon.scale /= scale
 	_dragon.position = feet_position() - _dragon.feet_position() * _dragon.scale
 	_dragon.animations.play(&"shapeshift")
-	_dragon.modulate.a = 0.0
-	_fade_to(0.0, 1.0)
+	if at_once:
+		self_modulate.a = 0.0
+	else:
+		_dragon.modulate.a = 0.0
+		_fade_to(0.0, 1.0)
 
 
 func revert() -> void:

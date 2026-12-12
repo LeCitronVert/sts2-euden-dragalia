@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "EudenThePrince" / "animations"
 
 # Viewer lists searched for names, in order.
-NAME_LISTS = ("ani-quest.json", "ani-home.json", "ani-genericSkill.json")
+NAME_LISTS = ("ani-quest.json", "ani-home.json", "ani-genericSkill.json", "ani-uniqueSkill.json")
 
 # File: {name in the mod: (viewer name(s) or code(s), played one after the other, loops)}.
 # idle, hit, attack, cast, powerup and die are the names BaseLib plays on its own (the game's triggers, in lower case).
@@ -32,11 +32,16 @@ LIBRARIES = {
         "die": (["Die"], False),
         "merchant": (["Bob"], True),
         "rest": (["CMN_MWM_06"], True),  # The male Sit (there's a female one with the same name)
+        "run": (["Fast Weapon Run"], True),  # For the start-of-run transition
         # See AttackAnimations.cs for when each one is used
         "attack": (["Diagonal Slash"], False),
         "attack_heavy": (["Front Flip Attack"], False),
         "attack_double": (["2 Slashes Backflip"], False),
         "attack_multi": (["3 Spins"], False),
+        # Attacks with an animation of the same name in the viewer always use it
+        "exalted_fire": (["Exalted Fire"], False),
+        # Chosen for a card without one
+        "blazing_circlet": (["Spin"], False),
         "ultimate": (["3 Spins"], False),  # Only seen on the dragon, who has his own
     },
     # The codes are the ones of the viewer's list for d210001_01. Names shared with the Prince's are played together with his.
@@ -45,8 +50,12 @@ LIBRARIES = {
         "hit": (["D21000101_010_01"], False),  # Take Damage
         "attack": (["D21000101_100_01"], False),  # Quick Attack
         "cast": (["D21000101_104_01"], False),  # Roar
-        "ultimate": (["D21000101_061_01"], False),  # Tornado Tail
+        "ultimate": (["D21000101_061_01"], False),  # Tornado Tail: same name as the card
         "shapeshift": (["D21000101_030_01"], False),  # Transform
+    },
+    # From the viewer's list for c100007_01
+    "notte_animations": {
+        "fly": (["CMN_MWM_23"], True),  # Fly
     },
 }
 

@@ -18,6 +18,6 @@
   "EUDENTHEPRINCE-BREAK_POWER.description": "Stunned. Takes multiplied damage until it recovers.",
   "EUDENTHEPRINCE-BREAK_POWER.smartDescription": "Stunned. Takes [blue]{Multiplier}[/blue] times as much damage until it recovers.",
   "EUDENTHEPRINCE-SHAPESHIFTED_POWER.title": "Shapeshifted",
-  "EUDENTHEPRINCE-SHAPESHIFTED_POWER.description": "Transformed into a Dragon! HP loss drains your Shapeshift Gauge instead. When it gets to 0 or less, revert to your normal form.",
-  "EUDENTHEPRINCE-SHAPESHIFTED_POWER.smartDescription": "Transformed into [gold]{Dragon}[/gold]! HP loss drains your Shapeshift Gauge ([blue]{Amount}%[/blue]) instead. When it gets to 0 or less, revert to your normal form."
+  "EUDENTHEPRINCE-SHAPESHIFTED_POWER.description": "Transformed into a Dragon! You can't draw cards, and can only play your Dragon's cards. HP loss drains your Shapeshift Gauge instead. When it gets to 0 or less, revert to your normal form.",
+  "EUDENTHEPRINCE-SHAPESHIFTED_POWER.smartDescription": "Transformed into [gold]{Dragon}[/gold]! You can't draw cards, and can only play your Dragon's cards. HP loss drains your Shapeshift Gauge ([blue]{Amount}%[/blue]) instead. When it gets to 0 or less, revert to your normal form."
 }

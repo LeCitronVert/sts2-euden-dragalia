@@ -1,0 +1,48 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://EudenThePrince/scenes/dl_model_sprite.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://EudenThePrince/models/notte/c100007_01.fbx" id="2_notte"]
+[ext_resource type="AnimationLibrary" path="res://EudenThePrince/animations/notte_animations.tres" id="4_animations"]
+[ext_resource type="Shader" path="res://EudenThePrince/shaders/viewport_sprite.gdshader" id="5_sprite"]
+
+[sub_resource type="ShaderMaterial" id="Material_sprite"]
+shader = ExtResource("5_sprite")
+
+[sub_resource type="Environment" id="Environment_flat"]
+background_mode = 1
+ambient_light_source = 1
+
+[sub_resource type="World3D" id="World_notte"]
+
+[node name="NotteModel" type="Sprite2D"]
+material = SubResource("Material_sprite")
+scale = Vector2(0.5, 0.5)
+script = ExtResource("1_script")
+default_animation = &"fly"
+
+[node name="Viewport" type="SubViewport" parent="."]
+own_world_3d = true
+world_3d = SubResource("World_notte")
+transparent_bg = true
+handle_input_locally = false
+msaa_3d = 2
+size = Vector2i(600, 600)
+render_target_update_mode = 3
+
+[node name="Camera" type="Camera3D" parent="Viewport"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 6)
+environment = SubResource("Environment_flat")
+current = true
+fov = 17.5
+near = 1.0
+far = 20.0
+
+[node name="Model" parent="Viewport" instance=ExtResource("2_notte")]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, 0, 0, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Viewport"]
+root_node = NodePath("../Model")
+libraries = {
+&"": ExtResource("4_animations")
+}
+

@@ -1,4 +1,5 @@
 using BaseLib.Patches.Content;
+using EudenThePrince.EudenThePrinceCode.Cards;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Models;
 
@@ -21,5 +22,5 @@ public static class DragonKeywords
 
     /// <summary>Cards that only exist while Shapeshifted.</summary>
     public static bool IsDragonSkill(CardModel card) =>
-        card.Keywords.Contains(DragonAbility) || card.Keywords.Contains(DragonUltimate);
+        card is CancelShapeshift || card.Keywords.Contains(DragonAbility) || card.Keywords.Contains(DragonUltimate);
 }

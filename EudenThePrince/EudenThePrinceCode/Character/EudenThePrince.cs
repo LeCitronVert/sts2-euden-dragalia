@@ -3,6 +3,7 @@ using BaseLib.Utils.NodeFactories;
 using EudenThePrince.EudenThePrinceCode.Cards;
 using EudenThePrince.EudenThePrinceCode.Extensions;
 using EudenThePrince.EudenThePrinceCode.Relics;
+using EudenThePrince.EudenThePrinceCode.Visuals;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Characters;
 using MegaCrit.Sts2.Core.Models;
@@ -50,6 +51,10 @@ public class EudenThePrince : PlaceholderCharacterModel
 
     public override string CustomCharacterSelectBg => Path.Join(MainFile.ResPath, "scenes", "char_select_bg_euden.tscn");
 
+    /// <summary>Starting or continuing a run plays the <see cref="AdventureTransition"/>, with "The adventure continues!".</summary>
+    public override string CustomCharacterSelectTransitionPath => AdventureTransition.MaterialPath;
+    public override string CharacterTransitionSfx => AdventureTransition.VoicePath;
+
     public override string CustomRestSiteAnimPath => Path.Join(MainFile.ResPath, "scenes", "prince_rest.tscn");
 
     /*  PlaceholderCharacterModel will utilize placeholder basegame assets for most of your character assets until you
@@ -67,6 +72,7 @@ public class EudenThePrince : PlaceholderCharacterModel
     }
 
     public override string CustomIconTexturePath => "character_icon_char_name.png".CharacterUiPath();
+    public override string CustomIconOutlineTexturePath => "character_icon_euden_outline.png".CharacterUiPath();
     public override string CustomCharacterSelectIconPath => "char_select_euden.png".CharacterUiPath();
     public override string CustomCharacterSelectLockedIconPath => "char_select_euden_locked.png".CharacterUiPath();
     public override string CustomMapMarkerPath => "map_marker_char_name.png".CharacterUiPath();

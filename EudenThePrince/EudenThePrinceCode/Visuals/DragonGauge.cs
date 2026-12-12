@@ -214,7 +214,14 @@ public sealed class DragonGauge
         description.Add("Cost", Shapeshifting.EnergyCost);
         List<IHoverTip> tips = [new HoverTip(new LocString("static_hover_tips", $"{key}.title"), description)];
         tips.AddRange(DragonPile.DragonsOf(player).Select(dragon => HoverTipFactory.FromCard(dragon)));
-        NHoverTipSet.CreateAndShow(Root, tips)?.SetGlobalPosition(Root.GlobalPosition + new Vector2(0f, Size.Y + 8f));
+        // Without an alignment, the game puts the text and the cards in the same place
+#if STS2_BETA
+        // The cards go under the text, or next to it when there's no room
+        NHoverTipSet.CreateAndShow(Root, tips)?.SetAlignmentBelow(Root.GlobalPosition + new Vector2(0f, Size.Y + 8f));
+#else
+        // On the gauge's right: the cards, then the text (the game moves the cards there, having no room on the left)
+        NHoverTipSet.CreateAndShow(Root, tips, HoverTipAlignment.Right);
+#endif
     }
 
     // ── Drawing ──────────────────────────────────────────────────────────────
