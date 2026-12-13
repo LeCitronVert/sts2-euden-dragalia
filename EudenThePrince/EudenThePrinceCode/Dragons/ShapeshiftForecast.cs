@@ -10,12 +10,24 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace EudenThePrince.EudenThePrinceCode.Dragons;
 
-/// <summary>What a Shapeshifted player's gauge is about to lose: to the attacks the enemies intend, then to Poison.</summary>
-public static class ShapeshiftForecast
+/// <summary>
+/// What a Shapeshifted player is about to lose: to the end of their turn, the attacks the enemies intend, then Poison.
+/// </summary>
+/// <param name="Gauge">In %, like the gauge, and never more than what's left of it.</param>
+/// <param name="Hp">What the gauge can't take.</param>
+public readonly record struct ShapeshiftForecast(int Gauge, int Hp)
 {
-    /// <summary>In %, like the gauge, and possibly more than what's left of it. Only for the local player, as the intents are.</summary>
-    public static int Of(Player player) =>
-        IntendedDamage(player.Creature) + (player.Creature.GetPower<PoisonPower>()?.CalculateTotalDamageNextTurn() ?? 0);
+    /// <summary>Only for the local player, as the intents are.</summary>
+    public static ShapeshiftForecast Of(Player player)
+    {
+        var creature = player.Creature;
+        var gauge = creature.GetPowerAmount<ShapeshiftedPower>();
+        // This one never takes HP
+        var drained = creature.CombatState?.CurrentSide == CombatSide.Player ? Math.Min(gauge, Shapeshifting.EndTurnDrain) : 0;
+        var damage = IntendedDamage(creature) + (creature.GetPower<PoisonPower>()?.CalculateTotalDamageNextTurn() ?? 0);
+        var taken = Math.Min(gauge - drained, damage);
+        return new ShapeshiftForecast(drained + taken, damage - taken);
+    }
 
     /// <summary>
     /// The HP all the intended attacks would take, hit by hit, with the current Block and Life Shield. Nothing during the
@@ -26,6 +38,8 @@ public static class ShapeshiftForecast
         if (creature is not { CombatState: { CurrentSide: CombatSide.Player } combat, Player: { } player }) return 0;
 
         decimal block = creature.Block, shield = creature.GetPowerAmount<LifeShieldPower>(), total = 0m;
+        // The pets that take hits for the player, and their HP left
+        var pets = new Dictionary<Creature, decimal>();
         using var scope = new ForecastScope();
         foreach (var enemy in combat.Enemies)
         {
@@ -49,8 +63,15 @@ public static class ShapeshiftForecast
         decimal HpLoss(Creature enemy, decimal amount)
         {
             if (amount <= 0m) return 0m;
-            // A pet may take it
-            if (Hook.ModifyUnblockedDamageTarget(combat, creature, amount, ValueProp.Move, enemy) != creature) return 0m;
+            // A pet may take it, or as much as it can
+            var receiver = Hook.ModifyUnblockedDamageTarget(combat, creature, amount, ValueProp.Move, enemy);
+            if (receiver != creature)
+            {
+                var hp = pets.GetValueOrDefault(receiver, receiver.CurrentHp);
+                pets[receiver] = Math.Max(0m, hp - amount);
+                amount -= hp;
+                if (amount <= 0m) return 0m;
+            }
             return Math.Max(0m, Math.Floor(Hook.ModifyHpLost(player.RunState, combat, creature, amount, ValueProp.Move, enemy, null,
 #if STS2_BETA
                 DamagePreviewTiming.Immediate,

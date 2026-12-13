@@ -35,9 +35,8 @@ public class BreakPower : EudenThePrincePower
         if (side == Owner.Side) await PowerCmd.Decrement(this);
     }
 
-    public override Task AfterRemoved(Creature oldOwner)
+    public override async Task AfterRemoved(Creature oldOwner)
     {
-        if (oldOwner.IsAlive) OverdriveGauges.Recover(oldOwner);
-        return Task.CompletedTask;
+        if (oldOwner.IsAlive) await OverdriveGauges.Recover(oldOwner);
     }
 }

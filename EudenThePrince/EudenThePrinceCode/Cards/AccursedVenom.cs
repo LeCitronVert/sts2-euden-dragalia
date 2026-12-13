@@ -23,7 +23,7 @@ public class AccursedVenom() : EudenThePrinceCard(0, CardType.Skill, CardRarity.
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new PowerVar<PoisonPower>(5m),
+        new PowerVar<PoisonPower>(3m),
         new CalculationBaseVar(1m),
         new CalculationExtraVar(1m),
         new CalculatedVar(TimesVar).WithMultiplier(static (card, _) => Shapeshifting.GaugeHalvesLeft(card.Owner)),
@@ -41,5 +41,5 @@ public class AccursedVenom() : EudenThePrinceCard(0, CardType.Skill, CardRarity.
                 Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars[nameof(PoisonPower)].UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars[nameof(PoisonPower)].UpgradeValueBy(1m);
 }

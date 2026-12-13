@@ -9,8 +9,8 @@ using MegaCrit.Sts2.Core.Nodes.Combat;
 namespace EudenThePrince.EudenThePrinceCode.Patches;
 
 /// <summary>
-/// While Shapeshifted, the HP go through the colours of the rainbow. Poison won't take them: its forecast is shown on the
-/// Shapeshift Gauge instead (<see cref="Visuals.DragonGauge"/>). Doom's stays: it still kills.
+/// While Shapeshifted, the HP go through the colours of the rainbow. Poison takes the Shapeshift Gauge first: its
+/// forecast is shown there instead, with the HP that what's left of it would take (<see cref="Visuals.DragonGauge"/>). Doom's stays: it still kills.
 /// </summary>
 [HarmonyPatch(typeof(NHealthBar), nameof(NHealthBar.RefreshValues))]
 public static class ShapeshiftHealthBarPatch

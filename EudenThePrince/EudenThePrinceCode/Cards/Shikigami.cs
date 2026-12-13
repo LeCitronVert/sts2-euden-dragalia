@@ -12,7 +12,7 @@ namespace EudenThePrince.EudenThePrinceCode.Cards;
 
 /// <summary>
 /// What <see cref="OnmyojiIncantation"/> summons. At the end of its owner's turn, it attacks the frontmost enemy for its current
-/// HP, and they get as much Block as the HP that took. Enemies don't attack it.
+/// HP, and they get as much Block as the HP that took. It takes the enemies' unblocked hits before its owner, like Osty.
 /// </summary>
 public class Shikigami() : CustomPetModel(true)
 {
@@ -36,6 +36,10 @@ public class Shikigami() : CustomPetModel(true)
         shikigami = await PlayerCmd.AddPet<Shikigami>(player);
         await CreatureCmd.SetMaxAndCurrentHp(shikigami, hp);
     }
+
+    /// <summary>What's beyond its HP goes through to its owner. Another pet may already be in the way.</summary>
+    public override Creature ModifyUnblockedDamageTarget(Creature target, decimal amount, ValueProp props, Creature? dealer) =>
+        Creature.IsAlive && target == Creature.PetOwner?.Creature && props.IsPoweredAttack() ? Creature : target;
 
     public override async Task BeforeSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {

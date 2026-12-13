@@ -14,7 +14,7 @@ public class DragonsClaw() : EudenThePrinceCard(2, CardType.Attack, CardRarity.R
     private const string HitsVar = "HitCount";
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(3m, ValueProp.Move), new DynamicVar(HitsVar, 2m), new PowerVar<DragonHastePower>(1m)];
+        [new DamageVar(4m, ValueProp.Move), new DynamicVar(HitsVar, 3m), new PowerVar<DragonHastePower>(10m)];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<DragonHastePower>()];
 

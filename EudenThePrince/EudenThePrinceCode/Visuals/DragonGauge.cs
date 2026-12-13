@@ -33,6 +33,7 @@ public sealed class DragonGauge
     private static readonly Color ShapeshiftSegment = new("ffc94a");
     private static readonly Color OverdriveSegment = new("f39a3d");
     private static readonly Color Forecast = new("ff2a2a");
+    private static readonly Color HpLoss = new("ff6b6b");
     private static readonly Color LockStripe = new("d81e1e");
 
     private static readonly Vector2 Size = new(150f, 118f);
@@ -71,9 +72,9 @@ public sealed class DragonGauge
 
     /// <param name="Value">The bar, in %.</param>
     /// <param name="Capacity">The whole bar, in %.</param>
-    /// <param name="Forecast">The part of it about to be lost, in %.</param>
+    /// <param name="Forecast">The part of it about to be lost, in %, and the HP lost after it.</param>
     /// <param name="Portrait">The path of the image. Null for none.</param>
-    private readonly record struct State(decimal Value, int Capacity, int Forecast, Mode Mode, bool IsReady, bool IsLocked, string? Portrait);
+    private readonly record struct State(decimal Value, int Capacity, ShapeshiftForecast Forecast, Mode Mode, bool IsReady, bool IsLocked, string? Portrait);
 
     internal enum Mode
     {
@@ -90,9 +91,11 @@ public sealed class DragonGauge
     private readonly Polygon2D _portrait;
     private readonly ShaderMaterial _portraitMaterial;
     private readonly Label _label;
+    /// <summary>The HP about to be lost once the Shapeshift Gauge is empty.</summary>
+    private readonly Label _hpLossLabel;
     private readonly PactColumn _pacts = new();
     private State _state;
-    private int _forecast;
+    private ShapeshiftForecast _forecast;
     private ulong _nextForecast;
 
     public DragonGauge(NRelicInventory relics)
@@ -112,17 +115,9 @@ public sealed class DragonGauge
         _portrait = new Polygon2D { Polygon = Octagon(Portrait, PortraitInset + 2f), Material = _portraitMaterial };
         Root.AddChild(_portrait);
 
-        _label = new Label
-        {
-            Position = new Vector2(Portrait.Position.X, Size.Y - 34f),
-            Size = new Vector2(Portrait.Size.X - 10f, 26f),
-            HorizontalAlignment = HorizontalAlignment.Right,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
-        _label.AddThemeFontSizeOverride("font_size", 20);
-        _label.AddThemeColorOverride("font_outline_color", Frame);
-        _label.AddThemeConstantOverride("outline_size", 8);
-        Root.AddChild(_label);
+        _label = CreateLabel(Size.Y - 34f);
+        _hpLossLabel = CreateLabel(Size.Y - 60f);
+        _hpLossLabel.AddThemeColorOverride("font_color", HpLoss);
         _pacts.Root.Position = new Vector2(Size.X + PactGap, 0f);
         Root.AddChild(_pacts.Root);
 
@@ -130,6 +125,23 @@ public sealed class DragonGauge
         Root.GuiInput += OnGuiInput;
         Root.MouseEntered += ShowHoverTips;
         Root.MouseExited += () => NHoverTipSet.Remove(Root);
+    }
+
+    /// <summary>On the right of the portrait.</summary>
+    private Label CreateLabel(float top)
+    {
+        var label = new Label
+        {
+            Position = new Vector2(Portrait.Position.X, top),
+            Size = new Vector2(Portrait.Size.X - 10f, 26f),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        label.AddThemeFontSizeOverride("font_size", 20);
+        label.AddThemeColorOverride("font_outline_color", Frame);
+        label.AddThemeConstantOverride("outline_size", 8);
+        Root.AddChild(label);
+        return label;
     }
 
     private static Player? LocalPlayer => LocalContext.GetMe(RunManager.Instance.DebugOnlyGetState());
@@ -165,7 +177,7 @@ public sealed class DragonGauge
             Refresh();
         }
         // These pulse
-        else if (state.IsReady || state.Forecast > 0)
+        else if (state.IsReady || state.Forecast.Gauge > 0)
         {
             Root.QueueRedraw();
         }
@@ -180,7 +192,7 @@ public sealed class DragonGauge
     public Vector2 NextPosition() => TargetPosition() + new Vector2(Root.Visible ? Size.X + PactGap + PactColumnWidth : 0f, 0f);
 
     /// <summary>Not worked out again every frame: it asks everything in the fight.</summary>
-    private int Forecasted(Player player)
+    private ShapeshiftForecast Forecasted(Player player)
     {
         var now = Time.GetTicksMsec();
         if (now >= _nextForecast)
@@ -216,7 +228,7 @@ public sealed class DragonGauge
         var portrait = mode is Mode.NewForm or Mode.Overdrive
             ? Path.Join(MainFile.ResPath, "images", "gauge", "new_form.png")
             : (CurrentDragon(player) ?? DragonPile.DragonsOf(player).FirstOrDefault())?.GaugePortraitPath;
-        var forecast = mode == Mode.Shapeshifted ? Math.Min(Forecasted(player), (int)value) : 0;
+        var forecast = mode == Mode.Shapeshifted ? Forecasted(player) : default;
         var isEnergy = mode == Mode.DragonEnergy;
         return new State(value, capacity, forecast, mode, isEnergy && CanClick(player), isEnergy && Shapeshifting.IsLocked(player), portrait);
     }
@@ -229,6 +241,7 @@ public sealed class DragonGauge
     private void Refresh()
     {
         _label.Text = $"{Math.Floor(_state.Value)}%";
+        _hpLossLabel.Text = _state.Forecast.Hp > 0 ? $"-{_state.Forecast.Hp} HP" : "";
         Root.MouseDefaultCursorShape = _state.IsReady ? Control.CursorShape.PointingHand : Control.CursorShape.Arrow;
 
         _portrait.Visible = _state.Portrait != null && !_state.IsLocked;
@@ -354,7 +367,7 @@ public sealed class DragonGauge
 
         var value = (float)_state.Value;
         var filled = Filled(value);
-        var kept = Filled(value - _state.Forecast);
+        var kept = Filled(value - _state.Forecast.Gauge);
         Fill(0f, 1f, Track);
         Fill(0f, filled, SegmentColor(_state.Mode, filled));
         Fill(kept, filled, Forecast.Lerp(ShapeshiftSegment, 0.5f * Pulse));

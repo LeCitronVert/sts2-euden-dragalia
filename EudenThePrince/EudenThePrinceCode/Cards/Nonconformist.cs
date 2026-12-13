@@ -13,7 +13,7 @@ public class Nonconformist() : EudenThePrinceCard(3, CardType.Attack, CardRarity
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new CalculationBaseVar(1m),
-        new ExtraDamageVar(1m),
+        new ExtraDamageVar(2m),
         new CalculatedDamageVar(ValueProp.Move).WithMultiplier(static (card, _) => UniqueCards(card)),
     ];
 

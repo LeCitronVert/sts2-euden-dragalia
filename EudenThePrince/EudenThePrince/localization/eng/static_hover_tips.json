@@ -3,7 +3,7 @@
   "EUDENTHEPRINCE-DRAGON_GAUGE.description": "Click to shapeshift into a Dragon of your Dragon Pile for [blue]{Cost}%[/blue] Dragon Energy, [gold]Exhausting[/gold] it and discarding your [gold]Hand[/gold].\nDragon Energy persists between fights.",
   "EUDENTHEPRINCE-DRAGON_GAUGE.choose": "Choose a Dragon to shapeshift into.",
   "EUDENTHEPRINCE-SHAPESHIFT_GAUGE.title": "Shapeshift Gauge",
-  "EUDENTHEPRINCE-SHAPESHIFT_GAUGE.description": "HP loss and Dragon cards drain it. While Shapeshifted, you can't draw cards and can only play your Dragon's cards.\nWhen it gets to 0 or less, revert to your normal form.",
+  "EUDENTHEPRINCE-SHAPESHIFT_GAUGE.description": "Drained by HP loss, Dragon cards, and the end of your turn (20%). HP loss beyond it is taken from your HP: the red number is what you're about to lose.\nWhile Shapeshifted, you can't draw cards and can only play your Dragon's cards.\nWhen it gets to 0 or less, revert to your normal form. If it's during your turn, draw 2 cards.",
   "EUDENTHEPRINCE-PACT_DAMAGE.title": "Pact: Damage",
   "EUDENTHEPRINCE-PACT_DAMAGE.description": "Your Attacks deal [blue]{Amount}[/blue] additional damage.\nFrom: {Dragons}.",
   "EUDENTHEPRINCE-PACT_BLOCK.title": "Pact: Block",

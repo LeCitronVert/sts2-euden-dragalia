@@ -13,19 +13,26 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace EudenThePrince.EudenThePrinceCode.Overdrive;
 
 /// <summary>
-/// The enemies' Overdrive Gauges. Damage from someone with <see cref="GaugeShredderPower"/>, or from a Force Strike
-/// (<see cref="ForceStrikes"/>), reveals an enemy's. Then every ally's unblocked attack damage drains it, and theirs more.
-/// At 0, the enemy is stunned and gets <see cref="BreakPower"/>.
+/// The enemies' Overdrive Gauges. The Prince's damage reveals an enemy's, if he has <see cref="GaugeShredderPower"/> or it's
+/// from a Force Strike (<see cref="ForceStrikes"/>). Nobody else can reveal one. Then every ally's unblocked attack damage
+/// drains it, and more with these two. The other characters' drains it faster too (<see cref="HiddenShredding"/>).
+/// Until it's empty, the enemy hits harder (<see cref="EnemyOverdrivePower"/>). At 0, it's stunned and gets <see cref="BreakPower"/>.
 /// </summary>
 public class OverdriveGauges() : CustomSingletonModel(HookType.Combat)
 {
     // The gauge's size, in parts of the enemy's max HP: the first one's, and what each Break adds to the next ones
-    private const decimal FirstSize = 1m;
+    private const decimal FirstSize = 0.75m;
     private const decimal SizePerBreak = 0.2m;
 
     // How fast elites and bosses drain
     private const decimal EliteDrain = 0.75m;
     private const decimal BossDrain = 0.5m;
+
+    // The other characters' hidden bonus: from this one for a hit of WeakHit damage or less, down to that one from StrongHit
+    private const decimal WeakHitShredding = 1m;
+    private const decimal StrongHitShredding = 0.25m;
+    private const decimal WeakHit = 6m;
+    private const decimal StrongHit = 30m;
 
     private const decimal BreakMultiplier = 2m;
     private const decimal StrongBreakMultiplier = 3m;
@@ -48,22 +55,38 @@ public class OverdriveGauges() : CustomSingletonModel(HookType.Combat)
         var gauge = Of(target);
         if (gauge == null)
         {
+            if (!IsPrince(ally)) return;
             if ((ally.GetPowerAmount<GaugeShredderPower>() <= 0 && ForceStrikes.Multiplier(cardSource) <= 1m) || result.TotalDamage + prevented <= 0) return;
             gauge = Create(target, 0);
         }
 
         if (props.IsPoweredAttack())
         {
-            var drain = Drain(target, ally, cardSource, result.UnblockedDamage + prevented);
+            var drain = Drain(target, ally, cardSource, result.UnblockedDamage + prevented, result.BlockedDamage);
             gauge.Value = Math.Max(0m, gauge.Value - drain);
         }
         OverdriveBar.Refresh(target);
         if (gauge.Value <= 0m) await Break(choiceContext, target, ally);
+        else await EnterOverdrive(choiceContext, target, ally);
     }
 
-    /// <summary>What a hit that takes this much HP takes from the enemy's gauge.</summary>
-    public static decimal Drain(Creature enemy, Creature ally, CardModel? card, decimal hpLost) =>
-        hpLost * (1m + ally.GetPowerAmount<GaugeShredderPower>() / 100m) * ForceStrikes.Multiplier(card) * DrainSpeed(enemy);
+    /// <summary>What a hit that takes this much HP, and this much Block, takes from the enemy's gauge.</summary>
+    public static decimal Drain(Creature enemy, Creature ally, CardModel? card, decimal hpLost, decimal blocked) =>
+        hpLost * (1m + ally.GetPowerAmount<GaugeShredderPower>() / 100m + HiddenShredding(ally, hpLost + blocked))
+               * ForceStrikes.Multiplier(card) * DrainSpeed(enemy);
+
+    /// <summary>
+    /// The Gauge Shredder that the other characters have without being told: the weaker the hit, the more. Block counts in its
+    /// strength, or a strong hit that's almost blocked would pass for a weak one.
+    /// </summary>
+    private static decimal HiddenShredding(Creature ally, decimal hitDamage)
+    {
+        if (ally.Player == null || IsPrince(ally)) return 0m;
+        var strength = (Math.Clamp(hitDamage, WeakHit, StrongHit) - WeakHit) / (StrongHit - WeakHit);
+        return WeakHitShredding + (StrongHitShredding - WeakHitShredding) * strength;
+    }
+
+    private static bool IsPrince(Creature creature) => creature.Player?.Character is Character.EudenThePrince;
 
     /// <summary>Breaks an enemy at once, whatever was left of its gauge, even if it wasn't revealed. Not if it's already in Break.</summary>
     public static async Task ForceBreak(PlayerChoiceContext choiceContext, Creature enemy, Creature ally)
@@ -73,8 +96,14 @@ public class OverdriveGauges() : CustomSingletonModel(HookType.Combat)
         await Break(choiceContext, enemy, ally);
     }
 
+    private static async Task EnterOverdrive(PlayerChoiceContext choiceContext, Creature enemy, Creature? ally)
+    {
+        if (!enemy.HasPower<EnemyOverdrivePower>()) await PowerCmd.Apply<EnemyOverdrivePower>(choiceContext, enemy, 1m, ally, null);
+    }
+
     private static async Task Break(PlayerChoiceContext choiceContext, Creature enemy, Creature ally)
     {
+        if (enemy.GetPower<EnemyOverdrivePower>() is { } overdrive) await PowerCmd.Remove(overdrive);
         await CreatureCmd.Stun(enemy);
         // During the enemies' turn, this one doesn't count
         var turns = enemy.CombatState?.CurrentSide == CombatSide.Enemy ? 2 : 1;
@@ -84,11 +113,12 @@ public class OverdriveGauges() : CustomSingletonModel(HookType.Combat)
     }
 
     /// <summary>After a Break, the gauge starts over, bigger than the last one.</summary>
-    public static void Recover(Creature enemy)
+    public static async Task Recover(Creature enemy)
     {
         if (Of(enemy) is not { } gauge) return;
         Create(enemy, gauge.Breaks + 1);
         OverdriveBar.Refresh(enemy);
+        await EnterOverdrive(new ThrowingPlayerChoiceContext(), enemy, null);
     }
 
     private static OverdriveGauge Create(Creature enemy, int breaks)

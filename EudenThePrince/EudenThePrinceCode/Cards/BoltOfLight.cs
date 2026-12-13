@@ -11,7 +11,7 @@ namespace EudenThePrince.EudenThePrinceCode.Cards;
 
 public class BoltOfLight() : EudenThePrinceCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.AnyEnemy)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(1m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(1m), new CardsVar(1)];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [HoverTipFactory.FromPower<ParalysisPower>(), HoverTipFactory.FromPower<StrengthPower>()];
@@ -23,8 +23,9 @@ public class BoltOfLight() : EudenThePrinceCard(1, CardType.Skill, CardRarity.Un
     {
         ArgumentNullException.ThrowIfNull(cardPlay.Target);
         await AttackAnimations.PlaySkill(Owner.Creature, "bolt_of_light", 0.8f); // Bow's Front Shot
-        if (cardPlay.Target.HasPower<ParalysisPower>())
-            await PowerCmd.Apply<StrengthPower>(choiceContext, cardPlay.Target, -DynamicVars[nameof(StrengthPower)].BaseValue, Owner.Creature, this);
+        if (!cardPlay.Target.HasPower<ParalysisPower>()) return;
+        await PowerCmd.Apply<StrengthPower>(choiceContext, cardPlay.Target, -DynamicVars[nameof(StrengthPower)].BaseValue, Owner.Creature, this);
+        await CardPileCmd.Draw(choiceContext, DynamicVars.Cards.BaseValue, Owner);
     }
 
     protected override void OnUpgrade() => DynamicVars[nameof(StrengthPower)].UpgradeValueBy(1m);

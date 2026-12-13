@@ -11,7 +11,7 @@ public class BoomRoom() : EudenThePrinceCard(2, CardType.Skill, CardRarity.Rare,
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<ShrinkPower>(1m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<ShrinkPower>(2m)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<ShrinkPower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)

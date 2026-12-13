@@ -7,11 +7,16 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 
 namespace EudenThePrince.EudenThePrinceCode.Powers;
 
-/// <summary>Energy when the owner plays a card of another type than the one before, even from an earlier turn.</summary>
+/// <summary>Energy when the owner plays a card of another type than the one before, even from an earlier turn. Only a few times each turn.</summary>
 public class SkillShiftPower : EudenThePrincePower
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
+
+    private const int MaxPerTurn = 2;
+
+    private int _turn;
+    private int _timesThisTurn;
 
     /// <summary>The last card's. Nothing to compare the first one with.</summary>
     private CardType? _lastType;
@@ -22,6 +27,11 @@ public class SkillShiftPower : EudenThePrincePower
         var isShift = _lastType != null && _lastType != cardPlay.Card.Type;
         _lastType = cardPlay.Card.Type;
         if (!isShift) return;
+
+        var turn = player.PlayerCombatState?.TurnNumber ?? 0;
+        if (turn != _turn) (_turn, _timesThisTurn) = (turn, 0);
+        if (_timesThisTurn >= MaxPerTurn) return;
+        _timesThisTurn++;
         Flash();
         await PlayerCmd.GainEnergy(Amount, player);
     }

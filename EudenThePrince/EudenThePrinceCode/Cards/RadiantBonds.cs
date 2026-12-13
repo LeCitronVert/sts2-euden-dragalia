@@ -11,7 +11,7 @@ namespace EudenThePrince.EudenThePrinceCode.Cards;
 public class RadiantBonds() : EudenThePrinceCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(6m, ValueProp.Move), new PowerVar<ParalysisPower>(3m)];
+        [new DamageVar(6m, ValueProp.Move), new PowerVar<ParalysisPower>(3m), new CardsVar(1)];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<ParalysisPower>()];
 
@@ -23,6 +23,7 @@ public class RadiantBonds() : EudenThePrinceCard(1, CardType.Attack, CardRarity.
             .Execute(choiceContext);
         if (cardPlay.Target.IsAlive)
             await PowerCmd.Apply<ParalysisPower>(choiceContext, cardPlay.Target, DynamicVars[nameof(ParalysisPower)].BaseValue, Owner.Creature, this);
+        await CardPileCmd.Draw(choiceContext, DynamicVars.Cards.BaseValue, Owner);
     }
 
     protected override void OnUpgrade()

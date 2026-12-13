@@ -31,15 +31,21 @@ namespace EudenThePrince.EudenThePrinceCode.Dragons;
 /// <see cref="ShapeshiftedPower"/>), along with the Dragon's two cards and <see cref="CancelShapeshift"/>. Until he reverts,
 /// nothing else can be drawn or played.</item>
 /// <item>HP loss (<see cref="Patches.ShapeshiftHpPatch"/>) and the Dragon's cards drain the gauge. At 0, the Prince reverts
-/// and these cards leave combat.</item>
-/// <item>The Dragons in the Dragon Pile have a Pact: an effect that works as long as he has enough energy to shapeshift. Angels also
-/// have a Sigil, for a whole gauge of it.</item>
+/// and these cards leave combat. It also loses <see cref="EndTurnDrain"/>% at the end of each of his turns. If he reverts during his
+/// turn, he draws <see cref="RevertDraw"/> cards.</item>
+/// <item>The Dragons in the Dragon Pile have a Pact: an effect that works as long as he has enough energy to shapeshift. The one he
+/// became keeps its own, whatever his energy. Angels also have a Sigil, for a whole gauge of it.</item>
 /// <item>With <see cref="NewFormPower"/>, none of it works any more, and a full gauge starts his Overdrive instead.</item>
 /// </list>
 /// </summary>
 public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
 {
     public const int EnergyCost = 50;
+
+    /// <summary>What the Shapeshift Gauge loses at the end of the player's turn, in %.</summary>
+    public const int EndTurnDrain = 20;
+
+    private const int RevertDraw = 2;
 
     /// <summary>For the Sigils. Other players may have a smaller gauge (<see cref="Shareshift"/>).</summary>
     private const int SigilEnergy = 100;
@@ -78,7 +84,7 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         var creature = player.Creature;
         if (creature.HasPower<ShapeshiftedPower>() || creature.HasPower<OverdrivePower>() || creature.HasPower<PlayerBreakPower>()) return;
         if (Capacity(player) == 0) return;
-        percent += creature.GetPowerAmount<DragonHastePower>();
+        percent *= DragonHastePower.Multiplier(creature);
         if (creature.GetPower<NewFormPower>() is { } newForm) percent *= newForm.ChargeSpeed;
         SetEnergy(player, Energy(player) + percent);
         DragonPreloader.Update(player);
@@ -162,6 +168,13 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         if (skills.Count > 0) await CardPileCmd.RemoveFromCombat(skills);
     }
 
+    /// <summary>A new hand to play with, if he still can this turn. After <see cref="Revert"/>.</summary>
+    public static async Task DrawAfterRevert(PlayerChoiceContext choiceContext, Player player)
+    {
+        if (player.Creature.IsAlive && player.PlayerCombatState?.Phase == PlayerTurnPhase.Play)
+            await CardPileCmd.Draw(choiceContext, RevertDraw, player);
+    }
+
     private static void EndVisuals(Player player)
     {
         ShapeshiftVisuals.Revert(player.Creature);
@@ -240,7 +253,7 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         if (charges > 0m) await PowerCmd.Apply<ChargesPower>(choiceContext, applier, charges, applier, null);
     }
 
-    /// <summary>The Pacts and Sigils for the end of the turn.</summary>
+    /// <summary>The Pacts and Sigils for the end of the turn, then what it takes from the Shapeshift Gauge.</summary>
     public override async Task BeforeSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
         if (side != CombatSide.Player) return;
@@ -251,6 +264,7 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
             if (poison > 0m) await PowerCmd.Apply<PoisonPower>(choiceContext, combat.HittableEnemies.ToList(), poison, creature, null);
             var powerUp = ActiveSigils(player).Sum(angel => angel.SigilDeclaration);
             if (powerUp > 0m) await PowerCmd.Apply<AngelicDeclarationPower>(choiceContext, creature, powerUp, creature, null);
+            if (creature.GetPower<ShapeshiftedPower>() is { } shapeshifted) await shapeshifted.Drain(choiceContext, EndTurnDrain);
         }
     }
 
@@ -259,15 +273,16 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
 
     /// <summary>
     /// The Dragons whose Pact works for the player right now: their own, and the ones other players gave them
-    /// (<see cref="VivifyingStarPower"/>). Each needs its owner to have enough Dragon Energy.
+    /// (<see cref="VivifyingStarPower"/>). Each needs its owner to have enough Dragon Energy, or to have become that Dragon.
     /// </summary>
     public static IEnumerable<DragonCard> ActivePacts(Player player) =>
         player.Creature.GetPowerInstances<VivifyingStarPower>().Select(power => power.Giver).OfType<Player>().Prepend(player).SelectMany(OwnPacts);
 
     private static IEnumerable<DragonCard> OwnPacts(Player player)
     {
-        if (Energy(player) < EnergyCost || player.Creature.IsDead || player.Creature.HasPower<NewFormPower>()) return [];
-        var dragons = DragonPile.DragonsOf(player);
+        if (player.Creature.IsDead || player.Creature.HasPower<NewFormPower>()) return [];
+        List<DragonCard> dragons = Energy(player) >= EnergyCost ? [.. DragonPile.DragonsOf(player)] : [];
+        if (player.Creature.GetPower<ShapeshiftedPower>()?.Dragon is { } current && !dragons.Contains(current)) dragons.Insert(0, current);
         return dragons.Any(dragon => dragon.DisablesOtherPacts) ? dragons.Where(dragon => dragon.DisablesOtherPacts) : dragons;
     }
 
@@ -303,7 +318,7 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
             await Cmd.CustomScaledWait(timeLeft, timeLeft);
         }
         var cost = GaugeCost(card, power);
-        if (cost > 0) await power.Drain(cost);
+        if (cost > 0) await power.Drain(choiceContext, cost);
     }
 
     /// <summary>Whether the player would go back to their normal form after playing this card now.</summary>

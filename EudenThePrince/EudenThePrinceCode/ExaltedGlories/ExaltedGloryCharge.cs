@@ -71,6 +71,6 @@ public class ExaltedGloryCharge() : CustomSingletonModel(HookType.Combat)
     private static void Charge(Player player)
     {
         if (player.Creature.CombatState is not { } combat || Of(combat) is not { } state) return;
-        state.Charge = Math.Min(Max(combat), state.Charge + Gain + player.Creature.GetPowerAmount<DragonHastePower>());
+        state.Charge = Math.Min(Max(combat), state.Charge + Gain * DragonHastePower.Multiplier(player.Creature));
     }
 }

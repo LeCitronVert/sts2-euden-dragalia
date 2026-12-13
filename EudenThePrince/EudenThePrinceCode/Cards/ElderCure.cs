@@ -15,7 +15,7 @@ public class ElderCure() : EudenThePrinceCard(2, CardType.Skill, CardRarity.Unco
     public override bool GainsBlock => true;
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(8m, ValueProp.Move), new DynamicVar(ReductionVar, 1m)];
+        [new BlockVar(8m, ValueProp.Move), new DynamicVar(ReductionVar, 1m), new CardsVar(2)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -34,6 +34,7 @@ public class ElderCure() : EudenThePrinceCard(2, CardType.Skill, CardRarity.Unco
             // Some are negative, like lost Strength
             await PowerCmd.ModifyAmount(choiceContext, debuff, debuff.Amount > 0 ? -reduction : reduction, null, this);
         }
+        await CardPileCmd.Draw(choiceContext, DynamicVars.Cards.BaseValue, Owner);
     }
 
     protected override void OnUpgrade()

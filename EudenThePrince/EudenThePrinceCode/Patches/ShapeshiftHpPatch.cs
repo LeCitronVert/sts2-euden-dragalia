@@ -7,8 +7,8 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace EudenThePrince.EudenThePrinceCode.Patches;
 
 /// <summary>
-/// While Shapeshifted, HP loss drains the Shapeshift Gauge instead (1% per HP). The hit that empties it doesn't carry over
-/// to the HP. Effects that kill outright, rather than taking HP, still kill.
+/// While Shapeshifted, HP loss drains the Shapeshift Gauge instead (1% per HP). What the gauge can't
+/// take carries over to the HP, and may kill. Effects that kill outright, rather than taking HP, still kill.
 /// The power then reverts the Prince by itself (<see cref="ShapeshiftedPower.AfterDamageReceived"/>).
 /// </summary>
 [HarmonyPatch]
@@ -23,24 +23,41 @@ public static class ShapeshiftHpPatch
     [HarmonyFinalizer, HarmonyPatch(typeof(CreatureCmd), "KillWithoutCheckingWinCondition")]
     public static void AfterKill() => _killing = false;
 
+    /// <summary>The gauge's part never gets to the game's method, which then takes the rest from the HP.</summary>
     [HarmonyPrefix, HarmonyPatch(typeof(Creature), nameof(Creature.LoseHpInternal))]
 #if STS2_BETA
-    public static bool LoseHp(Creature __instance, decimal amount, bool dryRun, ref HpLossResult __result)
+    public static void BeforeLoseHp(Creature __instance, ref decimal amount, bool dryRun, out int __state)
 #else
-    public static bool LoseHp(Creature __instance, decimal amount, ValueProp props, ref DamageResult __result)
+    public static void BeforeLoseHp(Creature __instance, ref decimal amount, out int __state)
 #endif
     {
-        if (_killing || __instance.IsDead) return true;
-        if (__instance.GetPower<ShapeshiftedPower>() is not { Amount: > 0 } power) return true;
+        __state = 0;
+        if (_killing || __instance.IsDead) return;
+        if (__instance.GetPower<ShapeshiftedPower>() is not { Amount: > 0 } power) return;
 
         var lost = (int)Math.Clamp(amount, 0m, 999999999m);
+        __state = Math.Min(lost, power.Amount);
+        amount = lost - __state;
 #if STS2_BETA
-        if (!dryRun) power.SetAmount(Math.Max(power.Amount - lost, 0));
-        __result = new HpLossResult { hpLost = lost, killed = false, overkillAmount = 0 };
-#else
-        power.SetAmount(Math.Max(power.Amount - lost, 0));
-        __result = new DamageResult(__instance, props) { UnblockedDamage = lost };
+        if (dryRun) return;
 #endif
-        return false;
+        power.SetAmount(power.Amount - __state);
     }
+
+    /// <summary>What the gauge lost counts as HP lost: the game asks first, then has that much lost.</summary>
+    [HarmonyPostfix, HarmonyPatch(typeof(Creature), nameof(Creature.LoseHpInternal))]
+#if STS2_BETA
+    public static void AfterLoseHp(int __state, ref HpLossResult __result) => __result.hpLost += __state;
+#else
+    public static void AfterLoseHp(Creature __instance, ValueProp props, int __state, ref DamageResult __result)
+    {
+        if (__state == 0) return;
+        __result = new DamageResult(__instance, props)
+        {
+            UnblockedDamage = __result.UnblockedDamage + __state,
+            OverkillDamage = __result.OverkillDamage,
+            WasTargetKilled = __result.WasTargetKilled,
+        };
+    }
+#endif
 }

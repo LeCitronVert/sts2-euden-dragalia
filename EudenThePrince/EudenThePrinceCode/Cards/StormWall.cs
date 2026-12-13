@@ -26,7 +26,7 @@ public class StormWall() : EudenThePrinceCard(1, CardType.Skill, CardRarity.Comm
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Block.UpgradeValueBy(1m);
-        DynamicVars[nameof(LifeShieldPower)].UpgradeValueBy(1m);
+        DynamicVars.Block.UpgradeValueBy(2m);
+        DynamicVars[nameof(LifeShieldPower)].UpgradeValueBy(2m);
     }
 }

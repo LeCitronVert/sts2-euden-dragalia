@@ -9,12 +9,12 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace EudenThePrince.EudenThePrinceCode.Cards;
 
-public class BraveBastion() : EudenThePrinceCard(2, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
+public class BraveBastion() : EudenThePrinceCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
     private const string TurnsVar = "Turns";
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(3m, ValueProp.Move), new PowerVar<StrengthPower>(1m), new DynamicVar(TurnsVar, 3m)];
+        [new DamageVar(4m, ValueProp.Move), new PowerVar<StrengthPower>(1m), new DynamicVar(TurnsVar, 3m)];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<StrengthPower>()];
 

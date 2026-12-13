@@ -17,7 +17,7 @@ public class SilentReaper() : EudenThePrinceCard(2, CardType.Attack, CardRarity.
     public override IEnumerable<CardKeyword> CanonicalKeywords => [PrinceKeywords.ForceStrike];
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(9m, ValueProp.Move), new DynamicVar(ForceStrikeVar, 3m)];
+        [new DamageVar(13m, ValueProp.Move), new DynamicVar(ForceStrikeVar, 3m)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -29,7 +29,7 @@ public class SilentReaper() : EudenThePrinceCard(2, CardType.Attack, CardRarity.
 
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(3m);
+        DynamicVars.Damage.UpgradeValueBy(4m);
         DynamicVars[ForceStrikeVar].UpgradeValueBy(1m);
     }
 }

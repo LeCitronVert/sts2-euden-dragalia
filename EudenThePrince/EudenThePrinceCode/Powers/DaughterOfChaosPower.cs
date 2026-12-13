@@ -18,7 +18,7 @@ namespace EudenThePrince.EudenThePrinceCode.Powers;
 public class DaughterOfChaosPower : EudenThePrincePower
 {
     /// <summary>In %.</summary>
-    public const decimal Reduction = 33m;
+    public const decimal Reduction = 25m;
 
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;

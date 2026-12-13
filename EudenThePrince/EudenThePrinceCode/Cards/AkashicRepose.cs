@@ -12,7 +12,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace EudenThePrince.EudenThePrinceCode.Cards;
 
-public class AkashicRepose() : EudenThePrinceCard(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
+public class AkashicRepose() : EudenThePrinceCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
     public override bool GainsBlock => true;
 
@@ -46,5 +46,5 @@ public class AkashicRepose() : EudenThePrinceCard(0, CardType.Skill, CardRarity.
         await CreatureCmd.GainBlock(Owner.Creature, amount, block.Props, cardPlay);
     }
 
-    protected override void OnUpgrade() => DynamicVars.CalculationExtra.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }

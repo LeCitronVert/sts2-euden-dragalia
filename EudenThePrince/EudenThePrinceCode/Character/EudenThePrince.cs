@@ -19,7 +19,7 @@ public class EudenThePrince : PlaceholderCharacterModel
 
     public override Color NameColor => Color;
     public override CharacterGender Gender => CharacterGender.Masculine;
-    public override int StartingHp => 60;
+    public override int StartingHp => 70;
 
     public override IEnumerable<CardModel> StartingDeck =>
     [

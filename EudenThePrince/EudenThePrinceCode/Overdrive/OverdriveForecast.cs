@@ -49,7 +49,7 @@ public readonly record struct OverdriveForecast(decimal Left, bool Breaks)
             if (!takesNoHp) hp -= hpLost;
             // A dead enemy's gauge doesn't matter any more
             if (hp <= 0m) break;
-            left = Math.Max(0m, left - OverdriveGauges.Drain(enemy, card.Owner.Creature, card, hpLost));
+            left = Math.Max(0m, left - OverdriveGauges.Drain(enemy, card.Owner.Creature, card, hpLost, blocked));
         }
         return left < gauge.Value ? new OverdriveForecast(left, left <= 0m) : null;
 

@@ -14,7 +14,7 @@ namespace EudenThePrince.EudenThePrinceCode.Powers;
 
 /// <summary>
 /// The Prince is a dragon. The amount is the Shapeshift Gauge, in %: HP loss drains it
-/// (<see cref="Patches.ShapeshiftHpPatch"/>), and the dragon's cards too (<see cref="Shapeshifting"/>). Only these cards can
+/// (<see cref="Patches.ShapeshiftHpPatch"/>), the dragon's cards and the end of the turn too (<see cref="Shapeshifting"/>). Only these cards can
 /// be played, and none can be drawn: they're never in the Draw Pile.
 /// </summary>
 public class ShapeshiftedPower : EudenThePrincePower
@@ -42,17 +42,34 @@ public class ShapeshiftedPower : EudenThePrincePower
         card.Owner != Owner.Player || DragonKeywords.IsDragonSkill(card);
 
     /// <summary>Takes part of the gauge, and reverts the Prince if it's empty.</summary>
-    public async Task Drain(int gauge)
+    public async Task Drain(PlayerChoiceContext choiceContext, int gauge)
     {
         SetAmount(Math.Max(Amount - gauge, 0));
-        if (Amount <= 0) await PowerCmd.Remove(this);
+        if (Amount <= 0) await End(choiceContext);
     }
 
     /// <summary>The gauge was already drained by the hit.</summary>
     public override async Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result,
         ValueProp props, Creature? dealer, CardModel? cardSource)
     {
-        if (target == Owner && Amount <= 0) await PowerCmd.Remove(this);
+        if (target == Owner && Amount <= 0) await End(choiceContext);
+    }
+
+    /// <summary>The hit that emptied the gauge would have killed, but something saved the owner.</summary>
+    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature,
+#if STS2_BETA
+        CardModel? source,
+#endif
+        bool wasRemovalPrevented, float deathAnimLength)
+    {
+        if (creature == Owner && wasRemovalPrevented && Amount <= 0) await End(choiceContext);
+    }
+
+    private async Task End(PlayerChoiceContext choiceContext)
+    {
+        var player = Owner.Player;
+        await PowerCmd.Remove(this);
+        if (player != null) await Shapeshifting.DrawAfterRevert(choiceContext, player);
     }
 
     public override Task AfterRemoved(Creature oldOwner) =>
