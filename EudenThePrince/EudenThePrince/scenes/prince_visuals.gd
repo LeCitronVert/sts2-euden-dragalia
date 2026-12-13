@@ -69,8 +69,8 @@ func shapeshift(dragon_scene: PackedScene, at_once: bool) -> void:
 	_remove_dragon()
 	_dragon = dragon_scene.instantiate()
 	add_child(_dragon)
-	# At its own size, standing where the Prince stands
-	_dragon.scale /= scale
+	# At its own size, standing where the Prince stands. The game mirrors him when he faces left (Surrounded): so is the dragon
+	_dragon.scale /= scale.abs()
 	_dragon.position = feet_position() - _dragon.feet_position() * _dragon.scale
 	_dragon.animations.play(&"shapeshift")
 	if at_once:

@@ -17,8 +17,7 @@ public static class DragonStandIn
         var dragon = scene.Instantiate<Sprite2D>();
         dragon.Name = NodeName;
         creature.Visuals.AddChild(dragon);
-        // A creature's origin is where it stands
-        dragon.Position = -dragon.Call("feet_position").AsVector2() * dragon.Scale;
+        Face(creature, dragon);
         creature.Body.Visible = false;
         dragon.Call("play_like", "shapeshift");
     }
@@ -36,12 +35,26 @@ public static class DragonStandIn
     public static void Play(NCreature creature, string trigger)
     {
         if (Find(creature) is not { } dragon) return;
-        if (trigger == "Dead") Remove(creature);
-        else dragon.Call("play_like", trigger.ToLowerInvariant());
+        if (trigger == "Dead")
+        {
+            Remove(creature);
+            return;
+        }
+        Face(creature, dragon);
+        dragon.Call("play_like", trigger.ToLowerInvariant());
     }
 
     /// <summary>In seconds. 0 when there's no dragon, or it isn't playing it.</summary>
     public static float UltimateTimeLeft(NCreature creature) => Find(creature)?.Call("ultimate_time_left").AsSingle() ?? 0f;
 
-    private static Node? Find(NCreature creature) => creature.Visuals?.GetNodeOrNull(NodeName);
+    /// <summary>The game mirrors the hidden body when the player faces left (Surrounded): the dragon has to follow.</summary>
+    private static void Face(NCreature creature, Node2D dragon)
+    {
+        var width = Math.Abs(dragon.Scale.X);
+        dragon.Scale = dragon.Scale with { X = creature.Body.Scale.X < 0f ? -width : width };
+        // A creature's origin is where it stands
+        dragon.Position = -dragon.Call("feet_position").AsVector2() * dragon.Scale;
+    }
+
+    private static Node2D? Find(NCreature creature) => creature.Visuals?.GetNodeOrNull<Node2D>(NodeName);
 }
