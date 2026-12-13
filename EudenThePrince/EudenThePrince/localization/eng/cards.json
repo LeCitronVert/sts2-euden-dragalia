@@ -154,7 +154,7 @@
   "EUDENTHEPRINCE-CHRONOS_NYX.title": "Chronos Nyx",
   "EUDENTHEPRINCE-CHRONOS_NYX.description": "[gold]Pact[/gold]: Your other Pacts are disabled, and each grants you {PactStrength:diff()} [gold]Strength[/gold] and [gold]Dexterity[/gold] instead.\n[gold]Dragon Ability[/gold]: Time's Transcendence.\n[gold]Dragon Ultimate[/gold]: Dimensional Oblivion.",
   "EUDENTHEPRINCE-SANDALPHON.title": "Sandalphon - Heavenly Wings",
-  "EUDENTHEPRINCE-SANDALPHON.description": "[gold]Pact[/gold]: When you apply a debuff to an enemy, gain {PactCharges:diff()} [gold]Charge[/gold].\n[gold]Dragon Ability[/gold]: Celestial Skewer.\n[gold]Dragon Ultimate[/gold]: Celestial Castling.",
+  "EUDENTHEPRINCE-SANDALPHON.description": "[gold]Pact[/gold]: When you apply a debuff to an enemy, gain {PactCharges:diff()} [gold]Charge[/gold].\n[gold]Sigil[/gold]: When you gain a buff, gain {SigilCharges:diff()} [gold]Charge[/gold].\n[gold]Dragon Ability[/gold]: Celestial Skewer.\n[gold]Dragon Ultimate[/gold]: Celestial Castling.",
   "EUDENTHEPRINCE-RAPHAEL.title": "Raphael",
   "EUDENTHEPRINCE-RAPHAEL.description": "[gold]Pact[/gold]: Your attacks deal {PactPercent:diff()}% more damage to enemies with [gold]Block[/gold].\n[gold]Sigil[/gold]: Your Attacks gain [gold]Force Strike[/gold]: {ForceStrike:diff()}x.\n[gold]Dragon Ability[/gold]: Angelic Jab{IfUpgraded:show:+|}.\n[gold]Dragon Ultimate[/gold]: Angelic Justice{IfUpgraded:show:+|}.",
   "EUDENTHEPRINCE-RAMIEL.title": "Ramiel",

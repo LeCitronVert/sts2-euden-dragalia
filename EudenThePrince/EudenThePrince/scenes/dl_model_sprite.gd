@@ -14,12 +14,16 @@ const BLEND := 0.12
 @onready var viewport: SubViewport = $Viewport
 @onready var model: Node3D = $Viewport/Model
 @onready var animations: AnimationPlayer = $Viewport/AnimationPlayer
+## Some models have another node around it.
+@onready var skeleton: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
 
 
 func _ready() -> void:
 	texture = viewport.get_texture()
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		_apply_materials(mesh)
+	# Their tracks start from "Skeleton3D"
+	animations.root_node = animations.get_path_to(skeleton.get_parent())
 	animations.playback_default_blend_time = BLEND
 	animations.animation_finished.connect(_on_animation_finished)
 	animations.play(default_animation)

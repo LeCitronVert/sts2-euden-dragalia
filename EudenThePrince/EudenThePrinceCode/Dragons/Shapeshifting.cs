@@ -223,9 +223,17 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         }
     }
 
+    /// <summary>The Charges: the Pact's for the debuffs the player applies, and the Sigil's for the buffs they gain.</summary>
     public override async Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power, decimal amount,
         Creature? applier, CardModel? cardSource)
     {
+        // The Charges are a buff too
+        if (power is not ChargesPower && power.Owner is { Player: { } owner, IsAlive: true } creature && Buffs.IsGained(power, amount))
+        {
+            var sigilCharges = ActiveSigils(owner).Sum(angel => angel.SigilBuffCharges);
+            if (sigilCharges > 0m) await PowerCmd.Apply<ChargesPower>(choiceContext, creature, sigilCharges, creature, null);
+        }
+
         if (applier is not { Player: { } player, IsAlive: true } || !Debuffs.IsAppliedToEnemy(power, amount)) return;
         var charges = SumPacts(player, dragon => dragon.PactDebuffCharges);
         if (charges > 0m) await PowerCmd.Apply<ChargesPower>(choiceContext, applier, charges, applier, null);

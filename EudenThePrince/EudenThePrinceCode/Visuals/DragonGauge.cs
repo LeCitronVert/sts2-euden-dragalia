@@ -19,15 +19,15 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 /// Energy, then the Shapeshift Gauge (gold) while Shapeshifted, with what the enemies' intended attacks and Poison are about to take in red. Under the relics, in
 /// combat only. While shapeshifting is locked, the portrait is black with a red stripe across it. On its right, what the Pacts
 /// do (<see cref="PactColumn"/>). With <see cref="NewFormPower"/>, it can't be clicked, and shows the Overdrive Gauge (orange) during
-/// Overdrive.
+/// Overdrive. The other players see a <see cref="MiniDragonGauge"/>.
 /// </summary>
 public sealed class DragonGauge
 {
-    private static readonly Color Frame = new("0a1c3c");
+    internal static readonly Color Frame = new("0a1c3c");
     private static readonly Color Border = new("dfe6f2");
     private static readonly Color ReadyBorder = new("ffd65a");
     private static readonly Color PortraitBack = new("14213a");
-    private static readonly Color Track = new("1b3a55");
+    internal static readonly Color Track = new("1b3a55");
     private static readonly Color FullSegment = new("bfe6ff");
     private static readonly Color PartialSegment = new("4a8ff0");
     private static readonly Color ShapeshiftSegment = new("ffc94a");
@@ -40,7 +40,7 @@ public sealed class DragonGauge
     private static readonly Rect2 Portrait = new(30f, 0f, 120f, 118f);
     private const float BarInset = 5f;
     private const float SegmentGap = 6f;
-    private const int SegmentPercent = Shapeshifting.EnergyCost;
+    internal const int SegmentPercent = Shapeshifting.EnergyCost;
     private const float PortraitInset = 5f;
     private const float LockStripeWidth = 16f;
     private const float PactGap = 8f;
@@ -75,7 +75,7 @@ public sealed class DragonGauge
     /// <param name="Portrait">The path of the image. Null for none.</param>
     private readonly record struct State(decimal Value, int Capacity, int Forecast, Mode Mode, bool IsReady, bool IsLocked, string? Portrait);
 
-    private enum Mode
+    internal enum Mode
     {
         DragonEnergy,
         Shapeshifted,
@@ -172,7 +172,7 @@ public sealed class DragonGauge
     }
 
     /// <summary>The Prince, or anybody else who got a Dragon or some Dragon Energy.</summary>
-    private static bool IsUsedBy(Player player) =>
+    internal static bool IsUsedBy(Player player) =>
         player.Character is Character.EudenThePrince || Shapeshifting.Energy(player) > 0m
         || DragonPile.DragonsOf(player).Count > 0;
 
@@ -191,24 +191,31 @@ public sealed class DragonGauge
         return _forecast;
     }
 
-    private State Read(Player player)
+    /// <summary>What a player's bar shows: its value and its size, in %.</summary>
+    internal static (decimal Value, int Capacity, Mode Mode) ReadBar(Player player)
     {
         var capacity = Shapeshifting.Capacity(player);
-        if (player.Creature.HasPower<NewFormPower>())
+        var creature = player.Creature;
+        if (creature.HasPower<NewFormPower>())
         {
-            var image = Path.Join(MainFile.ResPath, "images", "gauge", "new_form.png");
-            return player.Creature.GetPower<OverdrivePower>() is { } overdrive
-                ? new State(overdrive.Amount * (decimal)capacity / overdrive.Max, capacity, 0, Mode.Overdrive, false, false, image)
-                : new State(Shapeshifting.Energy(player), capacity, 0, Mode.NewForm, false, false, image);
+            return creature.GetPower<OverdrivePower>() is { } overdrive
+                ? (overdrive.Amount * (decimal)capacity / overdrive.Max, capacity, Mode.Overdrive)
+                : (Shapeshifting.Energy(player), capacity, Mode.NewForm);
         }
-        var portrait = DragonPile.DragonsOf(player).FirstOrDefault()?.GaugePortraitPath;
-        if (player.Creature.GetPower<ShapeshiftedPower>() is { } power)
-        {
-            var forecast = Math.Min(Forecasted(player), power.Amount);
-            return new State(power.Amount, capacity, forecast, Mode.Shapeshifted, false, false, portrait);
-        }
-        return new State(Shapeshifting.Energy(player), capacity, 0, Mode.DragonEnergy, CanClick(player),
-            Shapeshifting.IsLocked(player), portrait);
+        return creature.GetPower<ShapeshiftedPower>() is { } power
+            ? (power.Amount, capacity, Mode.Shapeshifted)
+            : (Shapeshifting.Energy(player), capacity, Mode.DragonEnergy);
+    }
+
+    private State Read(Player player)
+    {
+        var (value, capacity, mode) = ReadBar(player);
+        var portrait = mode is Mode.NewForm or Mode.Overdrive
+            ? Path.Join(MainFile.ResPath, "images", "gauge", "new_form.png")
+            : DragonPile.DragonsOf(player).FirstOrDefault()?.GaugePortraitPath;
+        var forecast = mode == Mode.Shapeshifted ? Math.Min(Forecasted(player), (int)value) : 0;
+        var isEnergy = mode == Mode.DragonEnergy;
+        return new State(value, capacity, forecast, mode, isEnergy && CanClick(player), isEnergy && Shapeshifting.IsLocked(player), portrait);
     }
 
     private static bool CanClick(Player player) =>
@@ -318,6 +325,14 @@ public sealed class DragonGauge
         for (var i = 0; i < segments; i++) DrawSegment(i, segments);
     }
 
+    /// <param name="filled">The part of the segment that is, from 0 to 1.</param>
+    internal static Color SegmentColor(Mode mode, float filled) => mode switch
+    {
+        Mode.Shapeshifted => ShapeshiftSegment,
+        Mode.Overdrive => OverdriveSegment,
+        _ => filled >= 1f ? FullSegment : PartialSegment,
+    };
+
     private void DrawSegment(int index, int count)
     {
         // Thinner when there are many
@@ -338,9 +353,7 @@ public sealed class DragonGauge
         var filled = Filled(value);
         var kept = Filled(value - _state.Forecast);
         Fill(0f, 1f, Track);
-        Fill(0f, filled, _state.Mode == Mode.Shapeshifted ? ShapeshiftSegment
-            : _state.Mode == Mode.Overdrive ? OverdriveSegment
-            : filled >= 1f ? FullSegment : PartialSegment);
+        Fill(0f, filled, SegmentColor(_state.Mode, filled));
         Fill(kept, filled, Forecast.Lerp(ShapeshiftSegment, 0.5f * Pulse));
     }
 }

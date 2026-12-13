@@ -49,8 +49,9 @@ public sealed class PactRow
         Root.AddChild(new TextureRect
         {
             Texture = icon,
-            Size = new Vector2(IconSize, IconSize),
+            // Before the size, which can't be smaller than the texture without it
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            Size = new Vector2(IconSize, IconSize),
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter = Control.MouseFilterEnum.Ignore,
         });

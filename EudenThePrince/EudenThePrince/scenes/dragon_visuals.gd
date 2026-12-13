@@ -16,7 +16,7 @@ const ABILITIES: Array[StringName] = [
 func _ready() -> void:
 	super()
 	for mesh in hidden_meshes:
-		model.get_node("Skeleton3D/" + mesh).visible = false
+		skeleton.get_node(NodePath(mesh)).visible = false
 
 
 ## Plays the animation with this name, or the closest one (every "attack_..." is an attack).
