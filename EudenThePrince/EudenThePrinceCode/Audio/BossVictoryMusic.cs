@@ -1,3 +1,4 @@
+using EudenThePrince.EudenThePrinceCode.Visuals;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Audio.Debug;
 using MegaCrit.Sts2.Core.Combat;
@@ -32,6 +33,8 @@ public static class BossVictoryMusic
         {
             if (!ModMusic.IsPlaying(ModMusic.BossVictory) && ModMusic.Play(ModMusic.BossVictory))
                 Proxy(__instance)?.Call("stop_music");
+            // Even when the music is muted
+            VictoryAnimation.Play(run!);
             return;
         }
 

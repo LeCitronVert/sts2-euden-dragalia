@@ -4,6 +4,7 @@ using EudenThePrince.EudenThePrinceCode.Audio;
 using EudenThePrince.EudenThePrinceCode.Cards;
 using EudenThePrince.EudenThePrinceCode.Enums;
 using EudenThePrince.EudenThePrinceCode.Equipment;
+using EudenThePrince.EudenThePrinceCode.Extensions;
 using EudenThePrince.EudenThePrinceCode.Powers;
 using EudenThePrince.EudenThePrinceCode.Relics;
 using EudenThePrince.EudenThePrinceCode.Visuals;
@@ -31,12 +32,17 @@ namespace EudenThePrince.EudenThePrinceCode.Dragons;
 /// nothing else can be drawn or played.</item>
 /// <item>HP loss (<see cref="Patches.ShapeshiftHpPatch"/>) and the Dragon's cards drain the gauge. At 0, the Prince reverts
 /// and these cards leave combat.</item>
-/// <item>The Dragons in the Dragon Pile have a Pact: an effect that works as long as he has enough energy to shapeshift.</item>
+/// <item>The Dragons in the Dragon Pile have a Pact: an effect that works as long as he has enough energy to shapeshift. Angels also
+/// have a Sigil, for a whole gauge of it.</item>
+/// <item>With <see cref="NewFormPower"/>, none of it works any more, and a full gauge starts his Overdrive instead.</item>
 /// </list>
 /// </summary>
 public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
 {
     public const int EnergyCost = 50;
+
+    /// <summary>For the Sigils. Other players may have a smaller gauge (<see cref="Shareshift"/>).</summary>
+    private const int SigilEnergy = 100;
 
     /// <summary>The Prince's own gauge.</summary>
     private const int OwnCapacity = 100;
@@ -69,10 +75,21 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
 
     public static void GainEnergy(Player player, decimal percent)
     {
-        if (player.Creature.HasPower<ShapeshiftedPower>() || Capacity(player) == 0) return;
-        percent += player.Creature.GetPowerAmount<DragonHastePower>();
+        var creature = player.Creature;
+        if (creature.HasPower<ShapeshiftedPower>() || creature.HasPower<OverdrivePower>() || creature.HasPower<PlayerBreakPower>()) return;
+        if (Capacity(player) == 0) return;
+        percent += creature.GetPowerAmount<DragonHastePower>();
+        if (creature.GetPower<NewFormPower>() is { } newForm) percent *= newForm.ChargeSpeed;
         SetEnergy(player, Energy(player) + percent);
         DragonPreloader.Update(player);
+    }
+
+    /// <summary>Takes all of a full gauge. Does nothing if it isn't.</summary>
+    public static bool TryUseFullGauge(Player player)
+    {
+        if (Capacity(player) == 0 || Energy(player) < Capacity(player)) return false;
+        SetEnergy(player, 0m);
+        return true;
     }
 
     private static void SetEnergy(Player player, decimal percent) =>
@@ -92,6 +109,7 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         && player.Creature.IsAlive
         && player.PlayerCombatState?.Phase == PlayerTurnPhase.Play
         && !player.Creature.HasPower<ShapeshiftedPower>()
+        && !player.Creature.HasPower<NewFormPower>()
         && !IsLocked(player)
         && Energy(player) >= EnergyCost
         && DragonPile.DragonsOf(player).Count > 0;
@@ -146,6 +164,7 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
     private static void EndVisuals(Player player)
     {
         ShapeshiftVisuals.Revert(player.Creature);
+        OverdriveAura.Remove(player.Creature);
         ShapeshiftMusic.Stop(player);
     }
 
@@ -161,19 +180,37 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
     public override decimal ModifyDamageAdditive(Creature? target, decimal amount, ValueProp props, Creature? dealer,
         CardModel? cardSource, CardPlay? cardPlay)
     {
-        if (dealer?.Player is not { } player || cardSource is not { Type: CardType.Attack } || !props.IsPoweredAttack()) return 0m;
-        return SumPacts(player, dragon => dragon.PactAttackDamage);
+        if (dealer?.Player is not { } player || !props.IsPoweredAttack()) return 0m;
+        var bonus = SumPacts(player, dragon => dragon.PactStrength);
+        if (cardSource is { Type: CardType.Attack }) bonus += SumPacts(player, dragon => dragon.PactAttackDamage);
+        return bonus;
     }
 
-    /// <summary>Block once per Attack, and debuffs once for each enemy it hit, however many times it hit them.</summary>
+    /// <summary>The Pacts that count as Dexterity: the same rules as the power.</summary>
+    public override decimal ModifyBlockAdditive(Creature target, decimal block, ValueProp props, CardModel? cardSource, CardPlay? cardPlay)
+    {
+        if (!props.IsPoweredCardOrMonsterMoveBlock()) return 0m;
+        return (cardSource?.Owner ?? target.Player) is { } player ? SumPacts(player, dragon => dragon.PactStrength) : 0m;
+    }
+
+    public override decimal ModifyDamageMultiplicative(Creature? target, decimal amount, ValueProp props, Creature? dealer,
+        CardModel? cardSource, CardPlay? cardPlay)
+    {
+        if (dealer?.Player is not { } player || target is not { Block: > 0 } || !props.IsPoweredAttack()) return 1m;
+        return 1m + SumPacts(player, dragon => dragon.PactBlockedDamage) / 100m;
+    }
+
+    /// <summary>Block and Gold once per Attack, and debuffs once for each enemy it hit, however many times it hit them.</summary>
     public override async Task AfterAttack(PlayerChoiceContext choiceContext, AttackCommand command)
     {
         if (command.Attacker?.Player is not { } player || command.ModelSource is not CardModel { Type: CardType.Attack } card) return;
         var block = SumPacts(player, dragon => dragon.PactAttackBlock);
         if (block > 0m) await CreatureCmd.GainBlock(player.Creature, block, ValueProp.Unpowered, null);
 
-        var enemies = command.Results.SelectMany(results => results).Select(result => result.Receiver)
-            .Where(creature => creature.Side == CombatSide.Enemy && creature.IsAlive).Distinct().ToList();
+        var gold = SumPacts(player, dragon => dragon.PactAttackGold);
+        if (gold > 0m) await PlayerCmd.GainGold(gold, player);
+
+        var enemies = command.EnemiesHit();
         if (enemies.Count == 0) return;
         await Apply<BurnPower>(dragon => dragon.PactAttackBurn);
         await Apply<ParalysisPower>(dragon => dragon.PactAttackParalysis);
@@ -186,8 +223,48 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         }
     }
 
-    private static decimal SumPacts(Player player, Func<DragonCard, decimal> pact) =>
-        Energy(player) >= EnergyCost ? DragonPile.DragonsOf(player).Sum(pact) : 0m;
+    public override async Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power, decimal amount,
+        Creature? applier, CardModel? cardSource)
+    {
+        if (applier is not { Player: { } player, IsAlive: true } || !Debuffs.IsAppliedToEnemy(power, amount)) return;
+        var charges = SumPacts(player, dragon => dragon.PactDebuffCharges);
+        if (charges > 0m) await PowerCmd.Apply<ChargesPower>(choiceContext, applier, charges, applier, null);
+    }
+
+    /// <summary>The Pacts and Sigils for the end of the turn.</summary>
+    public override async Task BeforeSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
+    {
+        if (side != CombatSide.Player) return;
+        foreach (var creature in participants.ToList())
+        {
+            if (creature is not { Player: { } player, IsAlive: true, CombatState: { } combat }) continue;
+            var poison = SumPacts(player, dragon => dragon.PactTurnPoison);
+            if (poison > 0m) await PowerCmd.Apply<PoisonPower>(choiceContext, combat.HittableEnemies.ToList(), poison, creature, null);
+            var powerUp = ActiveSigils(player).Sum(angel => angel.SigilDeclaration);
+            if (powerUp > 0m) await PowerCmd.Apply<AngelicDeclarationPower>(choiceContext, creature, powerUp, creature, null);
+        }
+    }
+
+    /// <summary>One of the Pacts' effects, for all the Dragons whose Pact works for the player.</summary>
+    public static decimal SumPacts(Player player, Func<DragonCard, decimal> pact) => ActivePacts(player).Sum(pact);
+
+    /// <summary>
+    /// The Dragons whose Pact works for the player right now: their own, and the ones other players gave them
+    /// (<see cref="VivifyingStarPower"/>). Each needs its owner to have enough Dragon Energy.
+    /// </summary>
+    public static IEnumerable<DragonCard> ActivePacts(Player player) =>
+        player.Creature.GetPowerInstances<VivifyingStarPower>().Select(power => power.Giver).OfType<Player>().Prepend(player).SelectMany(OwnPacts);
+
+    private static IEnumerable<DragonCard> OwnPacts(Player player)
+    {
+        if (Energy(player) < EnergyCost || player.Creature.IsDead || player.Creature.HasPower<NewFormPower>()) return [];
+        var dragons = DragonPile.DragonsOf(player);
+        return dragons.Any(dragon => dragon.DisablesOtherPacts) ? dragons.Where(dragon => dragon.DisablesOtherPacts) : dragons;
+    }
+
+    /// <summary>The player's Angels, if their Sigils work right now.</summary>
+    public static IEnumerable<AngelCard> ActiveSigils(Player player) =>
+        Energy(player) >= SigilEnergy && !player.Creature.HasPower<NewFormPower>() ? DragonPile.DragonsOf(player).OfType<AngelCard>() : [];
 
     // ── The Dragon's cards ───────────────────────────────────
 
@@ -226,7 +303,9 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
 
     /// <summary>The part of the Shapeshift Gauge the card takes, in %.</summary>
     private static int GaugeCost(CardModel card, ShapeshiftedPower power) =>
-        card is CancelShapeshift || card.Keywords.Contains(DragonKeywords.DragonUltimate) ? power.Amount
+        // Another card played a copy of it
+        card.IsDupe ? 0
+        : card is CancelShapeshift || card.Keywords.Contains(DragonKeywords.DragonUltimate) ? power.Amount
         : card is IDragonAbility ability ? ability.GaugeCost
         : 0;
 }

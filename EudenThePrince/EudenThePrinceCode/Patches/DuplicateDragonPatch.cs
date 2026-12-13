@@ -10,7 +10,7 @@ using MegaCrit.Sts2.Core.Runs;
 namespace EudenThePrince.EudenThePrinceCode.Patches;
 
 /// <summary>
-/// A player is never offered a Dragon that's already in their deck: card rewards (and anything else made like them), shops and
+/// A player is never offered a Dragon that's already in their deck, nor a second Angel: card rewards (and anything else made like them), shops and
 /// transformations.
 /// </summary>
 [HarmonyPatch]
@@ -29,7 +29,10 @@ public static class DuplicateDragonPatch
 
     private static IEnumerable<CardModel> WithoutOwned(Player player, IEnumerable<CardModel> cards)
     {
-        var owned = PileType.Deck.GetPile(player).Cards.OfType<DragonCard>().Select(dragon => dragon.Id).ToHashSet();
-        return owned.Count == 0 ? cards : cards.Where(card => !owned.Contains(card.Id)).ToList();
+        var dragons = PileType.Deck.GetPile(player).Cards.OfType<DragonCard>().ToList();
+        if (dragons.Count == 0) return cards;
+        var owned = dragons.Select(dragon => dragon.Id).ToHashSet();
+        var hasAngel = dragons.Any(dragon => dragon is AngelCard);
+        return cards.Where(card => !owned.Contains(card.Id) && !(hasAngel && card is AngelCard)).ToList();
     }
 }

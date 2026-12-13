@@ -65,6 +65,14 @@ public class OverdriveGauges() : CustomSingletonModel(HookType.Combat)
     public static decimal Drain(Creature enemy, Creature ally, CardModel? card, decimal hpLost) =>
         hpLost * (1m + ally.GetPowerAmount<GaugeShredderPower>() / 100m) * ForceStrikes.Multiplier(card) * DrainSpeed(enemy);
 
+    /// <summary>Breaks an enemy at once, whatever was left of its gauge, even if it wasn't revealed. Not if it's already in Break.</summary>
+    public static async Task ForceBreak(PlayerChoiceContext choiceContext, Creature enemy, Creature ally)
+    {
+        if (enemy.IsDead || enemy.HasPower<BreakPower>()) return;
+        (Of(enemy) ?? Create(enemy, 0)).Value = 0m;
+        await Break(choiceContext, enemy, ally);
+    }
+
     private static async Task Break(PlayerChoiceContext choiceContext, Creature enemy, Creature ally)
     {
         await CreatureCmd.Stun(enemy);

@@ -17,7 +17,9 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 /// The local player's Dragon Gauge, after Dragalia Lost's: the Dragon's portrait, grey until it can be clicked to
 /// shapeshift, with a bar of segments of 50% on its left: two, unless a Shareshift is equipped. The bar shows the Dragon
 /// Energy, then the Shapeshift Gauge (gold) while Shapeshifted, with what the enemies' intended attacks and Poison are about to take in red. Under the relics, in
-/// combat only. While shapeshifting is locked, the portrait is black with a red stripe across it.
+/// combat only. While shapeshifting is locked, the portrait is black with a red stripe across it. On its right, what the Pacts
+/// do (<see cref="PactColumn"/>). With <see cref="NewFormPower"/>, it can't be clicked, and shows the Overdrive Gauge (orange) during
+/// Overdrive.
 /// </summary>
 public sealed class DragonGauge
 {
@@ -29,6 +31,7 @@ public sealed class DragonGauge
     private static readonly Color FullSegment = new("bfe6ff");
     private static readonly Color PartialSegment = new("4a8ff0");
     private static readonly Color ShapeshiftSegment = new("ffc94a");
+    private static readonly Color OverdriveSegment = new("f39a3d");
     private static readonly Color Forecast = new("ff2a2a");
     private static readonly Color LockStripe = new("d81e1e");
 
@@ -40,6 +43,9 @@ public sealed class DragonGauge
     private const int SegmentPercent = Shapeshifting.EnergyCost;
     private const float PortraitInset = 5f;
     private const float LockStripeWidth = 16f;
+    private const float PactGap = 8f;
+    /// <summary>Where the next gauge goes when the Pacts are shown.</summary>
+    private const float PactColumnWidth = 78f;
     /// <summary>In milliseconds.</summary>
     private const ulong ForecastInterval = 100;
     /// <summary>The frame's cut corner, at the top right.</summary>
@@ -66,8 +72,17 @@ public sealed class DragonGauge
     /// <param name="Value">The bar, in %.</param>
     /// <param name="Capacity">The whole bar, in %.</param>
     /// <param name="Forecast">The part of it about to be lost, in %.</param>
-    private readonly record struct State(decimal Value, int Capacity, int Forecast, bool IsShapeshifted, bool IsReady, bool IsLocked,
-        DragonCard? Dragon);
+    /// <param name="Portrait">The path of the image. Null for none.</param>
+    private readonly record struct State(decimal Value, int Capacity, int Forecast, Mode Mode, bool IsReady, bool IsLocked, string? Portrait);
+
+    private enum Mode
+    {
+        DragonEnergy,
+        Shapeshifted,
+        /// <summary>Dragon Energy that will start an Overdrive.</summary>
+        NewForm,
+        Overdrive,
+    }
 
     public Control Root { get; }
 
@@ -75,6 +90,7 @@ public sealed class DragonGauge
     private readonly Polygon2D _portrait;
     private readonly ShaderMaterial _portraitMaterial;
     private readonly Label _label;
+    private readonly PactColumn _pacts = new();
     private State _state;
     private int _forecast;
     private ulong _nextForecast;
@@ -107,6 +123,8 @@ public sealed class DragonGauge
         _label.AddThemeColorOverride("font_outline_color", Frame);
         _label.AddThemeConstantOverride("outline_size", 8);
         Root.AddChild(_label);
+        _pacts.Root.Position = new Vector2(Size.X + PactGap, 0f);
+        Root.AddChild(_pacts.Root);
 
         Root.Draw += Draw;
         Root.GuiInput += OnGuiInput;
@@ -128,13 +146,18 @@ public sealed class DragonGauge
         if (Root.Visible != isVisible)
         {
             Root.Visible = isVisible;
-            if (!isVisible) NHoverTipSet.Remove(Root);
+            if (!isVisible)
+            {
+                NHoverTipSet.Remove(Root);
+                _pacts.HideHoverTips();
+            }
         }
         if (!isVisible) return;
 
         Root.GlobalPosition = TargetPosition();
         ScreenCenter = Root.GlobalPosition + Size / 2f;
 
+        _pacts.Update(player!);
         var state = Read(player!);
         if (state != _state)
         {
@@ -153,6 +176,9 @@ public sealed class DragonGauge
         player.Character is Character.EudenThePrince || Shapeshifting.Energy(player) > 0m
         || DragonPile.DragonsOf(player).Count > 0;
 
+    /// <summary>Where another gauge can go: on the right of this one and its Pacts, or in its place when it's hidden.</summary>
+    public Vector2 NextPosition() => TargetPosition() + new Vector2(Root.Visible ? Size.X + PactGap + PactColumnWidth : 0f, 0f);
+
     /// <summary>Not worked out again every frame: it asks everything in the fight.</summary>
     private int Forecasted(Player player)
     {
@@ -167,15 +193,22 @@ public sealed class DragonGauge
 
     private State Read(Player player)
     {
-        var dragon = DragonPile.DragonsOf(player).FirstOrDefault();
         var capacity = Shapeshifting.Capacity(player);
+        if (player.Creature.HasPower<NewFormPower>())
+        {
+            var image = Path.Join(MainFile.ResPath, "images", "gauge", "new_form.png");
+            return player.Creature.GetPower<OverdrivePower>() is { } overdrive
+                ? new State(overdrive.Amount * (decimal)capacity / overdrive.Max, capacity, 0, Mode.Overdrive, false, false, image)
+                : new State(Shapeshifting.Energy(player), capacity, 0, Mode.NewForm, false, false, image);
+        }
+        var portrait = DragonPile.DragonsOf(player).FirstOrDefault()?.GaugePortraitPath;
         if (player.Creature.GetPower<ShapeshiftedPower>() is { } power)
         {
             var forecast = Math.Min(Forecasted(player), power.Amount);
-            return new State(power.Amount, capacity, forecast, true, false, false, dragon);
+            return new State(power.Amount, capacity, forecast, Mode.Shapeshifted, false, false, portrait);
         }
-        return new State(Shapeshifting.Energy(player), capacity, 0, false, CanClick(player),
-            Shapeshifting.IsLocked(player), dragon);
+        return new State(Shapeshifting.Energy(player), capacity, 0, Mode.DragonEnergy, CanClick(player),
+            Shapeshifting.IsLocked(player), portrait);
     }
 
     private static bool CanClick(Player player) =>
@@ -188,15 +221,15 @@ public sealed class DragonGauge
         _label.Text = $"{Math.Floor(_state.Value)}%";
         Root.MouseDefaultCursorShape = _state.IsReady ? Control.CursorShape.PointingHand : Control.CursorShape.Arrow;
 
-        _portrait.Visible = _state.Dragon != null && !_state.IsLocked;
-        if (_state.Dragon is { } dragon)
+        _portrait.Visible = _state.Portrait != null && !_state.IsLocked;
+        if (_state.Portrait is { } portrait)
         {
-            _portrait.Texture = GD.Load<Texture2D>(dragon.GaugePortraitPath);
+            _portrait.Texture = GD.Load<Texture2D>(portrait);
             // The whole image over the frame's square
             var scale = _portrait.Texture.GetSize() / Portrait.Size;
             _portrait.UV = _portrait.Polygon.Select(point => (point - Portrait.Position) * scale).ToArray();
         }
-        _portraitMaterial.SetShaderParameter("grey", _state.IsReady || _state.IsShapeshifted ? 0f : 1f);
+        _portraitMaterial.SetShaderParameter("grey", _state.IsReady || _state.Mode is Mode.Shapeshifted or Mode.Overdrive ? 0f : 1f);
         Root.QueueRedraw();
     }
 
@@ -221,11 +254,17 @@ public sealed class DragonGauge
     private void ShowHoverTips()
     {
         if (LocalPlayer is not { } player) return;
-        var key = _state.IsShapeshifted ? "EUDENTHEPRINCE-SHAPESHIFT_GAUGE" : "EUDENTHEPRINCE-DRAGON_GAUGE";
+        var key = _state.Mode switch
+        {
+            Mode.Shapeshifted => "EUDENTHEPRINCE-SHAPESHIFT_GAUGE",
+            Mode.NewForm or Mode.Overdrive => "EUDENTHEPRINCE-OVERDRIVE_GAUGE",
+            _ => "EUDENTHEPRINCE-DRAGON_GAUGE",
+        };
         var description = new LocString("static_hover_tips", $"{key}.description");
         description.Add("Cost", Shapeshifting.EnergyCost);
         List<IHoverTip> tips = [new HoverTip(new LocString("static_hover_tips", $"{key}.title"), description)];
-        tips.AddRange(DragonPile.DragonsOf(player).Select(dragon => HoverTipFactory.FromCard(dragon)));
+        if (_state.Mode is Mode.DragonEnergy or Mode.Shapeshifted)
+            tips.AddRange(DragonPile.DragonsOf(player).Select(dragon => HoverTipFactory.FromCard(dragon)));
         tips.AddRange(EquipmentPile.EquipmentOf(player).Select(card => HoverTipFactory.FromCard(card)));
         // Without an alignment, the game puts the text and the cards in the same place
 #if STS2_BETA
@@ -299,7 +338,9 @@ public sealed class DragonGauge
         var filled = Filled(value);
         var kept = Filled(value - _state.Forecast);
         Fill(0f, 1f, Track);
-        Fill(0f, filled, _state.IsShapeshifted ? ShapeshiftSegment : filled >= 1f ? FullSegment : PartialSegment);
+        Fill(0f, filled, _state.Mode == Mode.Shapeshifted ? ShapeshiftSegment
+            : _state.Mode == Mode.Overdrive ? OverdriveSegment
+            : filled >= 1f ? FullSegment : PartialSegment);
         Fill(kept, filled, Forecast.Lerp(ShapeshiftSegment, 0.5f * Pulse));
     }
 }

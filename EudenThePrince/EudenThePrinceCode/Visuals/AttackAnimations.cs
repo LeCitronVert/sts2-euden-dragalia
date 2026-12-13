@@ -58,6 +58,12 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
         [typeof(CounterFang)] = ("counter_fang", 1.2f),
         [typeof(TornadoBash)] = ("tornado_bash", 0.7f), // Axe's 1 Spin
         [typeof(SilentReaper)] = ("silent_reaper", 0.9f), // Dagger's Diagonal Spin
+        [typeof(DragonsClaw)] = ("dragons_claw", 1f),
+        [typeof(LovesLiberation)] = ("loves_liberation", 1f),
+        [typeof(CarbunculusBalletto)] = ("carbunculus_balletto", 0.5f),
+        [typeof(ClemensPunishment)] = ("clemens_punishment", 1f),
+        [typeof(DriveBuster)] = ("drive_buster", 0.6f),
+        [typeof(LightstreamShot)] = ("lightstream_shot", 0.36f), // Manacaster's Burst Shoot
     };
 
     /// <summary>Part of the max HP a single hit has to take to knock the Prince away.</summary>
@@ -141,6 +147,17 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
         }
         PlayAttackSound(creature);
         await CreatureCmd.TriggerAnim(creature, name, delay);
+    }
+
+    /// <summary>
+    /// Gives an attack one of the Prince's animations, before each hit. Other characters keep theirs. For a card that uses
+    /// another one than in <see cref="Named"/>.
+    /// </summary>
+    public static AttackCommand WithNamedAnim(AttackCommand command, Creature attacker, string name, float delay)
+    {
+        if (!IsPrince(attacker)) return command;
+        PlayAttackSound(attacker);
+        return command.WithAttackerAnim(name, delay);
     }
 
     /// <summary>The game only plays it with its own trigger's name.</summary>

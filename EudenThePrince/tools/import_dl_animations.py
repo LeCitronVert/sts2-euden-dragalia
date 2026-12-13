@@ -37,6 +37,9 @@ LIBRARIES = {
         "turn_around": (["Turn Around"], False),
         "rest": (["CMN_MWM_06"], True),  # The male Sit (there's a female one with the same name)
         "run": (["Fast Weapon Run"], True),  # For the start-of-run transition
+        # Sword: Victory, whose second clip is the pose he keeps
+        "victory": (["SWD_WIN_01"], False),
+        "victory_pose": (["SWD_WIN_02"], True),
         # See AttackAnimations.cs for when each one is used
         "attack": (["Diagonal Slash"], False),
         "attack_heavy": (["Front Flip Attack"], False),
@@ -50,6 +53,16 @@ LIBRARIES = {
         "celestial_prayer": (["Celestial Prayer"], False),
         "twilight_crown": (["Twilight Crown"], False),
         "elder_cure": (["Elder Cure"], False),
+        "exalted_glory": (["Exalted Glory"], False),
+        "bon_appetit": (["Bon Appétit"], False),
+        "pom_pom_pump": (["Pom Pom Pump"], False),
+        "snappy_selfie": (["Snappy Selfie"], False),
+        "clemens_punishment": (["Clemens Punishment"], False),
+        "loves_liberation": (["Love's Liberation"], False),
+        "loves_liberation_fast": (["BOW_SKL_01_01_11034201&ts=2"], False),  # The same, once its condition is fulfilled
+        "onmyoji_incantation": (["Onmyoji Incantation"], False),
+        "drive_buster": (["Drive Buster"], False),
+        "carbunculus_balletto": (["Carbunculus Balletto"], False),
         # These two with a shorter pause before they strike
         "floral_revolution": (["SWD_SKL_01_01_11025901>SWD_SKL_01_02_11025901>SWD_SKL_01_03_11025901"], False),
         "counter_fang": (["AXE_SKL_02_01_10004202>AXE_SKL_02_02_10004202&ts=4>AXE_SKL_02_03_10004202"], False),
@@ -59,11 +72,18 @@ LIBRARIES = {
         "silent_reaper": (["DAG_003_02"], False),  # Dagger: Diagonal Spin
         "bolt_of_light": (["BOW_001_02"], False),  # Bow: Front Shot
         "offense_buff": (["Offense Buff"], False),  # Limit Breaker
+        "dragons_claw": (["Dragon Claw"], False),
+        "blazing_retreat": (["Tactical Retreat"], False),
+        "lightstream_shot": (["GUN_003_01"], False),  # Manacaster: Burst Shoot
         # Only seen on the dragons, who have their own
         "ultimate": (["3 Spins"], False),
         "fire_breath": (["3 Spins"], False),
         "thunder_bolt": (["3 Spins"], False),
         "killer_shadow": (["3 Spins"], False),
+        "gold_fumble": (["3 Spins"], False),
+        "primal_sweep": (["3 Spins"], False),
+        "celestial_skewer": (["3 Spins"], False),
+        "angelic_jab": (["3 Spins"], False),
     },
     # The codes are the ones of the viewer's list for d210001_01. Names shared with the Prince's are played together with his.
     "midgardsormr_animations": {
@@ -112,6 +132,70 @@ LIBRARIES = {
         "killer_shadow": (["D21000501_105_01&ts=1.6"], False),  # Spit Poison
         "ultimate": (["D21000501_062_01"], False),  # Accursed Venom: same name as the card
         "shapeshift": (["D21000501_030_01"], False),  # Transform
+    },
+    # d210164_01
+    "chronos_nyx_animations": {
+        "idle": (["D21016401_000_01"], True),  # Idle
+        "hit": (["D21016401_004_01&ts=0.4"], False),  # Brake: these Dragons have no Take Damage
+        "attack": (["D21016401_040_01&ts=2>D21016401_040_03"], False),  # Combo, without its pause
+        "cast": (["D21016401_030_01"], False),  # Transform: no roar either
+        "ultimate": (["D21016401_060_01&ts=2>D21016401_060_03>D21016401_060_05"], False),  # Dimensional Oblivion: same name as the card, without its pauses
+        "shapeshift": (["D21016401_030_01"], False),  # Transform
+    },
+    # d210091_01
+    "gold_fafnir_animations": {
+        "idle": (["D21002201_000_01"], True),  # Idle
+        "hit": (["D21002201_004_01&ts=0.4"], False),  # Brake
+        "attack": (["D21002201_040_01&dur=40>D21002201_041_01"], False),  # Combo, its first two hits
+        "cast": (["D21002201_030_01"], False),  # Transform
+        "gold_fumble": (["D21002201_060_01&ts=1.5"], False),  # Bronze Fafnir's skill, where he falls on his belly
+        "ultimate": (["D21009101_060_01"], False),  # Gold Heal: same name as the card
+        "shapeshift": (["D21002201_030_01"], False),  # Transform
+    },
+    # d210131_01
+    "midgardsormr_zero_animations": {
+        "idle": (["D21013101_000_01"], True),  # Idle
+        "attack": (["D21013101_040_01"], False),  # Combo, its first hit
+        "cast": (["D21013101_030_01"], False),  # Transform
+        "primal_sweep": (["D21013101_042_01&ts=0.8"], False),  # Combo, its last hit: a spin
+        "ultimate": (["D21013101_060_01&ts=2>D21013101_060_03"], False),  # Primal Tempest: same name as the card, without its pause
+        "shapeshift": (["D21013101_030_01"], False),  # Transform
+    },
+    # d210165_01
+    "sandalphon_animations": {
+        "idle": (["D21016501_000_01"], True),  # Idle
+        "hit": (["D21016501_004_01&ts=0.4"], False),  # Brake
+        "attack": (["D21016501_040_01&ts=0.6"], False),  # Combo, its first hit
+        "cast": (["D21016501_030_01"], False),  # Transform
+        "celestial_skewer": (["D21016501_060_01&ts=2.2"], False),  # Celestial Skewer: same name as the card
+        "ultimate": (["D21016501_061_01&ts=1.9"], False),  # Celestial Castling: same name as the card
+        "shapeshift": (["D21016501_030_01"], False),  # Transform
+    },
+    # d210154_01
+    "raphael_animations": {
+        "idle": (["D21015401_000_01"], True),  # Idle
+        "hit": (["D21015401_004_01&ts=0.4"], False),  # Brake
+        "attack": (["D21015401_040_01&ts=0.75"], False),  # Combo, its first hit
+        "cast": (["D21015401_030_01"], False),  # Transform
+        "angelic_jab": (["D21015401_042_01&ts=1.2"], False),  # Combo, its last hit: a jab
+        "ultimate": (["D21015401_060_01&ts=1.4"], False),  # Angelic Justice: same name as the card
+        "shapeshift": (["D21015401_030_01"], False),  # Transform
+    },
+    # d210132_01
+    "ramiel_animations": {
+        "idle": (["D21013201_000_01"], True),  # Idle
+        "attack": (["D21013201_041_01&ts=0.9"], False),  # Combo, its second hit
+        "cast": (["D21013201_030_01"], False),  # Transform
+        "ultimate": (["D21013201_060_01&ts=1.7"], False),  # Angelic Declaration: same name as the card
+        "shapeshift": (["D21013201_030_01"], False),  # Transform
+    },
+    # Onmyoji Incantation's shikigami: e0150101, the viewer's Lesser Demon
+    "shikigami_animations": {
+        "idle": (["E0150101_000_01"], True),  # Idle
+        "hit": (["E0150101_010_01"], False),  # Flinch
+        "attack": (["E0150101_100_01"], False),  # Quick Attack
+        "cast": (["E0150101_021_01"], False),  # Buff
+        "die": (["E0150101_011_01"], False),  # Defeated
     },
     # From the viewer's list for c100007_01
     "notte_animations": {

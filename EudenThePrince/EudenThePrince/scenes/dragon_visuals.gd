@@ -4,6 +4,11 @@ extends "res://EudenThePrince/scenes/dl_model_sprite.gd"
 ## The attacks last over 3 seconds: they're sped up to land about when the Prince's do (see AttackAnimations.cs).
 const ATTACK_SPEED := 1.5
 
+## The animations of single dragons' abilities. The others attack instead: Chronos Nyx can use any of them.
+const ABILITIES: Array[StringName] = [
+	&"fire_breath", &"thunder_bolt", &"killer_shadow", &"gold_fumble", &"primal_sweep", &"celestial_skewer", &"angelic_jab",
+]
+
 ## Meshes to hide: the models have one for each state of their eyes.
 @export var hidden_meshes: Array[StringName] = []
 
@@ -16,7 +21,7 @@ func _ready() -> void:
 
 ## Plays the animation with this name, or the closest one (every "attack_..." is an attack).
 func play_like(animation: StringName) -> void:
-	if not animations.has_animation(animation) and animation.begins_with("attack"):
+	if not animations.has_animation(animation) and (animation.begins_with("attack") or animation in ABILITIES):
 		animation = &"attack"
 	if animation == &"powerup":
 		animation = &"cast"

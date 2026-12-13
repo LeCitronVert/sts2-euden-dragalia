@@ -10,5 +10,9 @@
   "EUDENTHEPRINCE-EQUIPMENT.title": "Equipment",
   "EUDENTHEPRINCE-EQUIPMENT.description": "At the start of combat, this card enters an Equipment pile to permanently offer its effect.",
   "EUDENTHEPRINCE-FORCESTRIKE.title": "Force Strike",
-  "EUDENTHEPRINCE-FORCESTRIKE.description": "Exposes the enemy's Overdrive Gauge, and deals additional damage to it."
+  "EUDENTHEPRINCE-FORCESTRIKE.description": "Exposes the enemy's Overdrive Gauge, and deals additional damage to it.",
+  "EUDENTHEPRINCE-ANGEL.title": "Angel",
+  "EUDENTHEPRINCE-ANGEL.description": "A specific kind of [gold]Dragon[/gold]. You may only have one Angel in your Deck. In addition to their [gold]Pact[/gold], they have a [gold]Sigil[/gold].",
+  "EUDENTHEPRINCE-SIGIL.title": "Sigil",
+  "EUDENTHEPRINCE-SIGIL.description": "This effect triggers as long as you have 100% or more Dragon Energy."
 }

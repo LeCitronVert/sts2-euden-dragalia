@@ -19,6 +19,8 @@ const AXE: Array[String] = ["WeaponR/Axe"]
 const BOW: Array[String] = ["WeaponR/Bow"]
 const WAND: Array[String] = ["WeaponR/Wand"]
 const STAFF: Array[String] = ["WeaponR/Staff"]
+const LANCE: Array[String] = ["WeaponR/Lance"]
+const MANACASTER: Array[String] = ["WeaponR/Manacaster"]
 ## Weapon during an animation, when it isn't a sword's (see tools/import_dl_animations.py).
 const ANIMATION_WEAPONS := {
 	&"combustion_slash": BLADE,
@@ -31,6 +33,18 @@ const ANIMATION_WEAPONS := {
 	&"celestial_prayer": WAND,
 	&"twilight_crown": WAND,
 	&"elder_cure": STAFF,
+	&"bon_appetit": BLADE,
+	&"pom_pom_pump": LANCE,
+	&"snappy_selfie": LANCE,
+	&"clemens_punishment": LANCE,
+	&"dragons_claw": LANCE,
+	&"loves_liberation": BOW,
+	&"loves_liberation_fast": BOW,
+	&"blazing_retreat": BOW,
+	&"onmyoji_incantation": WAND,
+	&"drive_buster": MANACASTER,
+	&"carbunculus_balletto": MANACASTER,
+	&"lightstream_shot": MANACASTER,
 }
 
 const FADE := 0.2
@@ -98,6 +112,15 @@ func revert(at_once := false) -> void:
 	_fade.chain().tween_callback(_remove_dragon)
 
 
+## Plays his victory animation and keeps the pose, once what he or the dragon is doing (likely the final blow) is over.
+func celebrate() -> void:
+	if ultimate_time_left() > 0.0:
+		await _dragon.animations.animation_finished
+	elif animations.is_playing() and animations.current_animation != default_animation:
+		await animations.animation_finished
+	animations.play(&"victory")
+
+
 func _fade_to(prince_alpha: float, dragon_alpha: float) -> void:
 	if _fade != null:
 		_fade.kill()
@@ -119,6 +142,13 @@ func _remove_dragon() -> void:
 func _on_material_applied(material_name: String, material: ShaderMaterial) -> void:
 	if material_name in ["mtEyeCH", "mtMouthCH"]:
 		_face_materials.append(material)
+
+
+func _on_animation_finished(animation: StringName) -> void:
+	if animation == &"victory":
+		animations.play(&"victory_pose")
+	else:
+		super(animation)
 
 
 func _on_animation_changed(animation: StringName) -> void:

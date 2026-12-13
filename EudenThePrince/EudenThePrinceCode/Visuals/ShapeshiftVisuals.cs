@@ -17,9 +17,10 @@ public static class ShapeshiftVisuals
     private const string AuraName = "ShapeshiftAura";
 
     private static readonly Color AuraColor = new("ffc21f");
+    private static readonly Color AuraInnerColor = new("ffe666");
+    private static readonly Color AuraOuterColor = new("ff9e05");
     private static readonly Color FlashColor = new("fffbe6");
 
-    private const float AuraGrowth = 0.6f;
     private const float FlashIn = 0.1f;
     private const float FlashHold = 0.08f;
     private const float FlashOut = 0.5f;
@@ -29,27 +30,8 @@ public static class ShapeshiftVisuals
     /// <summary>Starts the aura, which stays until the swap.</summary>
     public static void Charge(Creature creature)
     {
-        if (FindModel(creature) is not Sprite2D model) return;
-        RemoveAura(model);
-
-        // Drawn from the model's own picture, so it follows every move
-        var material = new ShaderMaterial
-        {
-            Shader = GD.Load<Shader>(Path.Join(MainFile.ResPath, "shaders", "shapeshift_aura.gdshader")),
-        };
-        material.SetShaderParameter("power", 0f);
-        var aura = new Sprite2D
-        {
-            Name = AuraName,
-            Texture = model.Texture,
-            Material = material,
-            ShowBehindParent = true,
-        };
-        aura.AddChild(Sparks(model));
-        model.AddChild(aura);
-        aura.CreateTween()
-            .TweenMethod(Callable.From<float>(power => material.SetShaderParameter("power", power)), 0f, 1f, AuraGrowth)
-            .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        if (FindModel(creature) is Sprite2D model)
+            ModelAura.Add(model, AuraName, AuraInnerColor, AuraOuterColor).AddChild(Sparks(model));
     }
 
     /// <summary>Shows the dragon. Only the player who shapeshifts sees the flash: it would get in the others' way.</summary>
@@ -119,13 +101,7 @@ public static class ShapeshiftVisuals
         model.Call("shapeshift", scene, atOnce);
     }
 
-    private static void RemoveAura(Node model)
-    {
-        if (model.GetNodeOrNull(AuraName) is not { } aura) return;
-        // Right away: its name is how the swap knows it's still wanted
-        model.RemoveChild(aura);
-        aura.QueueFree();
-    }
+    private static void RemoveAura(Node model) => ModelAura.Remove(model, AuraName);
 
     /// <summary>Embers rising from his feet.</summary>
     private static CpuParticles2D Sparks(Sprite2D model)
@@ -150,7 +126,8 @@ public static class ShapeshiftVisuals
         };
     }
 
-    private static Node? FindModel(Creature creature) =>
+    /// <summary>The Prince's model (scenes/prince_visuals.gd). Null for another character, or out of a combat room.</summary>
+    public static Node? FindModel(Creature creature) =>
         NCombatRoom.Instance?.GetCreatureNode(creature) is { } node ? FindModel(node) : null;
 
     private static Node? FindModel(Node node) =>

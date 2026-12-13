@@ -4,7 +4,7 @@ using MegaCrit.Sts2.Core.Nodes.CommonUi;
 
 namespace EudenThePrince.EudenThePrinceCode.Patches;
 
-/// <summary>Adds the <see cref="DragonGauge"/> to the run's interface.</summary>
+/// <summary>Adds the <see cref="DragonGauge"/> and the <see cref="ExaltedGloryGauge"/> to the run's interface.</summary>
 [HarmonyPatch(typeof(NGlobalUi), nameof(NGlobalUi._Ready))]
 public static class DragonGaugePatch
 {
@@ -16,7 +16,15 @@ public static class DragonGaugePatch
         __instance.RelicInventory.AddSibling(gauge.Root);
 
         var tree = __instance.GetTree();
-        tree.ProcessFrame += gauge.Update;
-        gauge.Root.TreeExiting += () => tree.ProcessFrame -= gauge.Update;
+        var exaltedGlory = new ExaltedGloryGauge(gauge);
+        gauge.Root.AddSibling(exaltedGlory.Root);
+        tree.ProcessFrame += Update;
+        gauge.Root.TreeExiting += () => tree.ProcessFrame -= Update;
+
+        void Update()
+        {
+            gauge.Update();
+            exaltedGlory.Update();
+        }
     }
 }

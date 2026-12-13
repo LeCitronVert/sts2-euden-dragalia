@@ -67,7 +67,7 @@ public readonly record struct OverdriveForecast(decimal Left, bool Breaks)
     }
 
     /// <summary>The damage of one hit before anything changes it, and who deals it.</summary>
-    private static (decimal Amount, ValueProp Props, Creature? Dealer)? DamageOf(CardModel card, Creature enemy)
+    public static (decimal Amount, ValueProp Props, Creature? Dealer)? DamageOf(CardModel card, Creature? enemy)
     {
         var vars = card.DynamicVars;
         var owner = card.Owner;

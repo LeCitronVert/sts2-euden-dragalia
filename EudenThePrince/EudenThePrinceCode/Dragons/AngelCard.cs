@@ -1,0 +1,21 @@
+using EudenThePrince.EudenThePrinceCode.Cards;
+using EudenThePrince.EudenThePrinceCode.Enums;
+using MegaCrit.Sts2.Core.Entities.Cards;
+
+namespace EudenThePrince.EudenThePrinceCode.Dragons;
+
+/// <summary>
+/// A Dragon that also has a Sigil: an effect with a full gauge of Dragon Energy (<see cref="Shapeshifting.ActiveSigils"/>). Only one of
+/// them per deck (<see cref="Patches.DuplicateDragonPatch"/>).
+/// </summary>
+public abstract class AngelCard(CardRarity rarity) : DragonCard(rarity)
+{
+    /// <summary>Its Sigil, if it's this one: the Force Strike of its owner's Attacks.</summary>
+    public virtual decimal SigilForceStrike => 1m;
+
+    /// <summary>Its Sigil, if it's this one: what it powers <see cref="AngelicDeclaration"/> up by at the end of the turn.</summary>
+    public virtual decimal SigilDeclaration => 0m;
+
+    public override IEnumerable<CardKeyword> CanonicalKeywords =>
+        [DragonKeywords.Dragon, DragonKeywords.Angel, DragonKeywords.Pact, DragonKeywords.Sigil];
+}

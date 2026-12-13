@@ -1,6 +1,8 @@
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Models;
 
+using EudenThePrince.EudenThePrinceCode.Dragons;
+
 namespace EudenThePrince.EudenThePrinceCode.Overdrive;
 
 /// <summary>
@@ -16,7 +18,9 @@ public static class ForceStrikes
         return (card as IForceStrike)?.ForceStrike * Granted(card) ?? Granted(card);
     }
 
-    /// <summary>The ones its owner's powers grant it. 1 when there's none.</summary>
+    /// <summary>The ones its owner's powers and Sigils grant it. 1 when there's none.</summary>
     public static decimal Granted(CardModel card) =>
-        card.Owner.Creature.Powers.OfType<IForceStrike>().Aggregate(1m, (total, power) => total * power.ForceStrike);
+        card.Owner.Creature.Powers.OfType<IForceStrike>().Select(power => power.ForceStrike)
+            .Concat(Shapeshifting.ActiveSigils(card.Owner).Select(angel => angel.SigilForceStrike))
+            .Aggregate(1m, (total, forceStrike) => total * forceStrike);
 }
