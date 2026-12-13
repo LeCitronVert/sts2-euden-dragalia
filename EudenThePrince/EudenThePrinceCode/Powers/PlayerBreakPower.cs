@@ -1,3 +1,4 @@
+using EudenThePrince.EudenThePrinceCode.Visuals;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -23,6 +24,7 @@ public class PlayerBreakPower : EudenThePrincePower
 
     public override Task AfterApplied(Creature? applier, CardModel? cardSource)
     {
+        OverdriveArc.Show(Owner);
         if (Owner.Player is { PlayerCombatState.Phase: PlayerTurnPhase.Play } player) SkipTurn(player);
         return Task.CompletedTask;
     }

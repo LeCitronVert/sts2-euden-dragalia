@@ -4,7 +4,7 @@
   "EUDENTHEPRINCE-DRAGONULTIMATE.title": "Dragon Ultimate",
   "EUDENTHEPRINCE-DRAGONULTIMATE.description": "Can only be used while [gold]Shapeshifted[/gold]. Consumes all your Shapeshift Gauge after use, reverting you to your normal form.",
   "EUDENTHEPRINCE-DRAGON.title": "Dragon",
-  "EUDENTHEPRINCE-DRAGON.description": "Starts combat in your Dragon Pile. Cannot be played normally. When you have 50% Dragon Energy or more, can be selected to shapeshift into, discarding your [gold]Hand[/gold] and adding its [gold]Dragon Ability[/gold] and [gold]Dragon Ultimate[/gold] cards in your [gold]Hand[/gold], along with Cancel Shapeshift.",
+  "EUDENTHEPRINCE-DRAGON.description": "Starts combat in your Dragon Pile. Cannot be played normally. When you have 50% Dragon Energy or more, can be selected to shapeshift into, [gold]Exhausting[/gold] it, discarding your [gold]Hand[/gold] and adding its [gold]Dragon Ability[/gold] and [gold]Dragon Ultimate[/gold] cards in your [gold]Hand[/gold], along with Cancel Shapeshift.",
   "EUDENTHEPRINCE-PACT.title": "Pact",
   "EUDENTHEPRINCE-PACT.description": "This effect triggers as long as you have 50% or more Dragon Energy.",
   "EUDENTHEPRINCE-EQUIPMENT.title": "Equipment",

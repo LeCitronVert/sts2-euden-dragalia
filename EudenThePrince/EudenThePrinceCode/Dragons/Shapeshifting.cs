@@ -27,7 +27,7 @@ namespace EudenThePrince.EudenThePrinceCode.Dragons;
 /// <list type="bullet">
 /// <item>Dragon Energy goes from 0 to 100% (see <see cref="Capacity"/>) and is kept between fights. Relics fill it. None is
 /// gained while Shapeshifted.</item>
-/// <item>Shapeshifting takes 50% of it, discards the hand and gives a full Shapeshift Gauge (the amount of
+/// <item>Shapeshifting takes 50% of it, Exhausts the Dragon, discards the hand and gives a full Shapeshift Gauge (the amount of
 /// <see cref="ShapeshiftedPower"/>), along with the Dragon's two cards and <see cref="CancelShapeshift"/>. Until he reverts,
 /// nothing else can be drawn or played.</item>
 /// <item>HP loss (<see cref="Patches.ShapeshiftHpPatch"/>) and the Dragon's cards drain the gauge. At 0, the Prince reverts
@@ -65,8 +65,8 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
     {
         var shared = Shareshifting.SharedGauge(player);
         var isOwnGauge = player.Character is Character.EudenThePrince || player.Relics.Any(relic => relic is DragonEnergyRelic)
-            // A Dragon that came from somewhere else
-            || (shared == 0 && DragonPile.DragonsOf(player).Count > 0);
+            // A Dragon that came from somewhere else, Exhausted while they are one
+            || (shared == 0 && (DragonPile.DragonsOf(player).Count > 0 || player.Creature.HasPower<ShapeshiftedPower>()));
         return (isOwnGauge ? OwnCapacity : 0) + shared;
     }
 
@@ -144,10 +144,11 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         }
         power.SetDragon(dragon);
 
-        // With the power already there, so the discarded cards can't draw or play anything
+        // With the power already there, so neither this nor the discarded cards can draw or play anything
+        await CardCmd.Exhaust(choiceContext, dragon);
         if (PileType.Hand.GetPile(player).Cards.ToList() is { Count: > 0 } hand)
             await CardCmd.Discard(choiceContext, hand);
-        // The discard may have hurt him enough to revert already
+        // These may have hurt him enough to revert already
         if (!creature.HasPower<ShapeshiftedPower>()) return;
         await CardPileCmd.AddGeneratedCardsToCombat(dragon.CreateSkills(combat), PileType.Hand, player);
     }

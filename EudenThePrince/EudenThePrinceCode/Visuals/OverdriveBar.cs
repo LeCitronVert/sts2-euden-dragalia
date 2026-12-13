@@ -14,6 +14,7 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 /// "OVERDRIVE!" over its bottom edge. During a Break, it's full and blue, and says "BREAK!" (tools/build_gauge_words.py).
 /// The powers and the name move down to make room for it. While an Attack is held over the enemy, the part it would take
 /// pulses in red, and a faded "BREAK!" takes the word's place if nothing would be left (<see cref="OverdriveForecast"/>).
+/// A player's is an <see cref="OverdriveArc"/>.
 /// </summary>
 public static class OverdriveBar
 {
@@ -22,8 +23,11 @@ public static class OverdriveBar
     private const string WordName = "Word";
     private const string ForecastName = "Forecast";
 
-    private static readonly Color Frame = new("0a1a2e");
-    private static readonly Color Track = new("465058");
+    internal static readonly Color Frame = new("0a1a2e");
+    internal static readonly Color Track = new("465058");
+    // From left to right
+    internal static readonly Color[] OverdriveColors = [new("f6d766"), new("ee9c48"), new("f8cf6a")];
+    internal static readonly Color[] BreakColors = [new("8fdcff"), new("3c8cf0"), new("7fd0ff")];
     private static readonly Color Forecast = new("a81616");
     /// <summary>Its opacity goes back and forth between 1 and this.</summary>
     private const float ForecastFade = 0.45f;
@@ -72,8 +76,8 @@ public static class OverdriveBar
         var isBroken = enemy.HasPower<BreakPower>();
         var fill = bar.GetNode<TextureRect>($"Track/{FillName}");
         fill.Texture = isBroken
-            ? _breakFill ??= Gradient("8fdcff", "3c8cf0", "7fd0ff")
-            : _overdriveFill ??= Gradient("f6d766", "ee9c48", "f8cf6a");
+            ? _breakFill ??= Gradient(BreakColors)
+            : _overdriveFill ??= Gradient(OverdriveColors);
         var ratio = isBroken ? 1f : (float)(gauge.Value / gauge.Max);
         fill.CreateTween().TweenProperty(fill, "anchor_right", ratio, TweenSeconds);
 
@@ -176,7 +180,7 @@ public static class OverdriveBar
         var word = bar.GetNode<TextureRect>(WordName);
         var gaugeWidth = container.Size.X * (1f - Start) - RightInset;
         word.Modulate = Colors.White with { A = opacity };
-        word.Texture = GD.Load<Texture2D>(Path.Join(MainFile.ResPath, "images", "gauge", $"{name}.png"));
+        word.Texture = WordTexture(name);
         var size = word.Texture.GetSize();
         var width = Math.Min(WordHeight * size.X / size.Y, gaugeWidth * MaxWordWidth);
         word.OffsetRight = -gaugeWidth * WordRightGap;
@@ -198,9 +202,13 @@ public static class OverdriveBar
             name.Position += down;
     }
 
-    private static GradientTexture2D Gradient(string left, string middle, string right) => new()
+    /// <param name="name">"overdrive" or "break".</param>
+    internal static Texture2D WordTexture(string name) =>
+        GD.Load<Texture2D>(Path.Join(MainFile.ResPath, "images", "gauge", $"{name}.png"));
+
+    private static GradientTexture2D Gradient(Color[] colors) => new()
     {
-        Gradient = new Gradient { Offsets = [0f, 0.5f, 1f], Colors = [new Color(left), new Color(middle), new Color(right)] },
+        Gradient = new Gradient { Offsets = [0f, 0.5f, 1f], Colors = colors },
         Width = 128,
         Height = 1,
     };

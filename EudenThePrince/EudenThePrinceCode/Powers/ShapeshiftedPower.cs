@@ -26,7 +26,14 @@ public class ShapeshiftedPower : EudenThePrincePower
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new StringVar(DragonVar)];
 
-    public void SetDragon(DragonCard dragon) => ((StringVar)DynamicVars[DragonVar]).StringValue = dragon.Title;
+    /// <summary>The one the owner became. It's Exhausted by then.</summary>
+    public DragonCard? Dragon { get; private set; }
+
+    public void SetDragon(DragonCard dragon)
+    {
+        Dragon = dragon;
+        ((StringVar)DynamicVars[DragonVar]).StringValue = dragon.Title;
+    }
 
     /// <summary>The turn's own draw too.</summary>
     public override bool ShouldDraw(Player player, bool fromHandDraw) => player != Owner.Player;

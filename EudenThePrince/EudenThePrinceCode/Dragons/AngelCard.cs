@@ -6,7 +6,7 @@ namespace EudenThePrince.EudenThePrinceCode.Dragons;
 
 /// <summary>
 /// A Dragon that also has a Sigil: an effect with a full gauge of Dragon Energy (<see cref="Shapeshifting.ActiveSigils"/>). Only one of
-/// them per deck (<see cref="Patches.DuplicateDragonPatch"/>).
+/// them per deck (<see cref="Patches.SecondAngelPatch"/>).
 /// </summary>
 public abstract class AngelCard(CardRarity rarity) : DragonCard(rarity)
 {

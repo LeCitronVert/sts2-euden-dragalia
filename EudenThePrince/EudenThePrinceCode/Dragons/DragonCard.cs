@@ -9,7 +9,7 @@ namespace EudenThePrince.EudenThePrinceCode.Dragons;
 
 /// <summary>
 /// A Dragon the Prince can shapeshift into. Never played: it waits in the <see cref="DragonPile"/> until it's chosen
-/// with the Dragon Gauge (<see cref="Shapeshifting"/>). An upgraded Dragon gives upgraded cards.
+/// with the Dragon Gauge (<see cref="Shapeshifting"/>), which Exhausts it. An upgraded Dragon gives upgraded cards.
 /// </summary>
 public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, CardType.Power, rarity, TargetType.Self)
 {

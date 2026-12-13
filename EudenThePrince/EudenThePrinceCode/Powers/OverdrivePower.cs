@@ -42,6 +42,7 @@ public class OverdrivePower : EudenThePrincePower
     {
         Max = Math.Max(1, Amount);
         OverdriveAura.Show(Owner);
+        OverdriveArc.Show(Owner);
         return Task.CompletedTask;
     }
 

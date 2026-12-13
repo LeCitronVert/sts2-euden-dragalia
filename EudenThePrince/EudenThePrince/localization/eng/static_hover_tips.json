@@ -1,6 +1,6 @@
 {
   "EUDENTHEPRINCE-DRAGON_GAUGE.title": "Dragon Energy",
-  "EUDENTHEPRINCE-DRAGON_GAUGE.description": "Click to shapeshift into a Dragon of your Dragon Pile for [blue]{Cost}%[/blue] Dragon Energy, discarding your [gold]Hand[/gold].\nDragon Energy persists between fights.",
+  "EUDENTHEPRINCE-DRAGON_GAUGE.description": "Click to shapeshift into a Dragon of your Dragon Pile for [blue]{Cost}%[/blue] Dragon Energy, [gold]Exhausting[/gold] it and discarding your [gold]Hand[/gold].\nDragon Energy persists between fights.",
   "EUDENTHEPRINCE-DRAGON_GAUGE.choose": "Choose a Dragon to shapeshift into.",
   "EUDENTHEPRINCE-SHAPESHIFT_GAUGE.title": "Shapeshift Gauge",
   "EUDENTHEPRINCE-SHAPESHIFT_GAUGE.description": "HP loss and Dragon cards drain it. While Shapeshifted, you can't draw cards and can only play your Dragon's cards.\nWhen it gets to 0 or less, revert to your normal form.",

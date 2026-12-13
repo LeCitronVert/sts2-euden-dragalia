@@ -174,7 +174,7 @@ public sealed class DragonGauge
     /// <summary>The Prince, or anybody else who got a Dragon or some Dragon Energy.</summary>
     internal static bool IsUsedBy(Player player) =>
         player.Character is Character.EudenThePrince || Shapeshifting.Energy(player) > 0m
-        || DragonPile.DragonsOf(player).Count > 0;
+        || DragonPile.DragonsOf(player).Count > 0 || player.Creature.HasPower<ShapeshiftedPower>();
 
     /// <summary>Where another gauge can go: on the right of this one and its Pacts, or in its place when it's hidden.</summary>
     public Vector2 NextPosition() => TargetPosition() + new Vector2(Root.Visible ? Size.X + PactGap + PactColumnWidth : 0f, 0f);
@@ -207,12 +207,15 @@ public sealed class DragonGauge
             : (Shapeshifting.Energy(player), capacity, Mode.DragonEnergy);
     }
 
+    /// <summary>The one the player became, which isn't in their Dragon Pile any more. Null while they aren't one.</summary>
+    private static DragonCard? CurrentDragon(Player player) => player.Creature.GetPower<ShapeshiftedPower>()?.Dragon;
+
     private State Read(Player player)
     {
         var (value, capacity, mode) = ReadBar(player);
         var portrait = mode is Mode.NewForm or Mode.Overdrive
             ? Path.Join(MainFile.ResPath, "images", "gauge", "new_form.png")
-            : DragonPile.DragonsOf(player).FirstOrDefault()?.GaugePortraitPath;
+            : (CurrentDragon(player) ?? DragonPile.DragonsOf(player).FirstOrDefault())?.GaugePortraitPath;
         var forecast = mode == Mode.Shapeshifted ? Math.Min(Forecasted(player), (int)value) : 0;
         var isEnergy = mode == Mode.DragonEnergy;
         return new State(value, capacity, forecast, mode, isEnergy && CanClick(player), isEnergy && Shapeshifting.IsLocked(player), portrait);
