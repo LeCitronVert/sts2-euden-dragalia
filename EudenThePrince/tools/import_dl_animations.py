@@ -43,13 +43,18 @@ LIBRARIES = {
         "combustion_slash": (["Code 07: Combustion Slash"], False),
         "shadow_weaver": (["Shadow Weaver"], False),
         "radiant_bonds": (["Radiant Bonds"], False),
+        "celestial_prayer": (["Celestial Prayer"], False),
+        "twilight_crown": (["Twilight Crown"], False),
+        "elder_cure": (["Elder Cure"], False),
         # Chosen for cards without one. Codes where several weapons share the name
         "blazing_circlet": (["Spin"], False),
         "tornado_bash": (["AXE_004_02"], False),  # Axe: 1 Spin
         "silent_reaper": (["DAG_003_02"], False),  # Dagger: Diagonal Spin
         "bolt_of_light": (["BOW_001_02"], False),  # Bow: Front Shot
         "offense_buff": (["Offense Buff"], False),  # Limit Breaker
-        "ultimate": (["3 Spins"], False),  # Only seen on the dragon, who has his own
+        # Only seen on the dragons, who have their own
+        "ultimate": (["3 Spins"], False),
+        "fire_breath": (["3 Spins"], False),
     },
     # The codes are the ones of the viewer's list for d210001_01. Names shared with the Prince's are played together with his.
     "midgardsormr_animations": {
@@ -59,6 +64,16 @@ LIBRARIES = {
         "cast": (["D21000101_104_01"], False),  # Roar
         "ultimate": (["D21000101_061_01"], False),  # Tornado Tail: same name as the card
         "shapeshift": (["D21000101_030_01"], False),  # Transform
+    },
+    # d210002_01
+    "brunhilda_animations": {
+        "idle": (["D21000201_000_01"], True),  # Idle
+        "hit": (["D21000201_010_01"], False),  # Take Damage
+        "attack": (["D21000201_100_01&ts=0.6"], False),  # Claw Attack, landing when Midgardsormr's does
+        "cast": (["D21000201_107_01"], False),  # Roar
+        "fire_breath": (["D21000201_101_01&ts=2>D21000201_101_03&dur=75&ts=2.5"], False),  # Flame Breath, without its long pause
+        "ultimate": (["D21000201_060_01"], False),  # Muspelheim: same name as the card
+        "shapeshift": (["D21000201_030_01"], False),  # Transform
     },
     # From the viewer's list for c100007_01
     "notte_animations": {

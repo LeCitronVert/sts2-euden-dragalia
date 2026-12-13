@@ -17,6 +17,8 @@ const BLADE: Array[String] = ["WeaponR/Blade", "WeaponL/Sheath"]
 const DAGGERS: Array[String] = ["WeaponR/Dagger", "WeaponL/Dagger"]
 const AXE: Array[String] = ["WeaponR/Axe"]
 const BOW: Array[String] = ["WeaponR/Bow"]
+const WAND: Array[String] = ["WeaponR/Wand"]
+const STAFF: Array[String] = ["WeaponR/Staff"]
 ## Weapon during an animation, when it isn't a sword's (see tools/import_dl_animations.py).
 const ANIMATION_WEAPONS := {
 	&"combustion_slash": BLADE,
@@ -25,6 +27,9 @@ const ANIMATION_WEAPONS := {
 	&"tornado_bash": AXE,
 	&"radiant_bonds": BOW,
 	&"bolt_of_light": BOW,
+	&"celestial_prayer": WAND,
+	&"twilight_crown": WAND,
+	&"elder_cure": STAFF,
 }
 
 const FADE := 0.2

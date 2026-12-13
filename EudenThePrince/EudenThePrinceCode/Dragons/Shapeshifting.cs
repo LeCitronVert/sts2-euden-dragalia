@@ -9,6 +9,7 @@ using EudenThePrince.EudenThePrinceCode.Relics;
 using EudenThePrince.EudenThePrinceCode.Visuals;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -149,8 +150,22 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         CardModel? cardSource, CardPlay? cardPlay)
     {
         if (dealer?.Player is not { } player || cardSource is not { Type: CardType.Attack } || !props.IsPoweredAttack()) return 0m;
-        return Energy(player) >= EnergyCost ? DragonPile.DragonsOf(player).Sum(dragon => dragon.PactAttackDamage) : 0m;
+        return SumPacts(player, dragon => dragon.PactAttackDamage);
     }
+
+    /// <summary>Once per Attack for each enemy it hit, however many times it hit them.</summary>
+    public override async Task AfterAttack(PlayerChoiceContext choiceContext, AttackCommand command)
+    {
+        if (command.Attacker?.Player is not { } player || command.ModelSource is not CardModel { Type: CardType.Attack } card) return;
+        var burn = SumPacts(player, dragon => dragon.PactAttackBurn);
+        if (burn <= 0m) return;
+        var enemies = command.Results.SelectMany(results => results).Select(result => result.Receiver)
+            .Where(creature => creature.Side == CombatSide.Enemy && creature.IsAlive).Distinct().ToList();
+        if (enemies.Count > 0) await PowerCmd.Apply<BurnPower>(choiceContext, enemies, burn, player.Creature, card);
+    }
+
+    private static decimal SumPacts(Player player, Func<DragonCard, decimal> pact) =>
+        Energy(player) >= EnergyCost ? DragonPile.DragonsOf(player).Sum(pact) : 0m;
 
     // ── The Dragon's cards ───────────────────────────────────
 

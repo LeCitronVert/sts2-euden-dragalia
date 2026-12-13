@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://niv5rs2eai4g"
-path="res://.godot/imported/wind.png-e1cc2e3d63fdf0f8e2b9ec730c7f31c1.ctex"
+uid="uid://c63w2lj42hyg7"
+path="res://.godot/imported/elder_cure.png-4271ca44823d8847736099bc0d1259b0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://EudenThePrince/images/gauge/wind.png"
-dest_files=["res://.godot/imported/wind.png-e1cc2e3d63fdf0f8e2b9ec730c7f31c1.ctex"]
+source_file="res://EudenThePrince/images/card_portraits/elder_cure.png"
+dest_files=["res://.godot/imported/elder_cure.png-4271ca44823d8847736099bc0d1259b0.ctex"]
 
 [params]
 

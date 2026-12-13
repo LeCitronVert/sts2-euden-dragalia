@@ -18,7 +18,6 @@ public class Midgardsormr() : DragonCard(CardRarity.Basic)
 
     public override string ModelPath => Path.Join(MainFile.ResPath, "scenes", "midgardsormr_model.tscn");
     public override string GaugePortraitPath => Path.Join(MainFile.ResPath, "images", "gauge", "midgardsormr.png");
-    public override string ElementIconPath => Path.Join(MainFile.ResPath, "images", "gauge", "wind.png");
 
     protected override void OnUpgrade() => DynamicVars[PactVar].UpgradeValueBy(1m);
 }

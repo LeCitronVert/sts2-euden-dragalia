@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://EudenThePrince/scenes/prince_visuals.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://EudenThePrince/models/prince/c100001_01.fbx" id="2_prince"]
@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://EudenThePrince/models/weapons/w303001_01.fbx" id="8_dagger"]
 [ext_resource type="PackedScene" path="res://EudenThePrince/models/weapons/w304001_01.fbx" id="9_axe"]
 [ext_resource type="PackedScene" path="res://EudenThePrince/models/weapons/w306001_01.fbx" id="10_bow"]
+[ext_resource type="PackedScene" path="res://EudenThePrince/models/weapons/w307001_01.fbx" id="11_wand"]
+[ext_resource type="PackedScene" path="res://EudenThePrince/models/weapons/w308001_01.fbx" id="12_staff"]
 
 [sub_resource type="ShaderMaterial" id="Material_sprite"]
 shader = ExtResource("5_sprite")
@@ -61,6 +63,12 @@ visible = false
 visible = false
 
 [node name="Bow" parent="Viewport/Model/Skeleton3D/WeaponR" instance=ExtResource("10_bow")]
+visible = false
+
+[node name="Wand" parent="Viewport/Model/Skeleton3D/WeaponR" instance=ExtResource("11_wand")]
+visible = false
+
+[node name="Staff" parent="Viewport/Model/Skeleton3D/WeaponR" instance=ExtResource("12_staff")]
 visible = false
 
 [node name="WeaponL" type="BoneAttachment3D" parent="Viewport/Model/Skeleton3D" index="1"]

@@ -16,8 +16,9 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 
 /// <summary>
 /// The local player's Dragon Gauge, after Dragalia Lost's: the Dragon's portrait, grey until it can be clicked to
-/// shapeshift, with a bar of segments of 50% on its left: two, unless a Shareshift is equipped. The bar shows the Dragon Energy, then the Shapeshift Gauge
-/// (gold) while Shapeshifted, with the Poison damage to come in red. Under the relics, in combat only.
+/// shapeshift, with a bar of segments of 50% on its left: two, unless a Shareshift is equipped. The bar shows the Dragon
+/// Energy, then the Shapeshift Gauge (gold) while Shapeshifted, with the Poison damage to come in red. Under the relics, in
+/// combat only.
 /// </summary>
 public sealed class DragonGauge
 {
@@ -69,7 +70,6 @@ public sealed class DragonGauge
     private readonly NRelicInventory _relics;
     private readonly Polygon2D _portrait;
     private readonly ShaderMaterial _portraitMaterial;
-    private readonly TextureRect _element;
     private readonly Label _label;
     private State _state;
 
@@ -89,16 +89,6 @@ public sealed class DragonGauge
         _portraitMaterial = new ShaderMaterial { Shader = new Shader { Code = GreyscaleShader } };
         _portrait = new Polygon2D { Polygon = Octagon(Portrait, PortraitInset + 2f), Material = _portraitMaterial };
         Root.AddChild(_portrait);
-
-        _element = new TextureRect
-        {
-            Position = new Vector2(Portrait.Position.X - 8f, Size.Y - 28f),
-            Size = new Vector2(34f, 34f),
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
-        Root.AddChild(_element);
 
         _label = new Label
         {
@@ -179,14 +169,13 @@ public sealed class DragonGauge
         _label.Text = $"{Math.Floor(_state.Value)}%";
         Root.MouseDefaultCursorShape = _state.IsReady ? Control.CursorShape.PointingHand : Control.CursorShape.Arrow;
 
-        _portrait.Visible = _element.Visible = _state.Dragon != null;
+        _portrait.Visible = _state.Dragon != null;
         if (_state.Dragon is { } dragon)
         {
             _portrait.Texture = GD.Load<Texture2D>(dragon.GaugePortraitPath);
             // The whole image over the frame's square
             var scale = _portrait.Texture.GetSize() / Portrait.Size;
             _portrait.UV = _portrait.Polygon.Select(point => (point - Portrait.Position) * scale).ToArray();
-            _element.Texture = GD.Load<Texture2D>(dragon.ElementIconPath);
         }
         _portraitMaterial.SetShaderParameter("grey", _state.IsReady || _state.IsShapeshifted ? 0f : 1f);
         Root.QueueRedraw();

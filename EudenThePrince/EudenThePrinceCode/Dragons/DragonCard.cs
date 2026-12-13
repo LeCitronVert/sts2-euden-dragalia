@@ -25,11 +25,11 @@ public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, Card
     /// <summary>Its face on the Dragon Gauge, a square image.</summary>
     public abstract string GaugePortraitPath { get; }
 
-    /// <summary>Its element's icon on the Dragon Gauge.</summary>
-    public abstract string ElementIconPath { get; }
-
     /// <summary>Its Pact, if it's this one: additional damage for its owner's Attacks (<see cref="Shapeshifting"/>).</summary>
     public virtual decimal PactAttackDamage => 0m;
+
+    /// <summary>Its Pact, if it's this one: Burn applied by its owner's Attacks (<see cref="Shapeshifting"/>).</summary>
+    public virtual decimal PactAttackBurn => 0m;
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [DragonKeywords.Dragon, DragonKeywords.Pact];
     public override bool CanBeGeneratedInCombat => false;

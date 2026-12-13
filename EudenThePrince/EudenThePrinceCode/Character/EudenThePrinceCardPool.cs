@@ -37,24 +37,28 @@ public class EudenThePrinceCardPool : CustomCardPoolModel
     public override bool IsColorless => false;
 
     /// <summary>
-    /// With fewer cards of a type than this, colorless ones are offered too: more than a shop or a reward needs, as neither
-    /// shows the same card twice.
+    /// With fewer cards of a type or rarity than this, colorless ones are offered too: more than a shop or a reward needs, as
+    /// neither shows the same card twice.
     /// </summary>
     private const int EnoughCards = 6;
 
     /// <summary>
     /// The game fails (a black screen in shops) when there's nothing it can offer, and it never offers Basic cards. Each
-    /// type's stand-ins go away once the Prince has enough of his own.
+    /// type's and rarity's stand-ins go away once the Prince has enough of his own.
     /// </summary>
     protected override IEnumerable<CardModel> FilterThroughEpochs(UnlockState unlockState, IEnumerable<CardModel> cards)
     {
         var own = base.FilterThroughEpochs(unlockState, cards).ToList();
         var missing = new[] { CardType.Attack, CardType.Skill, CardType.Power }
             .Where(type => own.Count(card => card.Type == type && IsOffered(card)) < EnoughCards).ToList();
-        if (missing.Count == 0) return own;
+        // There are no Common colorless cards
+        var missingRarities = new[] { CardRarity.Uncommon, CardRarity.Rare }
+            .Where(rarity => own.Count(card => card.Rarity == rarity && IsOffered(card)) < EnoughCards).ToList();
+        if (missing.Count == 0 && missingRarities.Count == 0) return own;
 
         var colorless = ModelDb.CardPool<ColorlessCardPool>().GetUnlockedCards(unlockState, CardMultiplayerConstraint.None);
-        return own.Concat(colorless.Where(card => missing.Contains(card.Type) && IsOffered(card)));
+        return own.Concat(colorless.Where(card =>
+            (missing.Contains(card.Type) || missingRarities.Contains(card.Rarity)) && IsOffered(card)));
     }
 
     private static bool IsOffered(CardModel card) =>

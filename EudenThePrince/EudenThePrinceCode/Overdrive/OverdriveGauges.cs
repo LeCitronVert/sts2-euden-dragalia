@@ -19,9 +19,9 @@ namespace EudenThePrince.EudenThePrinceCode.Overdrive;
 /// </summary>
 public class OverdriveGauges() : CustomSingletonModel(HookType.Combat)
 {
-    // The gauge's size is the smallest of these parts of the enemy's max HP and current HP
-    private const decimal MaxHpRatio = 0.6m;
-    private const decimal CurrentHpRatio = 0.8m;
+    // The gauge's size, in parts of the enemy's max HP: the first one's, and what each Break adds to the next ones
+    private const decimal FirstSize = 1m;
+    private const decimal SizePerBreak = 0.2m;
 
     // How fast elites and bosses drain
     private const decimal EliteDrain = 0.75m;
@@ -50,8 +50,7 @@ public class OverdriveGauges() : CustomSingletonModel(HookType.Combat)
         if (gauge == null)
         {
             if ((shredder <= 0 && forceStrike <= 1m) || result.TotalDamage <= 0) return;
-            // The HP before this hit: it drains the gauge too
-            gauge = Create(target, target.CurrentHp + result.UnblockedDamage);
+            gauge = Create(target, 0);
         }
 
         if (props.IsPoweredAttack())
@@ -73,17 +72,17 @@ public class OverdriveGauges() : CustomSingletonModel(HookType.Combat)
         OverdriveBar.Refresh(enemy);
     }
 
-    /// <summary>After a Break, the gauge starts over, with a size for the HP the enemy has left.</summary>
+    /// <summary>After a Break, the gauge starts over, bigger than the last one.</summary>
     public static void Recover(Creature enemy)
     {
-        if (Of(enemy) == null) return;
-        Create(enemy, enemy.CurrentHp);
+        if (Of(enemy) is not { } gauge) return;
+        Create(enemy, gauge.Breaks + 1);
         OverdriveBar.Refresh(enemy);
     }
 
-    private static OverdriveGauge Create(Creature enemy, decimal currentHp)
+    private static OverdriveGauge Create(Creature enemy, int breaks)
     {
-        var gauge = new OverdriveGauge(Math.Max(1m, Math.Min(enemy.MaxHp * MaxHpRatio, currentHp * CurrentHpRatio)));
+        var gauge = new OverdriveGauge(Math.Max(1m, enemy.MaxHp * (FirstSize + SizePerBreak * breaks)), breaks);
         Gauges.Set(enemy, gauge);
         return gauge;
     }

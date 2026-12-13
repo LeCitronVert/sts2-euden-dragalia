@@ -128,6 +128,19 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
         await CreatureCmd.TriggerAnim(creature, name, delay);
     }
 
+    /// <summary>For an attack that deals its damage by itself: its own animation, or the usual one for another character.</summary>
+    public static async Task PlayAttack(Creature creature, string name, float delay)
+    {
+        if (creature.Player is not { } player) return;
+        if (!IsPrince(creature))
+        {
+            await CreatureCmd.TriggerAnim(creature, Generic, player.Character.AttackAnimDelay);
+            return;
+        }
+        PlayAttackSound(creature);
+        await CreatureCmd.TriggerAnim(creature, name, delay);
+    }
+
     /// <summary>The game only plays it with its own trigger's name.</summary>
     private static void PlayAttackSound(Creature attacker) => SfxCmd.Play(attacker.Player!.Character.AttackSfx);
 

@@ -48,5 +48,19 @@
   "EUDENTHEPRINCE-POISONED_PUNISHER.title": "Poisoned Punisher",
   "EUDENTHEPRINCE-POISONED_PUNISHER.description": "Deal {PoisonedPunisherPower:diff()}% more Attack damage to enemies with [gold]Poison[/gold].",
   "EUDENTHEPRINCE-DRAGON_HASTE.title": "Dragon Haste",
-  "EUDENTHEPRINCE-DRAGON_HASTE.description": "Gain {DragonHastePower:diff()}% [gold]Dragon Haste[/gold]."
+  "EUDENTHEPRINCE-DRAGON_HASTE.description": "Gain {DragonHastePower:diff()}% [gold]Dragon Haste[/gold].",
+  "EUDENTHEPRINCE-ELDER_CURE.title": "Elder Cure",
+  "EUDENTHEPRINCE-ELDER_CURE.description": "Gain {Block:diff()} [gold]Block[/gold].\nReduce all your debuffs by {Reduction:diff()}.",
+  "EUDENTHEPRINCE-ANCIENT_AIGIS.title": "Ancient Aigis",
+  "EUDENTHEPRINCE-ANCIENT_AIGIS.description": "Gain {LifeShieldPower:diff()} [gold]Life Shield[/gold].",
+  "EUDENTHEPRINCE-CELESTIAL_PRAYER.title": "Celestial Prayer",
+  "EUDENTHEPRINCE-CELESTIAL_PRAYER.description": "Deal {Damage:diff()} damage.\nDamage all other enemies equal to the damage dealt.",
+  "EUDENTHEPRINCE-TWILIGHT_CROWN.title": "Twilight Crown",
+  "EUDENTHEPRINCE-TWILIGHT_CROWN.description": "Gain {Block:diff()} [gold]Block[/gold].\nBlocked attack damage is reflected to your attacker this turn.",
+  "EUDENTHEPRINCE-BRUNHILDA.title": "Brunhilda",
+  "EUDENTHEPRINCE-BRUNHILDA.description": "[gold]Pact[/gold]: Your Attacks apply {PactBurn:diff()} [gold]Burn[/gold].\n[gold]Dragon Ability[/gold]: Fire Breath{IfUpgraded:show:+|}.\n[gold]Dragon Ultimate[/gold]: Muspelheim{IfUpgraded:show:+|}.",
+  "EUDENTHEPRINCE-FIRE_BREATH.title": "Fire Breath",
+  "EUDENTHEPRINCE-FIRE_BREATH.description": "[gold]Dragon Ability[/gold]: {Gauge}.\nDeal {Damage:diff()} damage.\nApply {BurnPower:diff()} [gold]Burn[/gold].",
+  "EUDENTHEPRINCE-MUSPELHEIM.title": "Muspelheim",
+  "EUDENTHEPRINCE-MUSPELHEIM.description": "Deal {CalculatedDamage:diff()} damage to ALL enemies and apply {BurnPower:diff()} [gold]Burn[/gold] X times.\nBonus damage scales with the remaining Shapeshift Gauge."
 }
