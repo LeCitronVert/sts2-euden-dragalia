@@ -29,7 +29,9 @@ public class ShapeshiftAction(Player player) : GameAction
         if (dragons.Count > 1)
         {
             var prompt = new LocString("static_hover_tips", "EUDENTHEPRINCE-DRAGON_GAUGE.choose");
-            var chosen = await CardSelectCmd.FromSimpleGrid(choiceContext, dragons, player, new CardSelectorPrefs(prompt, 1));
+            var prefs = new CardSelectorPrefs(prompt, 1) { Cancelable = true };
+            var chosen = await CardSelectCmd.FromSimpleGrid(choiceContext, dragons, player, prefs);
+            // Nothing was spent yet
             if (chosen.FirstOrDefault() is not DragonCard choice) return;
             dragon = choice;
         }

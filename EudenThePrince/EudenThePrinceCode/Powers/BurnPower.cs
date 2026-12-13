@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Hooks;
+using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
 using MegaCrit.Sts2.Core.ValueProps;
 
@@ -14,7 +15,7 @@ namespace EudenThePrince.EudenThePrinceCode.Powers;
 
 /// <summary>
 /// Each time its owner hits with an attack, it takes that much damage, then loses 1 Burn. A hit on several creatures counts
-/// once (see <see cref="Patches.BurnPatch"/>).
+/// once (see <see cref="Patches.BurnPatch"/>). Its attacks are also weaker, whatever the amount.
 /// </summary>
 public class BurnPower : EudenThePrincePower
 {
@@ -22,11 +23,17 @@ public class BurnPower : EudenThePrincePower
     /// <summary>The HP number's, when Burn is about to kill: the forecast's own is too dark to read.</summary>
     private static readonly Color LethalLabelColor = new("ff5a4a");
 
+    /// <summary>What each hit loses, like with lost Strength.</summary>
+    private const decimal DamageReduction = 2m;
+
     /// <summary>How many times its owner already hit during its own current turn.</summary>
     private int _hitsThisTurn;
 
     public override PowerType Type => PowerType.Debuff;
     public override PowerStackType StackType => PowerStackType.Counter;
+
+    public override decimal ModifyDamageAdditive(Creature? target, decimal amount, ValueProp props, Creature? dealer,
+        CardModel? cardSource, CardPlay? cardPlay) => dealer == Owner && props.IsPoweredAttack() ? -DamageReduction : 0m;
 
     public async Task AfterHit(PlayerChoiceContext choiceContext)
     {

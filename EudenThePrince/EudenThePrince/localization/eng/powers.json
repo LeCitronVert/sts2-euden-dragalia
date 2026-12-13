@@ -1,7 +1,7 @@
 {
   "EUDENTHEPRINCE-BURN_POWER.title": "Burn",
-  "EUDENTHEPRINCE-BURN_POWER.description": "Each time this creature hits with an attack, it takes damage equal to its amount of Burn, then loses 1 Burn.",
-  "EUDENTHEPRINCE-BURN_POWER.smartDescription": "Each time this creature hits with an attack, it takes [blue]{Amount}[/blue] damage, then loses 1 Burn.",
+  "EUDENTHEPRINCE-BURN_POWER.description": "This creature's attacks deal 2 less damage. Each time it hits with one, it takes damage equal to its amount of Burn, then loses 1 Burn.",
+  "EUDENTHEPRINCE-BURN_POWER.smartDescription": "This creature's attacks deal [blue]2[/blue] less damage. Each time it hits with one, it takes [blue]{Amount}[/blue] damage, then loses 1 Burn.",
   "EUDENTHEPRINCE-DRAGON_MASTERY_POWER.title": "Dragon Mastery",
   "EUDENTHEPRINCE-DRAGON_MASTERY_POWER.description": "Boosts the efficiency of [gold]Dragon Ability[/gold] and [gold]Dragon Ultimate[/gold] cards.",
   "EUDENTHEPRINCE-DRAGON_MASTERY_POWER.smartDescription": "Boosts the efficiency of [gold]Dragon Ability[/gold] and [gold]Dragon Ultimate[/gold] cards by [blue]{Amount}%[/blue].",

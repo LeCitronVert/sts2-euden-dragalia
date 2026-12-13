@@ -33,6 +33,7 @@ const ANIMATION_WEAPONS := {
 	&"celestial_prayer": WAND,
 	&"twilight_crown": WAND,
 	&"elder_cure": STAFF,
+	&"sorrows_requiem": STAFF,
 	&"bon_appetit": BLADE,
 	&"pom_pom_pump": LANCE,
 	&"snappy_selfie": LANCE,

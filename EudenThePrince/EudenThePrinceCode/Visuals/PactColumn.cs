@@ -15,7 +15,7 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 public sealed class PactColumn
 {
     private const string DamageIcon = "res://images/packed/intents/attack/intent_attack_2.png";
-    private const string GoldIcon = "res://images/packed/sprite_fonts/gold_icon.png";
+    private const string GoldIcon = "res://images/packed/common_ui/top_bar/top_bar_gold.png";
     private const string BlockIcon = "res://images/ui/combat/block.png";
     private const int RowGap = 2;
 

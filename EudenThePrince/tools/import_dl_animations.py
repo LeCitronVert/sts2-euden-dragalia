@@ -53,6 +53,7 @@ LIBRARIES = {
         "celestial_prayer": (["Celestial Prayer"], False),
         "twilight_crown": (["Twilight Crown"], False),
         "elder_cure": (["Elder Cure"], False),
+        "sorrows_requiem": (["Sorrow's Requiem"], False),
         "exalted_glory": (["Exalted Glory"], False),
         "bon_appetit": (["Bon Appétit"], False),
         "pom_pom_pump": (["Pom Pom Pump"], False),
