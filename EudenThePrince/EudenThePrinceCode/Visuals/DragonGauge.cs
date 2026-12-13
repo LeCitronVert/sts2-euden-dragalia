@@ -7,7 +7,6 @@ using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
-using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Nodes.HoverTips;
 using MegaCrit.Sts2.Core.Nodes.Relics;
 using MegaCrit.Sts2.Core.Runs;
@@ -17,7 +16,7 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 /// <summary>
 /// The local player's Dragon Gauge, after Dragalia Lost's: the Dragon's portrait, grey until it can be clicked to
 /// shapeshift, with a bar of segments of 50% on its left: two, unless a Shareshift is equipped. The bar shows the Dragon
-/// Energy, then the Shapeshift Gauge (gold) while Shapeshifted, with the Poison damage to come in red. Under the relics, in
+/// Energy, then the Shapeshift Gauge (gold) while Shapeshifted, with what the enemies' intended attacks and Poison are about to take in red. Under the relics, in
 /// combat only. While shapeshifting is locked, the portrait is black with a red stripe across it.
 /// </summary>
 public sealed class DragonGauge
@@ -41,6 +40,8 @@ public sealed class DragonGauge
     private const int SegmentPercent = Shapeshifting.EnergyCost;
     private const float PortraitInset = 5f;
     private const float LockStripeWidth = 16f;
+    /// <summary>In milliseconds.</summary>
+    private const ulong ForecastInterval = 100;
     /// <summary>The frame's cut corner, at the top right.</summary>
     private const float Cut = 28f;
 
@@ -75,6 +76,8 @@ public sealed class DragonGauge
     private readonly ShaderMaterial _portraitMaterial;
     private readonly Label _label;
     private State _state;
+    private int _forecast;
+    private ulong _nextForecast;
 
     public DragonGauge(NRelicInventory relics)
     {
@@ -150,14 +153,26 @@ public sealed class DragonGauge
         player.Character is Character.EudenThePrince || Shapeshifting.Energy(player) > 0m
         || DragonPile.DragonsOf(player).Count > 0;
 
-    private static State Read(Player player)
+    /// <summary>Not worked out again every frame: it asks everything in the fight.</summary>
+    private int Forecasted(Player player)
+    {
+        var now = Time.GetTicksMsec();
+        if (now >= _nextForecast)
+        {
+            _nextForecast = now + ForecastInterval;
+            _forecast = ShapeshiftForecast.Of(player);
+        }
+        return _forecast;
+    }
+
+    private State Read(Player player)
     {
         var dragon = DragonPile.DragonsOf(player).FirstOrDefault();
         var capacity = Shapeshifting.Capacity(player);
         if (player.Creature.GetPower<ShapeshiftedPower>() is { } power)
         {
-            var poison = player.Creature.GetPower<PoisonPower>()?.CalculateTotalDamageNextTurn() ?? 0;
-            return new State(power.Amount, capacity, Math.Min(poison, power.Amount), true, false, false, dragon);
+            var forecast = Math.Min(Forecasted(player), power.Amount);
+            return new State(power.Amount, capacity, forecast, true, false, false, dragon);
         }
         return new State(Shapeshifting.Energy(player), capacity, 0, false, CanClick(player),
             Shapeshifting.IsLocked(player), dragon);

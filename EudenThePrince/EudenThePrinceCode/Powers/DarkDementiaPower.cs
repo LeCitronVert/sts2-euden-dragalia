@@ -21,8 +21,6 @@ public class DarkDementiaPower : EudenThePrincePower, IForceStrike
     /// <summary>The HP not taken from each enemy by the current hit. The game deals with all of them before the gauges do.</summary>
     private Dictionary<Creature, decimal> _prevented = [];
 
-    private static bool _isIgnored;
-
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Single;
     public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
@@ -48,21 +46,12 @@ public class DarkDementiaPower : EudenThePrincePower, IForceStrike
         CardModel? cardSource)
 #endif
     {
-        if (_isIgnored || dealer != Owner || target.Side == Owner.Side || cardSource is not { Type: CardType.Attack } || amount <= 0m) return amount;
+        if (ForecastScope.IsOpen || dealer != Owner || target.Side == Owner.Side || cardSource is not { Type: CardType.Attack } || amount <= 0m) return amount;
 #if STS2_BETA
         if (timing == DamagePreviewTiming.None)
 #endif
             _prevented[target] = amount;
         return 0m;
-    }
-
-    /// <summary>Until it's disposed, no HP loss is prevented or remembered: to know what a hit would take without this power.</summary>
-    public static IDisposable Ignore() => new IgnoreScope();
-
-    private sealed class IgnoreScope : IDisposable
-    {
-        public IgnoreScope() => _isIgnored = true;
-        public void Dispose() => _isIgnored = false;
     }
 
     /// <summary>The HP the attacker's last hit didn't take from this enemy because of this power. Only given once.</summary>

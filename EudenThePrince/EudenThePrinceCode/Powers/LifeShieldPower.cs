@@ -28,7 +28,7 @@ public class LifeShieldPower : EudenThePrincePower
         CardModel? cardSource)
 #endif
     {
-        if (target != Owner) return amount;
+        if (target != Owner || ForecastScope.IsOpen) return amount;
         // Only whole HP are lost
         var absorbed = (int)Math.Min(Math.Max(amount, 0m), Amount);
 #if STS2_BETA

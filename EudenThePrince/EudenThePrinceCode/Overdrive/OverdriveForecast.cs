@@ -55,7 +55,7 @@ public readonly record struct OverdriveForecast(decimal Left, bool Breaks)
 
         decimal HpLoss(decimal amount)
         {
-            using (DarkDementiaPower.Ignore())
+            using (new ForecastScope())
             {
                 return Math.Max(0m, Math.Floor(Hook.ModifyHpLost(runState, combat, enemy, amount, props, dealer, card,
 #if STS2_BETA
