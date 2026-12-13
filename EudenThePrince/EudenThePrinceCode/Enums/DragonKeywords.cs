@@ -20,6 +20,10 @@ public static class DragonKeywords
     [CustomEnum, KeywordProperties(AutoKeywordPosition.Before)]
     public static CardKeyword Dragon;
 
+    /// <summary>A Dragon's effect while its owner has enough Dragon Energy to shapeshift. Written in the description.</summary>
+    [CustomEnum, KeywordProperties(AutoKeywordPosition.None)]
+    public static CardKeyword Pact;
+
     /// <summary>Cards that only exist while Shapeshifted.</summary>
     public static bool IsDragonSkill(CardModel card) =>
         card is CancelShapeshift || card.Keywords.Contains(DragonAbility) || card.Keywords.Contains(DragonUltimate);

@@ -11,11 +11,27 @@ const DEFAULT_FACE := 2
 ## Expression during an animation, when it isn't the default one.
 const ANIMATION_FACES := { &"hit": 5, &"hit_heavy": 5, &"die": 5 }
 
+## What he holds: the nodes of his hands to show. Other classes' are the Battleworn ones.
+const SWORD: Array[String] = ["WeaponR/Sword"]
+const BLADE: Array[String] = ["WeaponR/Blade", "WeaponL/Sheath"]
+const DAGGERS: Array[String] = ["WeaponR/Dagger", "WeaponL/Dagger"]
+const AXE: Array[String] = ["WeaponR/Axe"]
+const BOW: Array[String] = ["WeaponR/Bow"]
+## Weapon during an animation, when it isn't a sword's (see tools/import_dl_animations.py).
+const ANIMATION_WEAPONS := {
+	&"combustion_slash": BLADE,
+	&"shadow_weaver": DAGGERS,
+	&"silent_reaper": DAGGERS,
+	&"tornado_bash": AXE,
+	&"radiant_bonds": BOW,
+	&"bolt_of_light": BOW,
+}
+
 const FADE := 0.2
 
 @export var shows_sword := true
 
-@onready var _sword: Node3D = $Viewport/Model/Skeleton3D/WeaponR/Sword
+@onready var _skeleton: Node3D = $Viewport/Model/Skeleton3D
 
 var _face_materials: Array[ShaderMaterial] = []
 var _dragon: Sprite2D
@@ -24,7 +40,7 @@ var _fade: Tween
 
 func _ready() -> void:
 	super()
-	_sword.visible = shows_sword
+	_hold(SWORD)
 	animations.current_animation_changed.connect(_on_animation_changed)
 	animations.animation_started.connect(_on_animation_started)
 
@@ -32,6 +48,14 @@ func _ready() -> void:
 func set_face(face: int) -> void:
 	for material in _face_materials:
 		material.set_shader_parameter(&"uv_offset", FACES[face] * 0.25)
+
+
+func _hold(weapon: Array) -> void:
+	for hand: String in ["WeaponR", "WeaponL"]:
+		for node: Node3D in _skeleton.get_node(hand).get_children():
+			node.visible = weapon.has("%s/%s" % [hand, node.name])
+	if not shows_sword:
+		_skeleton.get_node(SWORD[0]).visible = false
 
 
 ## Shows a dragon (a scene with dragon_visuals.gd) in the Prince's place, until revert(). At once, or with a fade.
@@ -83,6 +107,7 @@ func _on_material_applied(material_name: String, material: ShaderMaterial) -> vo
 func _on_animation_changed(animation: StringName) -> void:
 	if animation != &"":
 		set_face(ANIMATION_FACES.get(animation, DEFAULT_FACE))
+		_hold(ANIMATION_WEAPONS.get(animation, SWORD))
 
 
 # The dragon goes back to idle by itself: its animations don't have the same length.

@@ -39,10 +39,17 @@ func _apply_materials(mesh: MeshInstance3D) -> void:
 		var imported := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
 		var material := ShaderMaterial.new()
 		material.shader = MODEL_SHADER
-		material.set_shader_parameter(&"albedo_texture", imported.albedo_texture)
+		material.set_shader_parameter(&"albedo_texture", _texture_of(mesh, imported))
 		material.next_pass = outline
 		mesh.set_surface_override_material(surface, material)
-		_on_material_applied(imported.resource_name, material)
+		_on_material_applied(imported.resource_name if imported != null else "", material)
+
+
+## Some weapons' files don't name their texture, or have no material at all: it's the image next to the model.
+func _texture_of(mesh: MeshInstance3D, imported: BaseMaterial3D) -> Texture2D:
+	if imported != null and imported.albedo_texture != null:
+		return imported.albedo_texture
+	return load(mesh.owner.scene_file_path.get_basename() + ".png")
 
 
 func _on_material_applied(_name: String, _material: ShaderMaterial) -> void:

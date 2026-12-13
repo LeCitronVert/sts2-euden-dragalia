@@ -1,14 +1,16 @@
 using EudenThePrince.EudenThePrinceCode.Dragons;
+using EudenThePrince.EudenThePrinceCode.Powers;
 using Godot;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 
 namespace EudenThePrince.EudenThePrinceCode.Visuals;
 
 /// <summary>
 /// What shapeshifting looks like: an aura grows around the Prince, then a screen flash hides him turning into the dragon
-/// (the swap itself is in scenes/prince_visuals.gd).
+/// (the swap itself is in scenes/prince_visuals.gd). Other characters have no aura, and a <see cref="DragonStandIn"/>.
 /// </summary>
 public static class ShapeshiftVisuals
 {
@@ -53,12 +55,12 @@ public static class ShapeshiftVisuals
     /// <summary>Shows the dragon. Only the player who shapeshifts sees the flash: it would get in the others' way.</summary>
     public static void Show(Creature creature, DragonCard dragon)
     {
-        if (FindModel(creature) is not { } model) return;
+        if (NCombatRoom.Instance?.GetCreatureNode(creature) is not { } node) return;
+        var model = FindModel(node);
         var scene = DragonPreloader.Get(dragon.ModelPath);
         if (!LocalContext.IsMe(creature.Player))
         {
-            RemoveAura(model);
-            model.Call("shapeshift", scene, false);
+            Swap(node, model, scene, false);
             return;
         }
 
@@ -71,16 +73,15 @@ public static class ShapeshiftVisuals
         var layer = new CanvasLayer { Layer = FlashLayer };
         layer.AddChild(flash);
         // With the model: gone with it if the fight is left halfway
-        model.AddChild(layer);
+        (model ?? node.Visuals).AddChild(layer);
 
         var tween = layer.CreateTween();
         tween.TweenProperty(flash, "color:a", 1f, FlashIn);
         tween.TweenCallback(Callable.From(() =>
         {
             // He may have reverted already: combat just ended
-            if (model.GetNodeOrNull(AuraName) == null) return;
-            RemoveAura(model);
-            model.Call("shapeshift", scene, true);
+            if (model != null ? model.GetNodeOrNull(AuraName) == null : !creature.HasPower<ShapeshiftedPower>()) return;
+            Swap(node, model, scene, true);
         }));
         tween.TweenInterval(FlashHold);
         tween.TweenProperty(flash, "color:a", 0f, FlashOut).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
@@ -90,9 +91,25 @@ public static class ShapeshiftVisuals
     /// <summary>Nothing happens if he isn't a dragon, or about to be.</summary>
     public static void Revert(Creature creature)
     {
-        if (FindModel(creature) is not { } model) return;
+        if (NCombatRoom.Instance?.GetCreatureNode(creature) is not { } node) return;
+        if (FindModel(node) is not { } model)
+        {
+            DragonStandIn.Remove(node);
+            return;
+        }
         RemoveAura(model);
         model.Call("revert");
+    }
+
+    private static void Swap(NCreature node, Node? model, PackedScene scene, bool atOnce)
+    {
+        if (model == null)
+        {
+            DragonStandIn.Show(node, scene);
+            return;
+        }
+        RemoveAura(model);
+        model.Call("shapeshift", scene, atOnce);
     }
 
     private static void RemoveAura(Node model)

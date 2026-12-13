@@ -40,8 +40,15 @@ LIBRARIES = {
         "attack_multi": (["3 Spins"], False),
         # Attacks with an animation of the same name in the viewer always use it
         "exalted_fire": (["Exalted Fire"], False),
-        # Chosen for a card without one
+        "combustion_slash": (["Code 07: Combustion Slash"], False),
+        "shadow_weaver": (["Shadow Weaver"], False),
+        "radiant_bonds": (["Radiant Bonds"], False),
+        # Chosen for cards without one. Codes where several weapons share the name
         "blazing_circlet": (["Spin"], False),
+        "tornado_bash": (["AXE_004_02"], False),  # Axe: 1 Spin
+        "silent_reaper": (["DAG_003_02"], False),  # Dagger: Diagonal Spin
+        "bolt_of_light": (["BOW_001_02"], False),  # Bow: Front Shot
+        "offense_buff": (["Offense Buff"], False),  # Limit Breaker
         "ultimate": (["3 Spins"], False),  # Only seen on the dragon, who has his own
     },
     # The codes are the ones of the viewer's list for d210001_01. Names shared with the Prince's are played together with his.

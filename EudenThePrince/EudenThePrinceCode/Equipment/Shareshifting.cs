@@ -1,0 +1,78 @@
+using BaseLib.Abstracts;
+using EudenThePrince.EudenThePrinceCode.Cards;
+using EudenThePrince.EudenThePrinceCode.Dragons;
+using EudenThePrince.EudenThePrinceCode.Relics;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.ValueProps;
+
+namespace EudenThePrince.EudenThePrinceCode.Equipment;
+
+/// <summary>
+/// What <see cref="Shareshift"/> does for each of the other players: a (longer) gauge, a copy of one of its owner's Dragons,
+/// and, for those without a relic that gives Dragon Energy, the same energy as Shining Pact: they'd have no way to fill it.
+/// </summary>
+public class Shareshifting() : CustomSingletonModel(HookType.Combat)
+{
+    private const decimal EnergyGain = 1m;
+
+    /// <summary>What the other players' Shareshifts add to this player's gauges, in %.</summary>
+    public static int SharedGauge(Player player) =>
+        player.Creature.CombatState?.Players.Where(other => other != player).SelectMany(CardsOf).Sum(card => card.GaugeSize) ?? 0;
+
+    private static IEnumerable<Shareshift> CardsOf(Player player) => EquipmentPile.EquipmentOf(player).OfType<Shareshift>();
+
+    /// <summary>At the start of combat, once every player's Dragons are in their Dragon Pile.</summary>
+    public static void ShareDragons(ICombatState combat)
+    {
+        // Picked from everyone's own Dragons, before anybody gets a copy
+        var gifts = combat.Players
+            .Select(owner => (Owner: owner, Count: CardsOf(owner).Count(), Dragons: DragonPile.DragonsOf(owner)))
+            .Where(gift => gift.Count > 0 && gift.Dragons.Count > 0).ToList();
+        foreach (var (owner, count, dragons) in gifts)
+        {
+            foreach (var player in combat.Players.Where(other => other != owner))
+            {
+                for (var i = 0; i < count; i++)
+                {
+                    if (owner.RunState.Rng.CombatCardGeneration.NextItem(dragons) is { } dragon) Give(combat, player, dragon);
+                }
+            }
+        }
+    }
+
+    private static void Give(ICombatState combat, Player player, DragonCard dragon)
+    {
+        var copy = combat.CreateCard(dragon.CanonicalInstance, player);
+        if (dragon.IsUpgraded)
+        {
+            copy.UpgradeInternal();
+            copy.FinalizeUpgradeInternal();
+        }
+        DragonPile.For(player)?.AddInternal(copy, silent: true);
+    }
+
+    public override Task AfterDamageGiven(PlayerChoiceContext choiceContext, Creature? dealer, DamageResult result,
+        ValueProp props, Creature target, CardModel? cardSource)
+    {
+        if (dealer?.Player is { } player && target.Side == CombatSide.Enemy && result.TotalDamage > 0) GainEnergy(player);
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result,
+        ValueProp props, Creature? dealer, CardModel? cardSource)
+    {
+        if (target.Player is { } player && result.UnblockedDamage > 0 && CombatManager.Instance.IsInProgress) GainEnergy(player);
+        return Task.CompletedTask;
+    }
+
+    private static void GainEnergy(Player player)
+    {
+        if (SharedGauge(player) > 0 && !player.Relics.Any(relic => relic is DragonEnergyRelic))
+            Shapeshifting.GainEnergy(player, EnergyGain);
+    }
+}

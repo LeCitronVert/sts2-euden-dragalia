@@ -1,10 +1,15 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://EudenThePrince/scenes/prince_visuals.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://EudenThePrince/models/prince/c100001_01.fbx" id="2_prince"]
 [ext_resource type="PackedScene" path="res://EudenThePrince/models/sword/w301041_01.fbx" id="3_sword"]
 [ext_resource type="AnimationLibrary" path="res://EudenThePrince/animations/prince_animations.tres" id="4_animations"]
 [ext_resource type="Shader" path="res://EudenThePrince/shaders/viewport_sprite.gdshader" id="5_sprite"]
+[ext_resource type="PackedScene" path="res://EudenThePrince/models/weapons/w302001_01.fbx" id="6_blade"]
+[ext_resource type="PackedScene" path="res://EudenThePrince/models/weapons/w302001_02.fbx" id="7_sheath"]
+[ext_resource type="PackedScene" path="res://EudenThePrince/models/weapons/w303001_01.fbx" id="8_dagger"]
+[ext_resource type="PackedScene" path="res://EudenThePrince/models/weapons/w304001_01.fbx" id="9_axe"]
+[ext_resource type="PackedScene" path="res://EudenThePrince/models/weapons/w306001_01.fbx" id="10_bow"]
 
 [sub_resource type="ShaderMaterial" id="Material_sprite"]
 shader = ExtResource("5_sprite")
@@ -45,6 +50,27 @@ bone_name = "jWeaponR"
 bone_idx = 16
 
 [node name="Sword" parent="Viewport/Model/Skeleton3D/WeaponR" instance=ExtResource("3_sword")]
+
+[node name="Blade" parent="Viewport/Model/Skeleton3D/WeaponR" instance=ExtResource("6_blade")]
+visible = false
+
+[node name="Dagger" parent="Viewport/Model/Skeleton3D/WeaponR" instance=ExtResource("8_dagger")]
+visible = false
+
+[node name="Axe" parent="Viewport/Model/Skeleton3D/WeaponR" instance=ExtResource("9_axe")]
+visible = false
+
+[node name="Bow" parent="Viewport/Model/Skeleton3D/WeaponR" instance=ExtResource("10_bow")]
+visible = false
+
+[node name="WeaponL" type="BoneAttachment3D" parent="Viewport/Model/Skeleton3D" index="1"]
+bone_name = "jWeaponL"
+
+[node name="Sheath" parent="Viewport/Model/Skeleton3D/WeaponL" instance=ExtResource("7_sheath")]
+visible = false
+
+[node name="Dagger" parent="Viewport/Model/Skeleton3D/WeaponL" instance=ExtResource("8_dagger")]
+visible = false
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Viewport"]
 root_node = NodePath("../Model")

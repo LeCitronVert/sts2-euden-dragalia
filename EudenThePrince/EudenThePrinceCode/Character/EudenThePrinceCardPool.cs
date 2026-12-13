@@ -58,5 +58,7 @@ public class EudenThePrinceCardPool : CustomCardPoolModel
     }
 
     private static bool IsOffered(CardModel card) =>
-        card.Rarity is CardRarity.Common or CardRarity.Uncommon or CardRarity.Rare;
+        card.Rarity is CardRarity.Common or CardRarity.Uncommon or CardRarity.Rare
+        // Not there in every run
+        && card.MultiplayerConstraint == CardMultiplayerConstraint.None;
 }

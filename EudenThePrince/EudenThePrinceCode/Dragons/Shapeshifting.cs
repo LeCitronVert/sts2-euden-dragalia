@@ -3,36 +3,43 @@ using BaseLib.Utils;
 using EudenThePrince.EudenThePrinceCode.Audio;
 using EudenThePrince.EudenThePrinceCode.Cards;
 using EudenThePrince.EudenThePrinceCode.Enums;
+using EudenThePrince.EudenThePrinceCode.Equipment;
 using EudenThePrince.EudenThePrinceCode.Powers;
+using EudenThePrince.EudenThePrinceCode.Relics;
 using EudenThePrince.EudenThePrinceCode.Visuals;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rooms;
+using MegaCrit.Sts2.Core.ValueProps;
 
 namespace EudenThePrince.EudenThePrinceCode.Dragons;
 
 /// <summary>
 /// Dragon Energy and shapeshifting.
 /// <list type="bullet">
-/// <item>Dragon Energy goes from 0 to 100% and is kept between fights. Relics fill it. None is gained while Shapeshifted.</item>
+/// <item>Dragon Energy goes from 0 to 100% (see <see cref="Capacity"/>) and is kept between fights. Relics fill it. None is
+/// gained while Shapeshifted.</item>
 /// <item>Shapeshifting takes 50% of it, discards the hand and gives a full Shapeshift Gauge (the amount of
 /// <see cref="ShapeshiftedPower"/>), along with the Dragon's two cards and <see cref="CancelShapeshift"/>. Until he reverts,
 /// nothing else can be drawn or played.</item>
 /// <item>HP loss (<see cref="Patches.ShapeshiftHpPatch"/>) and the Dragon's cards drain the gauge. At 0, the Prince reverts
 /// and these cards leave combat.</item>
+/// <item>The Dragons in the Dragon Pile have a Pact: an effect that works as long as he has enough energy to shapeshift.</item>
 /// </list>
 /// </summary>
 public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
 {
-    public const int MaxEnergy = 100;
     public const int EnergyCost = 50;
-    public const int MaxGauge = 100;
 
-    /// <summary>Dragon Haste gives fractions of a %: the energy is saved in hundredths.</summary>
+    /// <summary>The Prince's own gauge.</summary>
+    private const int OwnCapacity = 100;
+
+    /// <summary>The energy is saved in hundredths of a %.</summary>
     private const int Unit = 100;
 
     /// <summary>How long the Prince's Transform plays before the dragon takes his place.</summary>
@@ -42,19 +49,32 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
 
     // ── Dragon Energy ────────────────────────────────────────────────────────
 
+    /// <summary>
+    /// The size of the player's gauge, in %, for both the Dragon Energy and the Shapeshift Gauge: the Prince's own, and what
+    /// others share with him. Someone else only has the shared part.
+    /// </summary>
+    public static int Capacity(Player player)
+    {
+        var shared = Shareshifting.SharedGauge(player);
+        var isOwnGauge = player.Character is Character.EudenThePrince || player.Relics.Any(relic => relic is DragonEnergyRelic)
+            // A Dragon that came from somewhere else
+            || (shared == 0 && DragonPile.DragonsOf(player).Count > 0);
+        return (isOwnGauge ? OwnCapacity : 0) + shared;
+    }
+
     /// <summary>The player's Dragon Energy, in %.</summary>
-    public static decimal Energy(Player player) => SavedEnergy.Get(player) / (decimal)Unit;
+    public static decimal Energy(Player player) => Math.Min(SavedEnergy.Get(player) / (decimal)Unit, Capacity(player));
 
     public static void GainEnergy(Player player, decimal percent)
     {
-        if (player.Creature.HasPower<ShapeshiftedPower>()) return;
-        percent *= 1m + player.Creature.GetPowerAmount<DragonHastePower>() / 100m;
+        if (player.Creature.HasPower<ShapeshiftedPower>() || Capacity(player) == 0) return;
+        percent += player.Creature.GetPowerAmount<DragonHastePower>();
         SetEnergy(player, Energy(player) + percent);
         DragonPreloader.Update(player);
     }
 
     private static void SetEnergy(Player player, decimal percent) =>
-        SavedEnergy.Set(player, (int)(Math.Clamp(percent, 0m, MaxEnergy) * Unit));
+        SavedEnergy.Set(player, (int)(Math.Clamp(percent, 0m, Capacity(player)) * Unit));
 
     /// <summary>Each turn, for the energy kept from earlier fights. Combat is done loading by then.</summary>
     public override Task BeforeHandDraw(Player player, PlayerChoiceContext choiceContext, ICombatState combatState)
@@ -84,7 +104,7 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         await CreatureCmd.TriggerAnim(creature, "shapeshift", TransformDelay);
         ShapeshiftVisuals.Show(creature, dragon);
 
-        var power = await PowerCmd.Apply<ShapeshiftedPower>(choiceContext, creature, MaxGauge, creature, null);
+        var power = await PowerCmd.Apply<ShapeshiftedPower>(choiceContext, creature, Capacity(player), creature, null);
         if (power == null)
         {
             // Combat just ended
@@ -123,17 +143,13 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         return Task.CompletedTask;
     }
 
-    // ── Dragon Pile ──────────────────────────────────────────────────────────
+    // ── Pacts ────────────────────────────────────────────────────────────────
 
-    /// <summary>Right after the deck is copied into the Draw Pile, before anything can be drawn.</summary>
-    public static void MoveDragonsToPile(Player player)
+    public override decimal ModifyDamageAdditive(Creature? target, decimal amount, ValueProp props, Creature? dealer,
+        CardModel? cardSource, CardPlay? cardPlay)
     {
-        if (DragonPile.For(player) is not { } pile || player.PlayerCombatState == null) return;
-        foreach (var dragon in player.PlayerCombatState.DrawPile.Cards.OfType<DragonCard>().ToList())
-        {
-            dragon.RemoveFromCurrentPile(silent: true);
-            pile.AddInternal(dragon, silent: true);
-        }
+        if (dealer?.Player is not { } player || cardSource is not { Type: CardType.Attack } || !props.IsPoweredAttack()) return 0m;
+        return Energy(player) >= EnergyCost ? DragonPile.DragonsOf(player).Sum(dragon => dragon.PactAttackDamage) : 0m;
     }
 
     // ── The Dragon's cards ───────────────────────────────────

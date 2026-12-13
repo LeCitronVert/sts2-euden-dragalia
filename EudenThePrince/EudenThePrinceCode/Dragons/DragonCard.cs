@@ -28,7 +28,10 @@ public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, Card
     /// <summary>Its element's icon on the Dragon Gauge.</summary>
     public abstract string ElementIconPath { get; }
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [DragonKeywords.Dragon];
+    /// <summary>Its Pact, if it's this one: additional damage for its owner's Attacks (<see cref="Shapeshifting"/>).</summary>
+    public virtual decimal PactAttackDamage => 0m;
+
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [DragonKeywords.Dragon, DragonKeywords.Pact];
     public override bool CanBeGeneratedInCombat => false;
     public override bool CanBeGeneratedByModifiers => false;
     protected override bool IsPlayable => false;

@@ -1,4 +1,5 @@
 using EudenThePrince.EudenThePrinceCode.Dragons;
+using EudenThePrince.EudenThePrinceCode.Equipment;
 using EudenThePrince.EudenThePrinceCode.Powers;
 using Godot;
 using MegaCrit.Sts2.Core.Combat;
@@ -15,7 +16,7 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 
 /// <summary>
 /// The local player's Dragon Gauge, after Dragalia Lost's: the Dragon's portrait, grey until it can be clicked to
-/// shapeshift, with a bar of two segments of 50% on its left. The bar shows the Dragon Energy, then the Shapeshift Gauge
+/// shapeshift, with a bar of segments of 50% on its left: two, unless a Shareshift is equipped. The bar shows the Dragon Energy, then the Shapeshift Gauge
 /// (gold) while Shapeshifted, with the Poison damage to come in red. Under the relics, in combat only.
 /// </summary>
 public sealed class DragonGauge
@@ -35,6 +36,7 @@ public sealed class DragonGauge
     private static readonly Rect2 Portrait = new(30f, 0f, 120f, 118f);
     private const float BarInset = 5f;
     private const float SegmentGap = 6f;
+    private const int SegmentPercent = Shapeshifting.EnergyCost;
     private const float PortraitInset = 5f;
     /// <summary>The frame's cut corner, at the top right.</summary>
     private const float Cut = 28f;
@@ -58,8 +60,9 @@ public sealed class DragonGauge
     public static Vector2 ScreenCenter { get; private set; }
 
     /// <param name="Value">The bar, in %.</param>
+    /// <param name="Capacity">The whole bar, in %.</param>
     /// <param name="Forecast">The part of it about to be lost, in %.</param>
-    private readonly record struct State(decimal Value, int Forecast, bool IsShapeshifted, bool IsReady, DragonCard? Dragon);
+    private readonly record struct State(decimal Value, int Capacity, int Forecast, bool IsShapeshifted, bool IsReady, DragonCard? Dragon);
 
     public Control Root { get; }
 
@@ -157,12 +160,13 @@ public sealed class DragonGauge
     private static State Read(Player player)
     {
         var dragon = DragonPile.DragonsOf(player).FirstOrDefault();
+        var capacity = Shapeshifting.Capacity(player);
         if (player.Creature.GetPower<ShapeshiftedPower>() is { } power)
         {
             var poison = player.Creature.GetPower<PoisonPower>()?.CalculateTotalDamageNextTurn() ?? 0;
-            return new State(power.Amount, Math.Min(poison, power.Amount), true, false, dragon);
+            return new State(power.Amount, capacity, Math.Min(poison, power.Amount), true, false, dragon);
         }
-        return new State(Shapeshifting.Energy(player), 0, false, CanClick(player), dragon);
+        return new State(Shapeshifting.Energy(player), capacity, 0, false, CanClick(player), dragon);
     }
 
     private static bool CanClick(Player player) =>
@@ -214,6 +218,7 @@ public sealed class DragonGauge
         description.Add("Cost", Shapeshifting.EnergyCost);
         List<IHoverTip> tips = [new HoverTip(new LocString("static_hover_tips", $"{key}.title"), description)];
         tips.AddRange(DragonPile.DragonsOf(player).Select(dragon => HoverTipFactory.FromCard(dragon)));
+        tips.AddRange(EquipmentPile.EquipmentOf(player).Select(card => HoverTipFactory.FromCard(card)));
         // Without an alignment, the game puts the text and the cards in the same place
 #if STS2_BETA
         // The cards go under the text, or next to it when there's no room
@@ -246,20 +251,21 @@ public sealed class DragonGauge
 
         Root.DrawRect(Bar, Frame);
         // From the bottom up
-        DrawSegment(0);
-        DrawSegment(1);
+        var segments = Math.Max(_state.Capacity / SegmentPercent, 1);
+        for (var i = 0; i < segments; i++) DrawSegment(i, segments);
     }
 
-    private void DrawSegment(int index)
+    private void DrawSegment(int index, int count)
     {
-        const float segmentPercent = Shapeshifting.MaxEnergy / 2f;
-        var height = (Bar.Size.Y - 2f * BarInset - SegmentGap) / 2f;
-        var bottom = Bar.End.Y - BarInset - index * (height + SegmentGap);
+        // Thinner when there are many
+        var gap = Math.Min(SegmentGap, 2f * SegmentGap / count);
+        var height = (Bar.Size.Y - 2f * BarInset - (count - 1) * gap) / count;
+        var bottom = Bar.End.Y - BarInset - index * (height + gap);
         var left = Bar.Position.X + BarInset;
         var width = Bar.Size.X - 2f * BarInset;
 
         // Part of the segment below a value of the whole bar
-        float Filled(float value) => Math.Clamp((value - index * segmentPercent) / segmentPercent, 0f, 1f);
+        float Filled(float value) => Math.Clamp((value - index * SegmentPercent) / SegmentPercent, 0f, 1f);
         void Fill(float from, float to, Color color)
         {
             if (to > from) Root.DrawRect(new Rect2(left, bottom - height * to, width, height * (to - from)), color);

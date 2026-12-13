@@ -51,6 +51,11 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
     {
         [typeof(BlazingCirclet)] = ("blazing_circlet", 0.65f), // Spin
         [typeof(ExaltedFire)] = ("exalted_fire", 1.2f),
+        [typeof(CombustionSlash)] = ("combustion_slash", 0.4f), // The first of its slashes: it may hit several times
+        [typeof(ShadowWeaver)] = ("shadow_weaver", 1.15f),
+        [typeof(RadiantBonds)] = ("radiant_bonds", 1.05f),
+        [typeof(TornadoBash)] = ("tornado_bash", 0.7f), // Axe's 1 Spin
+        [typeof(SilentReaper)] = ("silent_reaper", 0.9f), // Dagger's Diagonal Spin
     };
 
     /// <summary>Part of the max HP a single hit has to take to knock the Prince away.</summary>
@@ -63,7 +68,7 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
 
     public override Task BeforeAttack(AttackCommand command)
     {
-        if (command.Attacker is not { } attacker || !IsPrince(attacker)) return Task.CompletedTask;
+        if (command.Attacker is not { IsPlayer: true } attacker) return Task.CompletedTask;
         // A card with its own animation keeps it
         var name = AnimNameRef(command);
         if (name is not (Generic or Heavy)) return Task.CompletedTask;
@@ -73,6 +78,7 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
             command.WithAttackerAnim(Generic, DragonDelay).OnlyPlayAnimOnce();
             return Task.CompletedTask;
         }
+        if (!IsPrince(attacker)) return Task.CompletedTask;
 
         if (command.ModelSource is { } source && Named.TryGetValue(source.GetType(), out var named))
         {
@@ -107,6 +113,19 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
         if (!IsPrince(target) || target.HasPower<ShapeshiftedPower>() || props.HasFlag(ValueProp.SkipHurtAnim)) return;
         if (result.UnblockedDamage < target.MaxHp * HugeHitRatio) return;
         await CreatureCmd.TriggerAnim(target, HugeHit, 0f);
+    }
+
+    /// <summary>A Skill's own animation, or the usual one (Defense Buff for the Prince) for another character.</summary>
+    public static async Task PlaySkill(Creature creature, string name, float delay)
+    {
+        if (creature.Player is not { } player) return;
+        if (!IsPrince(creature))
+        {
+            await CreatureCmd.TriggerAnim(creature, "Cast", player.Character.CastAnimDelay);
+            return;
+        }
+        SfxCmd.Play(player.Character.CastSfx);
+        await CreatureCmd.TriggerAnim(creature, name, delay);
     }
 
     /// <summary>The game only plays it with its own trigger's name.</summary>

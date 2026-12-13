@@ -26,7 +26,7 @@ public class TornadoTail() : EudenThePrinceCard(0, CardType.Attack, CardRarity.T
         new CalculationBaseVar(12m),
         new ExtraDamageVar(12m), // What a full gauge adds
         new CalculatedDamageVar(ValueProp.Move).WithMultiplier(static (card, _) =>
-            card.Owner.Creature.GetPowerAmount<ShapeshiftedPower>() / (decimal)Shapeshifting.MaxGauge),
+            card.Owner.Creature.GetPowerAmount<ShapeshiftedPower>() / (decimal)Math.Max(Shapeshifting.Capacity(card.Owner), 1)),
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
