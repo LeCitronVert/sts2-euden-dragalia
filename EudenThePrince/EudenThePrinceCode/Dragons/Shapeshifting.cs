@@ -210,18 +210,23 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         if (cardPlay.PlayIndex < cardPlay.PlayCount - 1) return;
         if (card.Owner.Creature.GetPower<ShapeshiftedPower>() is not { } power) return;
 
-        if (card is CancelShapeshift)
-        {
-            await power.Drain(power.Amount);
-        }
-        else if (card.Keywords.Contains(DragonKeywords.DragonUltimate))
+        if (card.Keywords.Contains(DragonKeywords.DragonUltimate))
         {
             // The dragon finishes its move first: its damage lands well before the end of it
             var timeLeft = ShapeshiftVisuals.UltimateTimeLeft(card.Owner.Creature);
             await Cmd.CustomScaledWait(timeLeft, timeLeft);
-            await power.Drain(power.Amount);
         }
-        else if (card is IDragonAbility ability)
-            await power.Drain(ability.GaugeCost);
+        var cost = GaugeCost(card, power);
+        if (cost > 0) await power.Drain(cost);
     }
+
+    /// <summary>Whether the player would go back to their normal form after playing this card now.</summary>
+    public static bool WouldEnd(CardModel card) =>
+        card.Owner.Creature.GetPower<ShapeshiftedPower>() is { } power && GaugeCost(card, power) >= power.Amount && card.CanPlay();
+
+    /// <summary>The part of the Shapeshift Gauge the card takes, in %.</summary>
+    private static int GaugeCost(CardModel card, ShapeshiftedPower power) =>
+        card is CancelShapeshift || card.Keywords.Contains(DragonKeywords.DragonUltimate) ? power.Amount
+        : card is IDragonAbility ability ? ability.GaugeCost
+        : 0;
 }

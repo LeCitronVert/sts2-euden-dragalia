@@ -2,6 +2,7 @@
 using BaseLib.Extensions;
 using BaseLib.Utils;
 using EudenThePrince.EudenThePrinceCode.Character;
+using EudenThePrince.EudenThePrinceCode.Dragons;
 using EudenThePrince.EudenThePrinceCode.Extensions;
 using MegaCrit.Sts2.Core.Entities.Cards;
 
@@ -29,4 +30,7 @@ public abstract class EudenThePrinceCard(int cost, CardType type, CardRarity rar
     //Uses card_portraits/card_name.png as image path. These should be smaller images.
     public override string PortraitPath => $"{Id.Entry.RemovePrefix().ToLowerInvariant()}.png".CardImagePath();
     public override string BetaPortraitPath => $"beta/{Id.Entry.RemovePrefix().ToLowerInvariant()}.png".CardImagePath();
+
+    /// <summary>A warning on the Dragon's cards that would end the shapeshift.</summary>
+    protected override bool ShouldGlowRedInternal => Shapeshifting.WouldEnd(this);
 }
