@@ -25,6 +25,7 @@ const ANIMATION_WEAPONS := {
 	&"shadow_weaver": DAGGERS,
 	&"silent_reaper": DAGGERS,
 	&"tornado_bash": AXE,
+	&"counter_fang": AXE,
 	&"radiant_bonds": BOW,
 	&"bolt_of_light": BOW,
 	&"celestial_prayer": WAND,
@@ -79,9 +80,20 @@ func shapeshift(dragon_scene: PackedScene, at_once: bool) -> void:
 		_fade_to(0.0, 1.0)
 
 
-func revert() -> void:
+## Seconds until the dragon's ultimate is over. 0 when there's none.
+func ultimate_time_left() -> float:
+	return _dragon.ultimate_time_left() if _dragon != null else 0.0
+
+
+## Back to the Prince, once the dragon's ultimate is over: it may be the attack that ends the fight.
+func revert(at_once := false) -> void:
 	if _dragon == null:
 		return
+	if not at_once and ultimate_time_left() > 0.0:
+		var dragon := _dragon
+		await dragon.animations.animation_finished
+		if _dragon != dragon:
+			return
 	_fade_to(1.0, 0.0)
 	_fade.chain().tween_callback(_remove_dragon)
 
@@ -120,6 +132,6 @@ func _on_animation_started(animation: StringName) -> void:
 	if _dragon == null or animation == default_animation:
 		return
 	if animation == &"die":
-		revert()
+		revert(true)
 	else:
 		_dragon.play_like(animation)

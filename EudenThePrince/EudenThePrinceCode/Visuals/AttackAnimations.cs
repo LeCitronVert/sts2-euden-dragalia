@@ -54,6 +54,8 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
         [typeof(CombustionSlash)] = ("combustion_slash", 0.4f), // The first of its slashes: it may hit several times
         [typeof(ShadowWeaver)] = ("shadow_weaver", 1.15f),
         [typeof(RadiantBonds)] = ("radiant_bonds", 1.05f),
+        [typeof(FloralRevolution)] = ("floral_revolution", 0.75f),
+        [typeof(CounterFang)] = ("counter_fang", 1.2f),
         [typeof(TornadoBash)] = ("tornado_bash", 0.7f), // Axe's 1 Spin
         [typeof(SilentReaper)] = ("silent_reaper", 0.9f), // Dagger's Diagonal Spin
     };

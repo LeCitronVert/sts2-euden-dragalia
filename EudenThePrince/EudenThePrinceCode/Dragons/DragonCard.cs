@@ -31,6 +31,15 @@ public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, Card
     /// <summary>Its Pact, if it's this one: Burn applied by its owner's Attacks (<see cref="Shapeshifting"/>).</summary>
     public virtual decimal PactAttackBurn => 0m;
 
+    /// <summary>Its Pact, if it's this one: Paralysis applied by its owner's Attacks (<see cref="Shapeshifting"/>).</summary>
+    public virtual decimal PactAttackParalysis => 0m;
+
+    /// <summary>Its Pact, if it's this one: Poison applied by its owner's Attacks (<see cref="Shapeshifting"/>).</summary>
+    public virtual decimal PactAttackPoison => 0m;
+
+    /// <summary>Its Pact, if it's this one: Block its owner's Attacks give them (<see cref="Shapeshifting"/>).</summary>
+    public virtual decimal PactAttackBlock => 0m;
+
     public override IEnumerable<CardKeyword> CanonicalKeywords => [DragonKeywords.Dragon, DragonKeywords.Pact];
     public override bool CanBeGeneratedInCombat => false;
     public override bool CanBeGeneratedByModifiers => false;

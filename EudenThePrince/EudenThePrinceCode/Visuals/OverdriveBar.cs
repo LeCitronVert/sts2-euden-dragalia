@@ -3,6 +3,7 @@ using EudenThePrince.EudenThePrinceCode.Powers;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 
@@ -11,16 +12,23 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 /// <summary>
 /// An enemy's revealed Overdrive Gauge, after Dragalia Lost's: a thinner bar under the right part of its health bar, with
 /// "OVERDRIVE!" over its bottom edge. During a Break, it's full and blue, and says "BREAK!" (tools/build_gauge_words.py).
-/// The powers and the name move down to make room for it.
+/// The powers and the name move down to make room for it. While an Attack is held over the enemy, the part it would take
+/// pulses in red, and a faded "BREAK!" takes the word's place if nothing would be left (<see cref="OverdriveForecast"/>).
 /// </summary>
 public static class OverdriveBar
 {
     private const string NodeName = "EudenOverdriveBar";
     private const string FillName = "Fill";
     private const string WordName = "Word";
+    private const string ForecastName = "Forecast";
 
     private static readonly Color Frame = new("0a1a2e");
     private static readonly Color Track = new("465058");
+    private static readonly Color Forecast = new("a81616");
+    /// <summary>Its opacity goes back and forth between 1 and this.</summary>
+    private const float ForecastFade = 0.45f;
+    private const float ForecastPulse = 0.45f;
+    private const float ForecastWordOpacity = 0.5f;
 
     // Under the 16 px high health bar
     private const float Top = 16f;
@@ -69,8 +77,48 @@ public static class OverdriveBar
         var ratio = isBroken ? 1f : (float)(gauge.Value / gauge.Max);
         fill.CreateTween().TweenProperty(fill, "anchor_right", ratio, TweenSeconds);
 
-        SetWord(bar.GetNode<TextureRect>(WordName), isBroken ? "break" : "overdrive",
-            container.Size.X * (1f - Start) - RightInset);
+        SetWord(container, bar, isBroken ? "break" : "overdrive");
+    }
+
+    /// <summary>What the card would do to this enemy's gauge, until <see cref="HideForecasts"/>.</summary>
+    public static void ShowForecast(CardModel card, Creature enemy)
+    {
+        if (OverdriveGauges.Of(enemy) is not { } gauge || OverdriveForecast.Of(card, enemy) is not { } forecast) return;
+        if (NCombatRoom.Instance?.GetCreatureNode(enemy) is not { } node) return;
+        if (Find<NHealthBar>(node)?.HpBarContainer is not { } container) return;
+        if (container.GetNodeOrNull<Control>(NodeName) is not { } bar) return;
+
+        var lost = new ColorRect
+        {
+            Name = ForecastName,
+            Color = Forecast,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            AnchorLeft = (float)(forecast.Left / gauge.Max),
+            AnchorRight = (float)(gauge.Value / gauge.Max),
+            AnchorBottom = 1f,
+        };
+        bar.GetNode("Track").AddChild(lost);
+        var pulse = lost.CreateTween().SetLoops();
+        pulse.TweenProperty(lost, "modulate:a", ForecastFade, ForecastPulse).SetTrans(Tween.TransitionType.Sine);
+        pulse.TweenProperty(lost, "modulate:a", 1f, ForecastPulse).SetTrans(Tween.TransitionType.Sine);
+
+        if (forecast.Breaks) SetWord(container, bar, "break", ForecastWordOpacity);
+    }
+
+    public static void HideForecasts()
+    {
+        if (NCombatRoom.Instance is not { } room) return;
+        foreach (var node in room.CreatureNodes)
+        {
+            if (OverdriveGauges.Of(node.Entity) == null) continue;
+            if (Find<NHealthBar>(node)?.HpBarContainer is not { } container) continue;
+            if (container.GetNodeOrNull<Control>(NodeName) is not { } bar) continue;
+            if (bar.GetNodeOrNull($"Track/{ForecastName}") is not { } lost) continue;
+            // Right away: another one may take its name
+            lost.GetParent().RemoveChild(lost);
+            lost.QueueFree();
+            SetWord(container, bar, node.Entity.HasPower<BreakPower>() ? "break" : "overdrive");
+        }
     }
 
     private static Control Create(Control container)
@@ -123,8 +171,11 @@ public static class OverdriveBar
         return bar;
     }
 
-    private static void SetWord(TextureRect word, string name, float gaugeWidth)
+    private static void SetWord(Control container, Control bar, string name, float opacity = 1f)
     {
+        var word = bar.GetNode<TextureRect>(WordName);
+        var gaugeWidth = container.Size.X * (1f - Start) - RightInset;
+        word.Modulate = Colors.White with { A = opacity };
         word.Texture = GD.Load<Texture2D>(Path.Join(MainFile.ResPath, "images", "gauge", $"{name}.png"));
         var size = word.Texture.GetSize();
         var width = Math.Min(WordHeight * size.X / size.Y, gaugeWidth * MaxWordWidth);

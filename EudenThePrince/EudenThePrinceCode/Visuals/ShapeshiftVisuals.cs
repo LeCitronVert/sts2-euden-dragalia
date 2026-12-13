@@ -88,6 +88,13 @@ public static class ShapeshiftVisuals
         tween.TweenCallback(Callable.From(layer.QueueFree));
     }
 
+    /// <summary>How long the dragon's ultimate still lasts, in seconds. 0 when it isn't playing it.</summary>
+    public static float UltimateTimeLeft(Creature creature)
+    {
+        if (NCombatRoom.Instance?.GetCreatureNode(creature) is not { } node) return 0f;
+        return FindModel(node) is { } model ? model.Call("ultimate_time_left").AsSingle() : DragonStandIn.UltimateTimeLeft(node);
+    }
+
     /// <summary>Nothing happens if he isn't a dragon, or about to be.</summary>
     public static void Revert(Creature creature)
     {

@@ -1,7 +1,6 @@
 using BaseLib.Utils;
 using EudenThePrince.EudenThePrinceCode.Enums;
 using EudenThePrince.EudenThePrinceCode.Dragons;
-using EudenThePrince.EudenThePrinceCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -25,8 +24,7 @@ public class TornadoTail() : EudenThePrinceCard(0, CardType.Attack, CardRarity.T
     [
         new CalculationBaseVar(12m),
         new ExtraDamageVar(12m), // What a full gauge adds
-        new CalculatedDamageVar(ValueProp.Move).WithMultiplier(static (card, _) =>
-            card.Owner.Creature.GetPowerAmount<ShapeshiftedPower>() / (decimal)Math.Max(Shapeshifting.Capacity(card.Owner), 1)),
+        new CalculatedDamageVar(ValueProp.Move).WithMultiplier(static (card, _) => Shapeshifting.GaugeLeft(card.Owner)),
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)

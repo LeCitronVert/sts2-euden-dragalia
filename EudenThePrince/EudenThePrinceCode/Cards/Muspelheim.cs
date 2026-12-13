@@ -16,7 +16,6 @@ namespace EudenThePrince.EudenThePrinceCode.Cards;
 /// <summary>
 /// Brunhilda's Dragon Ultimate: +1% damage for each 1% left in the Shapeshift Gauge. Retained, like Midgardsormr's.
 /// </summary>
-//todo : choose cost
 [Pool(typeof(TokenCardPool))]
 public class Muspelheim() : EudenThePrinceCard(0, CardType.Attack, CardRarity.Token, TargetType.AllEnemies)
 {
@@ -32,8 +31,7 @@ public class Muspelheim() : EudenThePrinceCard(0, CardType.Attack, CardRarity.To
     [
         new CalculationBaseVar(4m),
         new ExtraDamageVar(4m), // What a full gauge adds
-        new CalculatedDamageVar(ValueProp.Move).WithMultiplier(static (card, _) =>
-            card.Owner.Creature.GetPowerAmount<ShapeshiftedPower>() / (decimal)Math.Max(Shapeshifting.Capacity(card.Owner), 1)),
+        new CalculatedDamageVar(ValueProp.Move).WithMultiplier(static (card, _) => Shapeshifting.GaugeLeft(card.Owner)),
         new PowerVar<BurnPower>(1m),
     ];
 

@@ -13,7 +13,6 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace EudenThePrince.EudenThePrinceCode.Cards;
 
 /// <summary>Brunhilda's Dragon Ability. Retained, like Midgardsormr's.</summary>
-//todo : choose cost
 [Pool(typeof(TokenCardPool))]
 public class FireBreath() : EudenThePrinceCard(1, CardType.Attack, CardRarity.Token, TargetType.AnyEnemy), IDragonAbility
 {

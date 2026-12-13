@@ -10,6 +10,7 @@ chain clips ("A>B&ts=0.5"): ts (speed) and dur (part of the clip, in %) are appl
 Usage: python3 tools/import_dl_animations.py [path to dl-model, default ~/dl-model]
 """
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -30,7 +31,10 @@ LIBRARIES = {
         "powerup": (["Support Skill"], False),
         "shapeshift": (["Transform"], False),
         "die": (["Die"], False),
+        # The merchant: see scenes/merchant_stroll.gd
         "merchant": (["Bob"], True),
+        "stroll": (["CMN_MWM_21"], True),  # The male one (there's a female one with the same name)
+        "turn_around": (["Turn Around"], False),
         "rest": (["CMN_MWM_06"], True),  # The male Sit (there's a female one with the same name)
         "run": (["Fast Weapon Run"], True),  # For the start-of-run transition
         # See AttackAnimations.cs for when each one is used
@@ -46,6 +50,9 @@ LIBRARIES = {
         "celestial_prayer": (["Celestial Prayer"], False),
         "twilight_crown": (["Twilight Crown"], False),
         "elder_cure": (["Elder Cure"], False),
+        # These two with a shorter pause before they strike
+        "floral_revolution": (["SWD_SKL_01_01_11025901>SWD_SKL_01_02_11025901>SWD_SKL_01_03_11025901"], False),
+        "counter_fang": (["AXE_SKL_02_01_10004202>AXE_SKL_02_02_10004202&ts=4>AXE_SKL_02_03_10004202"], False),
         # Chosen for cards without one. Codes where several weapons share the name
         "blazing_circlet": (["Spin"], False),
         "tornado_bash": (["AXE_004_02"], False),  # Axe: 1 Spin
@@ -55,6 +62,8 @@ LIBRARIES = {
         # Only seen on the dragons, who have their own
         "ultimate": (["3 Spins"], False),
         "fire_breath": (["3 Spins"], False),
+        "thunder_bolt": (["3 Spins"], False),
+        "killer_shadow": (["3 Spins"], False),
     },
     # The codes are the ones of the viewer's list for d210001_01. Names shared with the Prince's are played together with his.
     "midgardsormr_animations": {
@@ -75,11 +84,49 @@ LIBRARIES = {
         "ultimate": (["D21000201_060_01"], False),  # Muspelheim: same name as the card
         "shapeshift": (["D21000201_030_01"], False),  # Transform
     },
+    # d210004_01. The speed of each Dragon's attack makes it land when Midgardsormr's does
+    "jupiter_animations": {
+        "idle": (["D21000401_000_01"], True),  # Idle
+        "hit": (["D21000401_010_01"], False),  # Take Damage
+        "attack": (["D21000401_100_01&ts=0.65"], False),  # Peck
+        "cast": (["D21000401_001_01"], False),  # Kick the Ground
+        "thunder_bolt": (["D21000401_064_01&ts=1.2"], False),  # Primal Thunder 2
+        "ultimate": (["D21000401_061_01"], False),  # Lightning Rood: same name as the card
+        "shapeshift": (["D21000401_030_01"], False),  # Transform
+    },
+    # d210003_01
+    "mercury_animations": {
+        "idle": (["D21000301_000_01"], True),  # Idle
+        "hit": (["D21000301_010_01"], False),  # Take Damage
+        "attack": (["D21000301_100_01&ts=1.75"], False),  # Stomp
+        "cast": (["D21000301_110_01"], False),  # Roar
+        "ultimate": (["D21000301_061_01"], False),  # Hydrocannon: same name as the card, the one of its four clips that fires
+        "shapeshift": (["D21000301_030_01"], False),  # Transform
+    },
+    # d210005_01
+    "zodiark_animations": {
+        "idle": (["D21000501_000_01"], True),  # Idle
+        "hit": (["D21000501_010_01"], False),  # Take Damage
+        "attack": (["D21000501_100_01&ts=0.6"], False),  # Quick Attack
+        "cast": (["D21000501_001_01"], False),  # Howl
+        "killer_shadow": (["D21000501_105_01&ts=1.6"], False),  # Spit Poison
+        "ultimate": (["D21000501_062_01"], False),  # Accursed Venom: same name as the card
+        "shapeshift": (["D21000501_030_01"], False),  # Transform
+    },
     # From the viewer's list for c100007_01
     "notte_animations": {
         "fly": (["CMN_MWM_23"], True),  # Fly
     },
 }
+
+# Higher jumps than the game's, whose camera looks down at them: {file: {animation: (take-off, landing, height added)}},
+# in seconds and meters. What goes above the top of the model's viewport is cut off (see scenes/*_model.tscn).
+JUMPS = {
+    "prince_animations": {"exalted_fire": (0.75, 2.05, 0.8)},
+}
+# Only the steps: the turn itself is left to the scene, which knows where he faces.
+WITHOUT_TURN = {"prince_animations": ["turn_around"]}
+ROOT_BONE = "jRoot"
 
 EPS = 1e-4
 TYPES = {"position": ("position_3d", 3), "quaternion": ("rotation_3d", 4), "scale": ("scale_3d", 3)}
@@ -159,6 +206,30 @@ def build(dl_model, code):
     return length, merged
 
 
+def jump_higher(keys, start, end, height):
+    """Adds an arc to the root's position. Its keys are one frame apart, so no other is needed."""
+    def arc(time):
+        return height * math.sin(math.pi * (time - start) / (end - start)) if start < time < end else 0.0
+
+    return [(t, [x, y + arc(t), z]) for t, (x, y, z) in keys]
+
+
+def without_turn(positions, rotations):
+    """The root's keys without its rotation around the vertical axis."""
+    halves = [(t, [math.atan2(y, w)]) for t, (_, y, _, w) in rotations]  # Half of the angle, as in a quaternion
+
+    new_rotations = []
+    for (t, (x, y, z, w)), (_, (half,)) in zip(rotations, halves):
+        c, s = math.cos(half), math.sin(half)
+        new_rotations.append((t, [c * x - s * z, c * y - s * w, c * z + s * x, c * w + s * y]))
+    new_positions = []
+    for t, (x, y, z) in positions:
+        half = cut(halves, t, t)[0][1][0]
+        c, s = math.cos(2 * half), math.sin(2 * half)
+        new_positions.append((t, [c * x - s * z, y, s * x + c * z]))
+    return new_positions, new_rotations
+
+
 def simplify(keys):
     """A single key when the value never changes."""
     first = keys[0][1]
@@ -186,6 +257,11 @@ def write_library(path, dl_model, names, animations):
     for name, (sources, loop) in animations.items():
         code = ">".join(names.get(source, source) for source in sources)
         length, tracks = build(dl_model, code)
+        if jump := JUMPS.get(path.stem, {}).get(name):
+            tracks[ROOT_BONE, "position"] = jump_higher(tracks[ROOT_BONE, "position"], *jump)
+        if name in WITHOUT_TURN.get(path.stem, []):
+            position, rotation = (ROOT_BONE, "position"), (ROOT_BONE, "quaternion")
+            tracks[position], tracks[rotation] = without_turn(tracks[position], tracks[rotation])
         clips[name] = (length, loop, {k: simplify(v) for k, v in tracks.items()})
         print(f"  {name}: {code} ({length:.2f}s)")
 

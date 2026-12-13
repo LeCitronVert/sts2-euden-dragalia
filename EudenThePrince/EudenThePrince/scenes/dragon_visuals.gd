@@ -24,3 +24,10 @@ func play_like(animation: StringName) -> void:
 		return
 	animations.stop(true)
 	animations.play(animation, -1, ATTACK_SPEED if animation in [&"attack", &"ultimate"] else 1.0)
+
+
+## Seconds until its ultimate is over. 0 when it isn't playing it.
+func ultimate_time_left() -> float:
+	if animations.current_animation != &"ultimate":
+		return 0.0
+	return (animations.current_animation_length - animations.current_animation_position) / animations.get_playing_speed()

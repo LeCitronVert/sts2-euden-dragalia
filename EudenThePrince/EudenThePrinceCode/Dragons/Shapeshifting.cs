@@ -15,6 +15,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.ValueProps;
 
@@ -91,8 +92,19 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         && player.Creature.IsAlive
         && player.PlayerCombatState?.Phase == PlayerTurnPhase.Play
         && !player.Creature.HasPower<ShapeshiftedPower>()
+        && !IsLocked(player)
         && Energy(player) >= EnergyCost
         && DragonPile.DragonsOf(player).Count > 0;
+
+    /// <summary>Shapeshifting is prevented for a while, whatever the Dragon Energy. The Pacts still work.</summary>
+    public static bool IsLocked(Player player) => player.Creature.HasPower<DaughterOfChaosPower>();
+
+    /// <summary>The part of the player's Shapeshift Gauge left, from 0 to 1.</summary>
+    public static decimal GaugeLeft(Player player) =>
+        player.Creature.GetPowerAmount<ShapeshiftedPower>() / (decimal)Math.Max(Capacity(player), 1);
+
+    /// <summary>The full halves of the player's Shapeshift Gauge left: 0, 1 or 2.</summary>
+    public static int GaugeHalvesLeft(Player player) => (int)(GaugeLeft(player) * 2m);
 
     public static async Task Shapeshift(PlayerChoiceContext choiceContext, Player player, DragonCard dragon)
     {
@@ -153,15 +165,25 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         return SumPacts(player, dragon => dragon.PactAttackDamage);
     }
 
-    /// <summary>Once per Attack for each enemy it hit, however many times it hit them.</summary>
+    /// <summary>Block once per Attack, and debuffs once for each enemy it hit, however many times it hit them.</summary>
     public override async Task AfterAttack(PlayerChoiceContext choiceContext, AttackCommand command)
     {
         if (command.Attacker?.Player is not { } player || command.ModelSource is not CardModel { Type: CardType.Attack } card) return;
-        var burn = SumPacts(player, dragon => dragon.PactAttackBurn);
-        if (burn <= 0m) return;
+        var block = SumPacts(player, dragon => dragon.PactAttackBlock);
+        if (block > 0m) await CreatureCmd.GainBlock(player.Creature, block, ValueProp.Unpowered, null);
+
         var enemies = command.Results.SelectMany(results => results).Select(result => result.Receiver)
             .Where(creature => creature.Side == CombatSide.Enemy && creature.IsAlive).Distinct().ToList();
-        if (enemies.Count > 0) await PowerCmd.Apply<BurnPower>(choiceContext, enemies, burn, player.Creature, card);
+        if (enemies.Count == 0) return;
+        await Apply<BurnPower>(dragon => dragon.PactAttackBurn);
+        await Apply<ParalysisPower>(dragon => dragon.PactAttackParalysis);
+        await Apply<PoisonPower>(dragon => dragon.PactAttackPoison);
+
+        async Task Apply<TPower>(Func<DragonCard, decimal> pact) where TPower : PowerModel
+        {
+            var amount = SumPacts(player, pact);
+            if (amount > 0m) await PowerCmd.Apply<TPower>(choiceContext, enemies, amount, player.Creature, card);
+        }
     }
 
     private static decimal SumPacts(Player player, Func<DragonCard, decimal> pact) =>
@@ -188,8 +210,17 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         if (cardPlay.PlayIndex < cardPlay.PlayCount - 1) return;
         if (card.Owner.Creature.GetPower<ShapeshiftedPower>() is not { } power) return;
 
-        if (card is CancelShapeshift || card.Keywords.Contains(DragonKeywords.DragonUltimate))
+        if (card is CancelShapeshift)
+        {
             await power.Drain(power.Amount);
+        }
+        else if (card.Keywords.Contains(DragonKeywords.DragonUltimate))
+        {
+            // The dragon finishes its move first: its damage lands well before the end of it
+            var timeLeft = ShapeshiftVisuals.UltimateTimeLeft(card.Owner.Creature);
+            await Cmd.CustomScaledWait(timeLeft, timeLeft);
+            await power.Drain(power.Amount);
+        }
         else if (card is IDragonAbility ability)
             await power.Drain(ability.GaugeCost);
     }

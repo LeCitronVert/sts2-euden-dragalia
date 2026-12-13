@@ -57,6 +57,9 @@ public class EudenThePrince : PlaceholderCharacterModel
 
     public override string CustomRestSiteAnimPath => Path.Join(MainFile.ResPath, "scenes", "prince_rest.tscn");
 
+    /// <summary>He strolls back and forth (scenes/merchant_stroll.gd).</summary>
+    public override string CustomMerchantAnimPath => Path.Join(MainFile.ResPath, "scenes", "prince_merchant.tscn");
+
     /*  PlaceholderCharacterModel will utilize placeholder basegame assets for most of your character assets until you
         override all the other methods that define those assets.
         These are just some of the simplest assets, given some placeholders to differentiate your character with.

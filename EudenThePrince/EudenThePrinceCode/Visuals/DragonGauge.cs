@@ -18,7 +18,7 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 /// The local player's Dragon Gauge, after Dragalia Lost's: the Dragon's portrait, grey until it can be clicked to
 /// shapeshift, with a bar of segments of 50% on its left: two, unless a Shareshift is equipped. The bar shows the Dragon
 /// Energy, then the Shapeshift Gauge (gold) while Shapeshifted, with the Poison damage to come in red. Under the relics, in
-/// combat only.
+/// combat only. While shapeshifting is locked, the portrait is black with a red stripe across it.
 /// </summary>
 public sealed class DragonGauge
 {
@@ -31,6 +31,7 @@ public sealed class DragonGauge
     private static readonly Color PartialSegment = new("4a8ff0");
     private static readonly Color ShapeshiftSegment = new("ffc94a");
     private static readonly Color Forecast = new("ff2a2a");
+    private static readonly Color LockStripe = new("d81e1e");
 
     private static readonly Vector2 Size = new(150f, 118f);
     private static readonly Rect2 Bar = new(0f, 0f, 26f, 118f);
@@ -39,6 +40,7 @@ public sealed class DragonGauge
     private const float SegmentGap = 6f;
     private const int SegmentPercent = Shapeshifting.EnergyCost;
     private const float PortraitInset = 5f;
+    private const float LockStripeWidth = 16f;
     /// <summary>The frame's cut corner, at the top right.</summary>
     private const float Cut = 28f;
 
@@ -63,7 +65,8 @@ public sealed class DragonGauge
     /// <param name="Value">The bar, in %.</param>
     /// <param name="Capacity">The whole bar, in %.</param>
     /// <param name="Forecast">The part of it about to be lost, in %.</param>
-    private readonly record struct State(decimal Value, int Capacity, int Forecast, bool IsShapeshifted, bool IsReady, DragonCard? Dragon);
+    private readonly record struct State(decimal Value, int Capacity, int Forecast, bool IsShapeshifted, bool IsReady, bool IsLocked,
+        DragonCard? Dragon);
 
     public Control Root { get; }
 
@@ -154,9 +157,10 @@ public sealed class DragonGauge
         if (player.Creature.GetPower<ShapeshiftedPower>() is { } power)
         {
             var poison = player.Creature.GetPower<PoisonPower>()?.CalculateTotalDamageNextTurn() ?? 0;
-            return new State(power.Amount, capacity, Math.Min(poison, power.Amount), true, false, dragon);
+            return new State(power.Amount, capacity, Math.Min(poison, power.Amount), true, false, false, dragon);
         }
-        return new State(Shapeshifting.Energy(player), capacity, 0, false, CanClick(player), dragon);
+        return new State(Shapeshifting.Energy(player), capacity, 0, false, CanClick(player),
+            Shapeshifting.IsLocked(player), dragon);
     }
 
     private static bool CanClick(Player player) =>
@@ -169,7 +173,7 @@ public sealed class DragonGauge
         _label.Text = $"{Math.Floor(_state.Value)}%";
         Root.MouseDefaultCursorShape = _state.IsReady ? Control.CursorShape.PointingHand : Control.CursorShape.Arrow;
 
-        _portrait.Visible = _state.Dragon != null;
+        _portrait.Visible = _state.Dragon != null && !_state.IsLocked;
         if (_state.Dragon is { } dragon)
         {
             _portrait.Texture = GD.Load<Texture2D>(dragon.GaugePortraitPath);
@@ -231,12 +235,28 @@ public sealed class DragonGauge
         return [new(left, top), new(right - cut, top), new(right, top + cut), new(right, bottom), new(left, bottom)];
     }
 
+    /// <summary>From the top left corner to the bottom right one, and past them.</summary>
+    private static Vector2[] DiagonalStripe(Rect2 rect, float width)
+    {
+        var direction = rect.Size.Normalized();
+        var side = direction.Orthogonal() * width / 2f;
+        var start = rect.Position - direction * width;
+        var end = rect.End + direction * width;
+        return [start + side, end + side, end - side, start - side];
+    }
+
     private void Draw()
     {
         Root.DrawColoredPolygon(Octagon(Portrait, 0f), Frame);
         Root.DrawColoredPolygon(Octagon(Portrait, PortraitInset),
             _state.IsReady ? Border.Lerp(ReadyBorder, 0.4f + 0.6f * Pulse) : Border);
-        Root.DrawColoredPolygon(Octagon(Portrait, PortraitInset + 2f), PortraitBack);
+        var inside = Octagon(Portrait, PortraitInset + 2f);
+        Root.DrawColoredPolygon(inside, _state.IsLocked ? Colors.Black : PortraitBack);
+        if (_state.IsLocked)
+        {
+            foreach (var part in Geometry2D.IntersectPolygons(inside, DiagonalStripe(Portrait, LockStripeWidth)))
+                Root.DrawColoredPolygon(part, LockStripe);
+        }
 
         Root.DrawRect(Bar, Frame);
         // From the bottom up

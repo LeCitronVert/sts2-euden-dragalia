@@ -43,24 +43,27 @@ public class OverdriveGauges() : CustomSingletonModel(HookType.Combat)
 
         // A pet's damage is its owner's
         var ally = dealer.Player?.Creature ?? dealer.PetOwner?.Creature ?? dealer;
-        var shredder = ally.GetPowerAmount<GaugeShredderPower>();
-        var forceStrike = ForceStrikes.Multiplier(cardSource);
+        var prevented = DarkDementiaPower.TakePrevented(dealer, target);
 
         var gauge = Of(target);
         if (gauge == null)
         {
-            if ((shredder <= 0 && forceStrike <= 1m) || result.TotalDamage <= 0) return;
+            if ((ally.GetPowerAmount<GaugeShredderPower>() <= 0 && ForceStrikes.Multiplier(cardSource) <= 1m) || result.TotalDamage + prevented <= 0) return;
             gauge = Create(target, 0);
         }
 
         if (props.IsPoweredAttack())
         {
-            var drain = result.UnblockedDamage * (1m + shredder / 100m) * forceStrike * DrainSpeed(target);
+            var drain = Drain(target, ally, cardSource, result.UnblockedDamage + prevented);
             gauge.Value = Math.Max(0m, gauge.Value - drain);
         }
         OverdriveBar.Refresh(target);
         if (gauge.Value <= 0m) await Break(choiceContext, target, ally);
     }
+
+    /// <summary>What a hit that takes this much HP takes from the enemy's gauge.</summary>
+    public static decimal Drain(Creature enemy, Creature ally, CardModel? card, decimal hpLost) =>
+        hpLost * (1m + ally.GetPowerAmount<GaugeShredderPower>() / 100m) * ForceStrikes.Multiplier(card) * DrainSpeed(enemy);
 
     private static async Task Break(PlayerChoiceContext choiceContext, Creature enemy, Creature ally)
     {

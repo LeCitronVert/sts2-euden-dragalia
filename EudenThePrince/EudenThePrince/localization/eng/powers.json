@@ -43,5 +43,14 @@
   "EUDENTHEPRINCE-POISONED_PUNISHER_POWER.smartDescription": "Deals [blue]{Amount}%[/blue] more Attack damage to enemies with [gold]Poison[/gold].",
   "EUDENTHEPRINCE-AFFLICTION_PUNISHER_POWER.title": "Affliction Punisher",
   "EUDENTHEPRINCE-AFFLICTION_PUNISHER_POWER.description": "Deals more Attack damage to enemies for each unique debuff they have.",
-  "EUDENTHEPRINCE-AFFLICTION_PUNISHER_POWER.smartDescription": "Deals [blue]{Amount}%[/blue] more Attack damage to enemies for each unique debuff they have."
+  "EUDENTHEPRINCE-AFFLICTION_PUNISHER_POWER.smartDescription": "Deals [blue]{Amount}%[/blue] more Attack damage to enemies for each unique debuff they have.",
+  "EUDENTHEPRINCE-PARALYSED_PUNISHER_POWER.title": "Paralysed Punisher",
+  "EUDENTHEPRINCE-PARALYSED_PUNISHER_POWER.description": "Deals more Attack damage to enemies with [gold]Paralysis[/gold].",
+  "EUDENTHEPRINCE-PARALYSED_PUNISHER_POWER.smartDescription": "Deals [blue]{Amount}%[/blue] more Attack damage to enemies with [gold]Paralysis[/gold].",
+  "EUDENTHEPRINCE-DAUGHTER_OF_CHAOS_POWER.title": "Daughter of Chaos",
+  "EUDENTHEPRINCE-DAUGHTER_OF_CHAOS_POWER.description": "Can't shapeshift. Takes less Attack damage.",
+  "EUDENTHEPRINCE-DAUGHTER_OF_CHAOS_POWER.smartDescription": "You can't shapeshift, and take [blue]{Reduction}%[/blue] less Attack damage, for [blue]{Amount}[/blue] {Amount:plural:turn|turns}.",
+  "EUDENTHEPRINCE-DARK_DEMENTIA_POWER.title": "Dark Dementia",
+  "EUDENTHEPRINCE-DARK_DEMENTIA_POWER.description": "Your next Attack deals no HP damage, but gains [gold]Force Strike[/gold].",
+  "EUDENTHEPRINCE-DARK_DEMENTIA_POWER.smartDescription": "Your next Attack deals no HP damage, but gains [gold]Force Strike[/gold]: [blue]{ForceStrike}x[/blue]."
 }

@@ -33,14 +33,14 @@ world_3d = SubResource("World_prince")
 transparent_bg = true
 handle_input_locally = false
 msaa_3d = 2
-size = Vector2i(1280, 1500)
+size = Vector2i(1280, 2000)
 render_target_update_mode = 3
 
 [node name="Camera" type="Camera3D" parent="Viewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 6)
 environment = SubResource("Environment_flat")
 current = true
-fov = 26.0004
+fov = 34.2198
 near = 1.0
 far = 20.0
 

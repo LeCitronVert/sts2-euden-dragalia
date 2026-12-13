@@ -40,5 +40,8 @@ public static class DragonStandIn
         else dragon.Call("play_like", trigger.ToLowerInvariant());
     }
 
+    /// <summary>In seconds. 0 when there's no dragon, or it isn't playing it.</summary>
+    public static float UltimateTimeLeft(NCreature creature) => Find(creature)?.Call("ultimate_time_left").AsSingle() ?? 0f;
+
     private static Node? Find(NCreature creature) => creature.Visuals?.GetNodeOrNull(NodeName);
 }
