@@ -6,7 +6,7 @@ using MegaCrit.Sts2.Core.Models;
 
 namespace EudenThePrince.EudenThePrinceCode.Cards;
 
-/// <summary>Upgrading it changes nothing: the sheet has no upgrade for it, but the relic that gives it always upgrades it.</summary>
+/// <summary>The relic that gives it always upgrades it: it comes at Lv. 2.</summary>
 public class ChronosNyx() : DragonCard(CardRarity.Ancient)
 {
     private const string PactVar = "PactStrength";

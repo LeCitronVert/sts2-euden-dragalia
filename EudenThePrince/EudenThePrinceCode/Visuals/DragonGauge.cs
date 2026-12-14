@@ -1,5 +1,5 @@
 using EudenThePrince.EudenThePrinceCode.Dragons;
-using EudenThePrince.EudenThePrinceCode.Equipment;
+using EudenThePrince.EudenThePrinceCode.Wyrmprints;
 using EudenThePrince.EudenThePrinceCode.Powers;
 using Godot;
 using MegaCrit.Sts2.Core.Combat;
@@ -288,7 +288,7 @@ public sealed class DragonGauge
         List<IHoverTip> tips = [new HoverTip(new LocString("static_hover_tips", $"{key}.title"), description)];
         if (_state.Mode is Mode.DragonEnergy or Mode.Shapeshifted)
             tips.AddRange(DragonPile.DragonsOf(player).Select(dragon => HoverTipFactory.FromCard(dragon)));
-        tips.AddRange(EquipmentPile.EquipmentOf(player).Select(card => HoverTipFactory.FromCard(card)));
+        tips.AddRange(WyrmprintPile.WyrmprintsOf(player).Select(card => HoverTipFactory.FromCard(card)));
         // Without an alignment, the game puts the text and the cards in the same place
 #if STS2_BETA
         // The cards go under the text, or next to it when there's no room

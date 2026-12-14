@@ -3,7 +3,7 @@ using BaseLib.Utils;
 using EudenThePrince.EudenThePrinceCode.Audio;
 using EudenThePrince.EudenThePrinceCode.Cards;
 using EudenThePrince.EudenThePrinceCode.Enums;
-using EudenThePrince.EudenThePrinceCode.Equipment;
+using EudenThePrince.EudenThePrinceCode.Wyrmprints;
 using EudenThePrince.EudenThePrinceCode.Extensions;
 using EudenThePrince.EudenThePrinceCode.Powers;
 using EudenThePrince.EudenThePrinceCode.Relics;

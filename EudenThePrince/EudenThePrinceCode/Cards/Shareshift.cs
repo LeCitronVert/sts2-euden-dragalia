@@ -1,10 +1,10 @@
-using EudenThePrince.EudenThePrinceCode.Equipment;
+using EudenThePrince.EudenThePrinceCode.Wyrmprints;
 using MegaCrit.Sts2.Core.Entities.Cards;
 
 namespace EudenThePrince.EudenThePrinceCode.Cards;
 
 /// <summary>What it does is in <see cref="Shareshifting"/>.</summary>
-public class Shareshift() : EquipmentCard(3, CardRarity.Rare)
+public class Shareshift() : WyrmprintCard(3, CardRarity.Rare)
 {
     public override CardMultiplayerConstraint MultiplayerConstraint => CardMultiplayerConstraint.MultiplayerOnly;
 

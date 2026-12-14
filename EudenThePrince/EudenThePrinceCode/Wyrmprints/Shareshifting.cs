@@ -10,7 +10,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
-namespace EudenThePrince.EudenThePrinceCode.Equipment;
+namespace EudenThePrince.EudenThePrinceCode.Wyrmprints;
 
 /// <summary>
 /// What <see cref="Shareshift"/> does for each of the other players: a (longer) gauge, a copy of one of its owner's Dragons,
@@ -24,7 +24,7 @@ public class Shareshifting() : CustomSingletonModel(HookType.Combat)
     public static int SharedGauge(Player player) =>
         player.Creature.CombatState?.Players.Where(other => other != player).SelectMany(CardsOf).Sum(card => card.GaugeSize) ?? 0;
 
-    private static IEnumerable<Shareshift> CardsOf(Player player) => EquipmentPile.EquipmentOf(player).OfType<Shareshift>();
+    private static IEnumerable<Shareshift> CardsOf(Player player) => WyrmprintPile.WyrmprintsOf(player).OfType<Shareshift>();
 
     /// <summary>At the start of combat, once every player's Dragons are in their Dragon Pile.</summary>
     public static void ShareDragons(ICombatState combat)
@@ -48,7 +48,7 @@ public class Shareshifting() : CustomSingletonModel(HookType.Combat)
     private static void Give(ICombatState combat, Player player, DragonCard dragon)
     {
         var copy = combat.CreateCard(dragon.CanonicalInstance, player);
-        if (dragon.IsUpgraded)
+        while (copy.CurrentUpgradeLevel < dragon.CurrentUpgradeLevel)
         {
             copy.UpgradeInternal();
             copy.FinalizeUpgradeInternal();

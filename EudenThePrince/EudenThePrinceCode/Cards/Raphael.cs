@@ -21,12 +21,6 @@ public class Raphael() : AngelCard(CardRarity.Rare)
     public override IEnumerable<CardKeyword> CanonicalKeywords => [.. base.CanonicalKeywords, PrinceKeywords.ForceStrike];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [.. base.ExtraHoverTips, HoverTipFactory.FromPower<ChargesPower>()];
 
-    protected override void OnUpgrade()
-    {
-        DynamicVars[PactVar].UpgradeValueBy(5m);
-        DynamicVars[SigilVar].UpgradeValueBy(2m);
-    }
-
     public override CardModel Ability => ModelDb.Card<AngelicJab>();
     public override CardModel Ultimate => ModelDb.Card<AngelicJustice>();
 

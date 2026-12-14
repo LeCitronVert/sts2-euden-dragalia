@@ -13,8 +13,6 @@ public class GoldFafnir() : DragonCard(CardRarity.Common)
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar(PactVar, 1m)];
 
-    protected override void OnUpgrade() => DynamicVars[PactVar].UpgradeValueBy(1m);
-
     public override CardModel Ability => ModelDb.Card<GoldFumble>();
     public override CardModel Ultimate => ModelDb.Card<GoldHeal>();
 

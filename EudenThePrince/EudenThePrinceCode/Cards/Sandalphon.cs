@@ -18,8 +18,6 @@ public class Sandalphon() : AngelCard(CardRarity.Rare)
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar(PactVar, 1m), new DynamicVar(SigilVar, 1m)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [.. base.ExtraHoverTips, HoverTipFactory.FromPower<ChargesPower>()];
 
-    public override int MaxUpgradeLevel => 0;
-
     public override CardModel Ability => ModelDb.Card<CelestialSkewer>();
     public override CardModel Ultimate => ModelDb.Card<CelestialCastling>();
 

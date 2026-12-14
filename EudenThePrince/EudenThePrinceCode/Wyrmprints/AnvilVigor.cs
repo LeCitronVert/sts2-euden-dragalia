@@ -10,7 +10,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 
-namespace EudenThePrince.EudenThePrinceCode.Equipment;
+namespace EudenThePrince.EudenThePrinceCode.Wyrmprints;
 
 /// <summary>
 /// What <see cref="SistersOfTheAnvil"/> does: Vigor at the start of a turn, if its owner lost no HP during their previous one
@@ -45,7 +45,7 @@ public class AnvilVigor() : CustomSingletonModel(HookType.Combat)
     {
         // The first turn has no previous one
         if (player.PlayerCombatState is not { TurnNumber: > 1 } || HurtLastTurn.Get(player)) return;
-        var vigor = EquipmentPile.EquipmentOf(player).OfType<SistersOfTheAnvil>().Sum(card => card.Vigor);
+        var vigor = WyrmprintPile.WyrmprintsOf(player).OfType<SistersOfTheAnvil>().Sum(card => card.Vigor);
         if (vigor > 0m) await PowerCmd.Apply<VigorPower>(choiceContext, player.Creature, vigor, player.Creature, null);
     }
 }

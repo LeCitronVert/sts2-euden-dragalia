@@ -1,18 +1,38 @@
 using EudenThePrince.EudenThePrinceCode.Cards;
 using EudenThePrince.EudenThePrinceCode.Enums;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 
 namespace EudenThePrince.EudenThePrinceCode.Dragons;
 
 /// <summary>
 /// A Dragon the Prince can shapeshift into. Never played: it waits in the <see cref="DragonPile"/> until it's chosen
-/// with the Dragon Gauge (<see cref="Shapeshifting"/>), which Exhausts it. An upgraded Dragon gives upgraded cards.
+/// with the Dragon Gauge (<see cref="Shapeshifting"/>), which Exhausts it.
+/// It can be upgraded any number of times, and is named "Name Lv. X" (Lv. 1 is the base one). A deck only keeps one copy of each:
+/// another one upgrades it instead. Each level gives 1 more to its Pact and Sigil, and some upgrade the cards it gives.
 /// </summary>
 public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, CardType.Power, rarity, TargetType.Self)
 {
+    /// <summary>Highest level (the save format stores upgrades on 8 bits).</summary>
+    private const int MaxLevel = 100;
+
+    /// <summary>From this level, the Dragon Ability it gives is upgraded.</summary>
+    private const int AbilityUpgradeLevel = 3;
+
+    /// <summary>From this level, the Dragon Ultimate it gives is upgraded.</summary>
+    private const int UltimateUpgradeLevel = 5;
+
+    public int Level => CurrentUpgradeLevel + 1;
+
+    public override int MaxUpgradeLevel => MaxLevel - 1;
+
+    public override string Title => IsUpgraded ? $"{TitleLocString.GetFormattedText()} Lv. {Level}" : base.Title;
+
     /// <summary>The canonical Dragon Ability it gives.</summary>
     public abstract CardModel Ability { get; }
 
@@ -64,17 +84,17 @@ public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, Card
     protected override bool IsPlayable => false;
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        new[] { Ability, Ultimate }.Select(canonical => HoverTipFactory.FromCard(canonical, IsUpgraded && canonical.MaxUpgradeLevel > 0));
+        new[] { Ability, Ultimate }.Select(canonical => HoverTipFactory.FromCard(canonical, GivesUpgraded(canonical)));
 
     /// <summary>New copies of its Dragon Ability and Dragon Ultimate, then Cancel Shapeshift, for its owner.</summary>
     public IReadOnlyList<CardModel> CreateSkills(ICombatState combat) =>
         [CreateSkill(Ability, combat), CreateSkill(Ultimate, combat), combat.CreateCard(ModelDb.Card<CancelShapeshift>(), Owner)];
 
-    /// <summary>A new copy of one of its two cards, upgraded if the Dragon is and the card can be.</summary>
+    /// <summary>A new copy of one of its two cards, upgraded if the Dragon's level is high enough.</summary>
     public CardModel CreateSkill(CardModel canonical, ICombatState combat)
     {
         var card = combat.CreateCard(canonical, Owner);
-        if (IsUpgraded && canonical.MaxUpgradeLevel > 0)
+        if (GivesUpgraded(canonical))
         {
             card.UpgradeInternal();
             card.FinalizeUpgradeInternal();
@@ -82,8 +102,43 @@ public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, Card
         return card;
     }
 
+    /// <summary>Whether its level upgrades this one of its two cards. Some can't be upgraded.</summary>
+    private bool GivesUpgraded(CardModel canonical) =>
+        canonical.MaxUpgradeLevel > 0 && Level >= UpgradeLevelOf(canonical);
+
+    private int UpgradeLevelOf(CardModel canonical) => canonical.Id == Ultimate.Id ? UltimateUpgradeLevel : AbilityUpgradeLevel;
+
+    /// <summary>The "+" after its cards' names: {AbilityPlus} and {UltimatePlus}. Green when previewing the upgrade that adds it.</summary>
+    protected override void AddExtraArgsToDescription(LocString description)
+    {
+        description.Add("AbilityPlus", Plus(Ability));
+        description.Add("UltimatePlus", Plus(Ultimate));
+    }
+
+    private string Plus(CardModel canonical)
+    {
+        if (!GivesUpgraded(canonical)) return "";
+        return UpgradePreviewType.IsPreview() && Level == UpgradeLevelOf(canonical) ? "[green]+[/green]" : "+";
+    }
+
+    /// <summary>A Dragon's only values are its Pact's and its Sigil's.</summary>
     protected override void OnUpgrade()
     {
-        // Only upgrades the cards it gives
+        foreach (var value in DynamicVars.Values) value.UpgradeValueBy(1m);
     }
+
+    /// <summary>Another copy doesn't join the deck: see <see cref="AfterAddToDeckPrevented"/>.</summary>
+    public override bool ShouldAddToDeck(CardModel card) =>
+        card == this || card.Id != Id || card.Owner != Owner || Pile?.Type != PileType.Deck;
+
+    /// <summary>It merges into this one, with the levels it already had.</summary>
+    public override Task AfterAddToDeckPrevented(CardModel card)
+    {
+        for (var i = 0; i <= card.CurrentUpgradeLevel && IsUpgradable; i++) CardCmd.Upgrade(this);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>The player's copy of this Dragon in their deck, if this one is another: it would merge into it.</summary>
+    public static DragonCard? OwnedCopy(Player player, CardModel card) =>
+        card is DragonCard ? player.Deck.Cards.OfType<DragonCard>().FirstOrDefault(owned => owned.Id == card.Id && owned != card) : null;
 }

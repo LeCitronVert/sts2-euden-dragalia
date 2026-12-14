@@ -6,12 +6,12 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
-namespace EudenThePrince.EudenThePrinceCode.Equipment;
+namespace EudenThePrince.EudenThePrinceCode.Wyrmprints;
 
-/// <summary>An Equipment that only gives its owner some of a power, at the start of combat. Its counterpart for the cards that
+/// <summary>A Wyrmprint that only gives its owner some of a power, at the start of combat. Its counterpart for the cards that
 /// are played is <see cref="PrincePowerCard{TPower}"/>.</summary>
-public abstract class PowerEquipmentCard<TPower>(int cost, CardRarity rarity, decimal amount, decimal upgrade) :
-    EquipmentCard(cost, rarity) where TPower : PowerModel
+public abstract class PowerWyrmprintCard<TPower>(int cost, CardRarity rarity, decimal amount, decimal upgrade) :
+    WyrmprintCard(cost, rarity) where TPower : PowerModel
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<TPower>(amount)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<TPower>()];

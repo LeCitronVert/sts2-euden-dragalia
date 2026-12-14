@@ -10,7 +10,7 @@ public static class PrinceKeywords
     [CustomEnum, KeywordProperties(AutoKeywordPosition.None)]
     public static CardKeyword ForceStrike;
 
-    /// <summary>See <see cref="Equipment.EquipmentCard"/>.</summary>
+    /// <summary>See <see cref="Wyrmprints.WyrmprintCard"/>.</summary>
     [CustomEnum, KeywordProperties(AutoKeywordPosition.None)]
-    public static CardKeyword Equipment;
+    public static CardKeyword Wyrmprint;
 }

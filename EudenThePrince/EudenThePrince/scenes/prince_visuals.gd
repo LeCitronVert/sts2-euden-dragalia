@@ -48,6 +48,12 @@ const ANIMATION_WEAPONS := {
 	&"lightstream_shot": MANACASTER,
 }
 
+## Textures of the weapons whose files don't name theirs, by mesh. Not looked up from the model's path: it's empty in game.
+const WEAPON_TEXTURES := {
+	&"mKatana": preload("res://EudenThePrince/models/weapons/w302001_01.png"),
+	&"mSaya": preload("res://EudenThePrince/models/weapons/w302001_02.png"),
+}
+
 const FADE := 0.2
 
 @export var shows_sword := true
@@ -138,6 +144,10 @@ func _remove_dragon() -> void:
 		_dragon.queue_free()
 		_dragon = null
 	self_modulate.a = 1.0
+
+
+func _missing_texture(mesh_name: StringName) -> Texture2D:
+	return WEAPON_TEXTURES[mesh_name] if WEAPON_TEXTURES.has(mesh_name) else super(mesh_name)
 
 
 func _on_material_applied(material_name: String, material: ShaderMaterial) -> void:

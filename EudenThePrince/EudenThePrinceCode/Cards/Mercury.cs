@@ -20,6 +20,4 @@ public class Mercury() : DragonCard(CardRarity.Uncommon)
 
     public override string ModelPath => Path.Join(MainFile.ResPath, "scenes", "mercury_model.tscn");
     public override string GaugePortraitPath => Path.Join(MainFile.ResPath, "images", "gauge", "mercury.png");
-
-    protected override void OnUpgrade() => DynamicVars[PactVar].UpgradeValueBy(1m);
 }

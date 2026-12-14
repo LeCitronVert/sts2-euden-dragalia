@@ -21,6 +21,4 @@ public class Brunhilda() : DragonCard(CardRarity.Uncommon)
 
     public override string ModelPath => Path.Join(MainFile.ResPath, "scenes", "brunhilda_model.tscn");
     public override string GaugePortraitPath => Path.Join(MainFile.ResPath, "images", "gauge", "brunhilda.png");
-
-    protected override void OnUpgrade() => DynamicVars[PactVar].UpgradeValueBy(1m);
 }

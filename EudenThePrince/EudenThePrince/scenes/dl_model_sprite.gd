@@ -49,11 +49,16 @@ func _apply_materials(mesh: MeshInstance3D) -> void:
 		_on_material_applied(imported.resource_name if imported != null else "", material)
 
 
-## Some weapons' files don't name their texture, or have no material at all: it's the image next to the model.
 func _texture_of(mesh: MeshInstance3D, imported: BaseMaterial3D) -> Texture2D:
 	if imported != null and imported.albedo_texture != null:
 		return imported.albedo_texture
-	return load(mesh.owner.scene_file_path.get_basename() + ".png")
+	return _missing_texture(mesh.name)
+
+
+## For the meshes whose file doesn't name their texture, or has no material at all.
+func _missing_texture(mesh_name: StringName) -> Texture2D:
+	push_error("No texture for the mesh %s" % mesh_name)
+	return null
 
 
 func _on_material_applied(_name: String, _material: ShaderMaterial) -> void:

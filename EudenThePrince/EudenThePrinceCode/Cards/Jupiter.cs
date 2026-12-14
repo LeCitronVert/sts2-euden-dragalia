@@ -21,6 +21,4 @@ public class Jupiter() : DragonCard(CardRarity.Uncommon)
 
     public override string ModelPath => Path.Join(MainFile.ResPath, "scenes", "jupiter_model.tscn");
     public override string GaugePortraitPath => Path.Join(MainFile.ResPath, "images", "gauge", "jupiter.png");
-
-    protected override void OnUpgrade() => DynamicVars[PactVar].UpgradeValueBy(1m);
 }

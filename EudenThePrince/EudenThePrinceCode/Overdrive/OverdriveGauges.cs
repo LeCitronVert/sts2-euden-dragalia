@@ -2,6 +2,7 @@ using BaseLib.Abstracts;
 using BaseLib.Utils;
 using EudenThePrince.EudenThePrinceCode.Powers;
 using EudenThePrince.EudenThePrinceCode.Visuals;
+using EudenThePrince.EudenThePrinceCode.Wyrmprints;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -110,6 +111,7 @@ public class OverdriveGauges() : CustomSingletonModel(HookType.Combat)
         var power = await PowerCmd.Apply<BreakPower>(choiceContext, enemy, turns, ally, null);
         power?.SetMultiplier(Room(enemy) is RoomType.Elite or RoomType.Boss ? StrongBreakMultiplier : BreakMultiplier);
         OverdriveBar.Refresh(enemy);
+        if (power != null && enemy.CombatState is { } combat) await WyrmprintEvents.EnemyBroken(choiceContext, combat);
     }
 
     /// <summary>After a Break, the gauge starts over, bigger than the last one.</summary>

@@ -1,5 +1,6 @@
 using EudenThePrince.EudenThePrinceCode.Dragons;
 using EudenThePrince.EudenThePrinceCode.Enums;
+using EudenThePrince.EudenThePrinceCode.Wyrmprints;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -69,7 +70,9 @@ public class ShapeshiftedPower : EudenThePrincePower
     {
         var player = Owner.Player;
         await PowerCmd.Remove(this);
-        if (player != null) await Shapeshifting.DrawAfterRevert(choiceContext, player);
+        if (player == null) return;
+        await WyrmprintEvents.Reverted(player);
+        await Shapeshifting.DrawAfterRevert(choiceContext, player);
     }
 
     public override Task AfterRemoved(Creature oldOwner) =>

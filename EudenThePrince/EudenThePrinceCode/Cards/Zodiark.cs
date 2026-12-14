@@ -21,6 +21,4 @@ public class Zodiark() : DragonCard(CardRarity.Uncommon)
 
     public override string ModelPath => Path.Join(MainFile.ResPath, "scenes", "zodiark_model.tscn");
     public override string GaugePortraitPath => Path.Join(MainFile.ResPath, "images", "gauge", "zodiark.png");
-
-    protected override void OnUpgrade() => DynamicVars[PactVar].UpgradeValueBy(1m);
 }

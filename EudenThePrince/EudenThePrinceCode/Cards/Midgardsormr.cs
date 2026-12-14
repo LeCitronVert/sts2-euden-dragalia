@@ -21,6 +21,4 @@ public class Midgardsormr() : DragonCard(CardRarity.Basic), ITranscendenceCard
     public override string GaugePortraitPath => Path.Join(MainFile.ResPath, "images", "gauge", "midgardsormr.png");
 
     public CardModel GetTranscendenceTransformedCard() => ModelDb.Card<MidgardsormrZero>();
-
-    protected override void OnUpgrade() => DynamicVars[PactVar].UpgradeValueBy(1m);
 }
