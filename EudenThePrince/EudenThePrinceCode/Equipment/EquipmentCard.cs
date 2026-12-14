@@ -11,4 +11,7 @@ public abstract class EquipmentCard(int cost, CardRarity rarity) : EudenThePrinc
     public override bool CanBeGeneratedInCombat => false;
     public override bool CanBeGeneratedByModifiers => false;
     protected override bool IsPlayable => false;
+
+    /// <summary>What it does before the first turn, if anything (see <see cref="EquipmentStart"/>).</summary>
+    public virtual Task OnCombatStart() => Task.CompletedTask;
 }

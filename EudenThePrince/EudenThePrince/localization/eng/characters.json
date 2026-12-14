@@ -8,12 +8,12 @@
   "EUDENTHEPRINCE-EUDEN_THE_PRINCE.pronounObject": "him",
   "EUDENTHEPRINCE-EUDEN_THE_PRINCE.possessiveAdjective": "his",
   "EUDENTHEPRINCE-EUDEN_THE_PRINCE.pronounPossessive": "his",
-  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.goldMonologue": "TODO",
-  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.eventDeathPrevention": "TODO",
-  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.aromaPrinciple": "TODO",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.goldMonologue": "I could build a Halidom big enough for every refugee...",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.eventDeathPrevention": "My friends still need me...",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.aromaPrinciple": "Zethia... Everyone...",
   "EUDENTHEPRINCE-EUDEN_THE_PRINCE.cardsModifierTitle": "The Prince Cards",
   "EUDENTHEPRINCE-EUDEN_THE_PRINCE.cardsModifierDescription": "The Prince's cards will now appear in rewards and shops.",
-  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.banter.alive.endTurnPing": "TODO",
-  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.banter.dead.endTurnPing": "TODO",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.banter.alive.endTurnPing": "Everyone doing okay?",
+  "EUDENTHEPRINCE-EUDEN_THE_PRINCE.banter.dead.endTurnPing": "Forgive me, friends...",
   "EUDENTHEPRINCE-EUDEN_THE_PRINCE.unlockText": "Play a single run with [gold]{Prerequisite}[/gold] to unlock this character."
 }
