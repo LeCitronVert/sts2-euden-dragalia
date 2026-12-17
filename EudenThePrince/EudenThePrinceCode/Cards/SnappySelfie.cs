@@ -25,5 +25,5 @@ public class SnappySelfie() : EudenThePrinceCard(3, CardType.Skill, CardRarity.R
             DynamicVars[nameof(StrengthPower)].BaseValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Exhaust);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }

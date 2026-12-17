@@ -55,10 +55,20 @@ public class EudenThePrince : PlaceholderCharacterModel
     public override string CustomCharacterSelectTransitionPath => AdventureTransition.MaterialPath;
     public override string CharacterTransitionSfx => AdventureTransition.VoicePath;
 
+    /// <summary>A golden pactstone. Its rays are turned by the game.</summary>
+    public override string CustomEnergyCounterPath => Path.Join(MainFile.ResPath, "scenes", "prince_energy.tscn");
+    public override Color EnergyLabelOutlineColor => new("4a2408");
+
     public override string CustomRestSiteAnimPath => Path.Join(MainFile.ResPath, "scenes", "prince_rest.tscn");
 
     /// <summary>He strolls back and forth (scenes/merchant_stroll.gd).</summary>
     public override string CustomMerchantAnimPath => Path.Join(MainFile.ResPath, "scenes", "prince_merchant.tscn");
+
+    /// <summary>His hand in the multiplayer relic fights. It moves from a pose to another: see <see cref="HandAnimation"/>.</summary>
+    public override string CustomArmPointingTexturePath => HandAnimation.PointPath;
+    public override string CustomArmRockTexturePath => HandAnimation.RockPath;
+    public override string CustomArmPaperTexturePath => HandAnimation.PaperPath;
+    public override string CustomArmScissorsTexturePath => HandAnimation.ScissorsPath;
 
     /*  PlaceholderCharacterModel will utilize placeholder basegame assets for most of your character assets until you
         override all the other methods that define those assets.

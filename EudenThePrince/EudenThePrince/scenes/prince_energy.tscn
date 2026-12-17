@@ -1,0 +1,134 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Texture2D" path="res://EudenThePrince/images/charui/energy_counter.png" id="1_stone"]
+[ext_resource type="Texture2D" path="res://EudenThePrince/images/charui/energy_counter_rays.png" id="2_rays"]
+[ext_resource type="Texture2D" path="res://EudenThePrince/images/charui/energy_counter_rays_inner.png" id="3_inner"]
+[ext_resource type="Texture2D" path="res://EudenThePrince/images/charui/text_energy.png" id="4_small"]
+
+[sub_resource type="Curve" id="Curve_fade"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.4, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_fade"]
+curve = SubResource("Curve_fade")
+
+[sub_resource type="Curve" id="Curve_grow"]
+_data = [Vector2(0, 0.4), 0.0, 2.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_grow"]
+curve = SubResource("Curve_grow")
+
+[sub_resource type="ParticleProcessMaterial" id="Material_flash"]
+particle_flag_disable_z = true
+gravity = Vector3(0, 0, 0)
+angle_max = 360.0
+scale_min = 0.95
+scale_max = 0.95
+scale_curve = SubResource("CurveTexture_grow")
+alpha_curve = SubResource("CurveTexture_fade")
+
+[sub_resource type="ParticleProcessMaterial" id="Material_stones"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 20.0
+direction = Vector3(0, -1, 0)
+spread = 70.0
+initial_velocity_min = 130.0
+initial_velocity_max = 230.0
+angular_velocity_min = -220.0
+angular_velocity_max = 220.0
+gravity = Vector3(0, 420, 0)
+scale_min = 0.5
+scale_max = 1.0
+alpha_curve = SubResource("CurveTexture_fade")
+
+[node name="EnergyCounter" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 128.0
+offset_bottom = 128.0
+pivot_offset = Vector2(64, 64)
+
+[node name="EnergyVfxBack" type="Node2D" parent="."]
+
+[node name="Flash" type="GPUParticles2D" parent="EnergyVfxBack"]
+position = Vector2(64, 64)
+emitting = false
+amount = 1
+texture = ExtResource("2_rays")
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("Material_flash")
+
+[node name="Layers" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RotationLayers" type="Control" parent="Layers"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Rays" type="TextureRect" parent="Layers/RotationLayers"]
+self_modulate = Color(1, 1, 1, 0.55)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+pivot_offset = Vector2(64, 64)
+texture = ExtResource("2_rays")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RaysInner" type="TextureRect" parent="Layers/RotationLayers"]
+self_modulate = Color(1, 1, 1, 0.6)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+pivot_offset = Vector2(64, 64)
+texture = ExtResource("3_inner")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stone" type="TextureRect" parent="Layers"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+pivot_offset = Vector2(64, 64)
+texture = ExtResource("1_stone")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EnergyVfxFront" type="Node2D" parent="."]
+
+[node name="Stones" type="GPUParticles2D" parent="EnergyVfxFront"]
+position = Vector2(64, 64)
+emitting = false
+amount = 8
+texture = ExtResource("4_small")
+lifetime = 0.8
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("Material_stones")

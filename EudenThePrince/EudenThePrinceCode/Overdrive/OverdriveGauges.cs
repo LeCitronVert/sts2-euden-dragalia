@@ -17,7 +17,8 @@ namespace EudenThePrince.EudenThePrinceCode.Overdrive;
 /// The enemies' Overdrive Gauges. The Prince's damage reveals an enemy's, if he has <see cref="GaugeShredderPower"/> or it's
 /// from a Force Strike (<see cref="ForceStrikes"/>). Nobody else can reveal one. Then every ally's unblocked attack damage
 /// drains it, and more with these two. The other characters' drains it faster too (<see cref="HiddenShredding"/>).
-/// Until it's empty, the enemy hits harder (<see cref="EnemyOverdrivePower"/>). At 0, it's stunned and gets <see cref="BreakPower"/>.
+/// Until it's empty, the enemy hits harder (<see cref="EnemyOverdrivePower"/>). At 0, it's stunned and gets <see cref="BreakPower"/>,
+/// and every player is rewarded (<see cref="RewardPlayers"/>).
 /// </summary>
 public class OverdriveGauges() : CustomSingletonModel(HookType.Combat)
 {
@@ -37,6 +38,11 @@ public class OverdriveGauges() : CustomSingletonModel(HookType.Combat)
 
     private const decimal BreakMultiplier = 2m;
     private const decimal StrongBreakMultiplier = 3m;
+
+    // What every player gets when an enemy enters Break
+    private const decimal BreakEnergy = 1m;
+    private const decimal BreakStars = 1m;
+    private const decimal BreakCards = 1m;
 
     /// <summary>Only revealed gauges exist.</summary>
     private static readonly SpireField<Creature, OverdriveGauge?> Gauges = new(() => null);
@@ -111,7 +117,20 @@ public class OverdriveGauges() : CustomSingletonModel(HookType.Combat)
         var power = await PowerCmd.Apply<BreakPower>(choiceContext, enemy, turns, ally, null);
         power?.SetMultiplier(Room(enemy) is RoomType.Elite or RoomType.Boss ? StrongBreakMultiplier : BreakMultiplier);
         OverdriveBar.Refresh(enemy);
-        if (power != null && enemy.CombatState is { } combat) await WyrmprintEvents.EnemyBroken(choiceContext, combat);
+        if (power == null || enemy.CombatState is not { } combat) return;
+        await RewardPlayers(choiceContext, combat);
+        await WyrmprintEvents.EnemyBroken(choiceContext, combat);
+    }
+
+    /// <summary>Whoever caused the Break, and whatever their character. While Shapeshifted, they can't draw.</summary>
+    private static async Task RewardPlayers(PlayerChoiceContext choiceContext, ICombatState combat)
+    {
+        foreach (var player in combat.Players.Where(player => player.Creature.IsAlive).ToList())
+        {
+            await PlayerCmd.GainEnergy(BreakEnergy, player);
+            await PlayerCmd.GainStars(BreakStars, player);
+            await CardPileCmd.Draw(choiceContext, BreakCards, player);
+        }
     }
 
     /// <summary>After a Break, the gauge starts over, bigger than the last one.</summary>

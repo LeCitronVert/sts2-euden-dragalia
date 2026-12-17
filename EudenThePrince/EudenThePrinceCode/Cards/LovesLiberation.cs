@@ -23,7 +23,7 @@ public class LovesLiberation() : EudenThePrinceCard(3, CardType.Attack, CardRari
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(24m, ValueProp.Move), new DynamicVar(StacksVar, 100m), new DynamicVar(HitsVar, 4m)];
+        [new DamageVar(24m, ValueProp.Move), new DynamicVar(StacksVar, 35m), new DynamicVar(HitsVar, 4m)];
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<BreakPower>()];
 

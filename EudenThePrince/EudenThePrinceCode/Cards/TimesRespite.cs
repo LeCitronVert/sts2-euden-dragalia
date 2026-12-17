@@ -16,7 +16,7 @@ public class TimesRespite() : EudenThePrinceCard(0, CardType.Skill, CardRarity.U
     public override CardMultiplayerConstraint MultiplayerConstraint => CardMultiplayerConstraint.MultiplayerOnly;
 
     /// <summary>For each energy spent.</summary>
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<LifeShieldPower>(3m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<LifeShieldPower>(5m)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<LifeShieldPower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
