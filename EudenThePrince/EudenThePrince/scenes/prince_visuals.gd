@@ -46,6 +46,16 @@ const ANIMATION_WEAPONS := {
 	&"drive_buster": MANACASTER,
 	&"carbunculus_balletto": MANACASTER,
 	&"lightstream_shot": MANACASTER,
+	&"ravens_ridicule": BLADE,
+	&"lethal_stratagem": BLADE,
+	&"sacred_blade": BLADE,
+	&"imperial_castling": BLADE,
+	&"faerie_punishment": DAGGERS,
+	&"victoria_strategy": DAGGERS,
+	&"dragonbrood_demonspear": LANCE,
+	&"butterfly_kiss": BOW,
+	&"sanctus_arrow": BOW,
+	&"graceful_bullet": MANACASTER,
 }
 
 ## Textures of the weapons whose files don't name theirs, by mesh. Not looked up from the model's path: it's empty in game.
@@ -57,8 +67,6 @@ const WEAPON_TEXTURES := {
 const FADE := 0.2
 
 @export var shows_sword := true
-
-@onready var _skeleton: Node3D = $Viewport/Model/Skeleton3D
 
 var _face_materials: Array[ShaderMaterial] = []
 var _dragon: Sprite2D
@@ -79,10 +87,10 @@ func set_face(face: int) -> void:
 
 func _hold(weapon: Array) -> void:
 	for hand: String in ["WeaponR", "WeaponL"]:
-		for node: Node3D in _skeleton.get_node(hand).get_children():
+		for node: Node3D in skeleton.get_node(hand).get_children():
 			node.visible = weapon.has("%s/%s" % [hand, node.name])
 	if not shows_sword:
-		_skeleton.get_node(SWORD[0]).visible = false
+		skeleton.get_node(SWORD[0]).visible = false
 
 
 ## Shows a dragon (a scene with dragon_visuals.gd) in the Prince's place, until revert(). At once, or with a fade.
@@ -99,6 +107,30 @@ func shapeshift(dragon_scene: PackedScene, at_once: bool) -> void:
 	else:
 		_dragon.modulate.a = 0.0
 		_fade_to(0.0, 1.0)
+
+
+## Another of his models (an imported .fbx) from now on, in the middle of whatever animation he's playing.
+func change_model(scene: PackedScene) -> void:
+	var old_model := model
+	var old_skeleton := skeleton
+	model = scene.instantiate()
+	model.transform = old_model.transform
+	viewport.remove_child(old_model)
+	viewport.add_child(model)
+	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
+	_face_materials.clear()
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		_apply_materials(mesh)
+	for hand: String in ["WeaponR", "WeaponL"]:
+		var attachment: BoneAttachment3D = old_skeleton.get_node(hand)
+		var bone := attachment.bone_name
+		attachment.owner = null
+		old_skeleton.remove_child(attachment)
+		skeleton.add_child(attachment)
+		attachment.bone_name = bone
+	old_model.queue_free()
+	animations.root_node = animations.get_path_to(skeleton.get_parent())
+	set_face(ANIMATION_FACES.get(animations.current_animation, DEFAULT_FACE))
 
 
 ## Seconds until the dragon's ultimate is over. 0 when there's none.

@@ -1,5 +1,3 @@
-using MegaCrit.Sts2.Core.Combat;
-using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -9,24 +7,23 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace EudenThePrince.EudenThePrinceCode.Cards;
 
-/// <summary>Never less than 0 Block.</summary>
+/// <summary>More Block for each Attack still in hand: best before playing them.</summary>
 public class HeavensAcuity() : EudenThePrinceCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
-    private const decimal Loss = 2m;
+    private const decimal PerAttack = 2m;
 
     public override bool GainsBlock => true;
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new CalculationBaseVar(10m),
-        new CalculationExtraVar(-Loss),
-        new CalculatedBlockVar(ValueProp.Move).WithMultiplier(static (card, _) =>
-            Math.Min(AttacksPlayed(card), card.DynamicVars.CalculationBase.BaseValue / Loss)),
-        new DynamicVar("Loss", Loss),
+        new CalculationBaseVar(6m),
+        new CalculationExtraVar(PerAttack),
+        new CalculatedBlockVar(ValueProp.Move).WithMultiplier(static (card, _) => AttacksInHand(card)),
+        new DynamicVar("PerAttack", PerAttack),
     ];
 
-    private static int AttacksPlayed(CardModel card) => CombatManager.Instance.History.CardPlaysFinished.Count(entry =>
-        entry.HappenedThisTurn(card.CombatState) && entry.CardPlay.Card.Type == CardType.Attack && entry.CardPlay.Card.Owner == card.Owner);
+    private static int AttacksInHand(CardModel card) =>
+        PileType.Hand.GetPile(card.Owner).Cards.Count(other => other.Type == CardType.Attack);
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

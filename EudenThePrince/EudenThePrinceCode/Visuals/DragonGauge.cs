@@ -15,7 +15,7 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 
 /// <summary>
 /// The local player's Dragon Gauge, after Dragalia Lost's: the Dragon's portrait, grey until it can be clicked to
-/// shapeshift, with a bar of segments of 50% on its left: two, unless a Shareshift is equipped. The bar shows the Dragon
+/// shapeshift, with a bar of segments of 50% on its left: two, unless a Shareshift, a Father's Love or a Broken Identity is equipped. The bar shows the Dragon
 /// Energy, then the Shapeshift Gauge (gold) while Shapeshifted, with what the enemies' intended attacks and Poison are about to take in red. Under the relics, in
 /// combat only. While shapeshifting is locked, the portrait is black with a red stripe across it. On its right, what the Pacts
 /// do (<see cref="PactColumn"/>). With <see cref="NewFormPower"/>, it can't be clicked, and shows the Overdrive Gauge (orange) during
@@ -215,7 +215,7 @@ public sealed class DragonGauge
                 : (Shapeshifting.Energy(player), capacity, Mode.NewForm);
         }
         return creature.GetPower<ShapeshiftedPower>() is { } power
-            ? (power.Amount, capacity, Mode.Shapeshifted)
+            ? (power.Amount, Shapeshifting.GaugeCapacity(player), Mode.Shapeshifted)
             : (Shapeshifting.Energy(player), capacity, Mode.DragonEnergy);
     }
 
@@ -337,9 +337,19 @@ public sealed class DragonGauge
 
         Root.DrawRect(Bar, Frame);
         // From the bottom up
-        var segments = Math.Max(_state.Capacity / SegmentPercent, 1);
+        var segments = SegmentCount(_state.Capacity);
         for (var i = 0; i < segments; i++) DrawSegment(i, segments);
     }
+
+    /// <summary>The last one may be shorter.</summary>
+    internal static int SegmentCount(int capacity) => Math.Max((capacity + SegmentPercent - 1) / SegmentPercent, 1);
+
+    /// <summary>A whole segment's size, in the length all of them share.</summary>
+    internal static float SegmentSize(float length, int capacity) => length * SegmentPercent / Math.Max(capacity, 1);
+
+    /// <summary>The part of a segment that exists: 1, but for a shorter last one.</summary>
+    internal static float SegmentPart(int index, int capacity) =>
+        Math.Clamp((capacity - index * SegmentPercent) / (float)SegmentPercent, 0f, 1f);
 
     /// <param name="filled">The part of the segment that is, from 0 to 1.</param>
     internal static Color SegmentColor(Mode mode, float filled) => mode switch
@@ -353,7 +363,7 @@ public sealed class DragonGauge
     {
         // Thinner when there are many
         var gap = Math.Min(SegmentGap, 2f * SegmentGap / count);
-        var height = (Bar.Size.Y - 2f * BarInset - (count - 1) * gap) / count;
+        var height = SegmentSize(Bar.Size.Y - 2f * BarInset - (count - 1) * gap, _state.Capacity);
         var bottom = Bar.End.Y - BarInset - index * (height + gap);
         var left = Bar.Position.X + BarInset;
         var width = Bar.Size.X - 2f * BarInset;
@@ -368,7 +378,7 @@ public sealed class DragonGauge
         var value = (float)_state.Value;
         var filled = Filled(value);
         var kept = Filled(value - _state.Forecast.Gauge);
-        Fill(0f, 1f, Track);
+        Fill(0f, SegmentPart(index, _state.Capacity), Track);
         Fill(0f, filled, SegmentColor(_state.Mode, filled));
         Fill(kept, filled, Forecast.Lerp(ShapeshiftSegment, 0.5f * Pulse));
     }

@@ -66,14 +66,14 @@ public sealed class MiniDragonGauge
         Root.DrawRect(new Rect2(Vector2.Zero, Root.Size), DragonGauge.Frame);
 
         // From left to right
-        var count = Math.Max(_state.Capacity / DragonGauge.SegmentPercent, 1);
-        var width = (Root.Size.X - 2f * Border - (count - 1) * SegmentGap) / count;
+        var count = DragonGauge.SegmentCount(_state.Capacity);
+        var width = DragonGauge.SegmentSize(Root.Size.X - 2f * Border - (count - 1) * SegmentGap, _state.Capacity);
         var height = Root.Size.Y - 2f * Border;
         for (var i = 0; i < count; i++)
         {
             var corner = new Vector2(Border + i * (width + SegmentGap), Border);
             var filled = Math.Clamp(((float)_state.Value - i * DragonGauge.SegmentPercent) / DragonGauge.SegmentPercent, 0f, 1f);
-            Root.DrawRect(new Rect2(corner, width, height), DragonGauge.Track);
+            Root.DrawRect(new Rect2(corner, width * DragonGauge.SegmentPart(i, _state.Capacity), height), DragonGauge.Track);
             if (filled > 0f) Root.DrawRect(new Rect2(corner, width * filled, height), DragonGauge.SegmentColor(_state.Mode, filled));
         }
     }

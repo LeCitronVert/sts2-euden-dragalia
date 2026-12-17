@@ -7,7 +7,11 @@ const ATTACK_SPEED := 1.5
 ## The animations of single dragons' abilities. The others attack instead: Chronos Nyx can use any of them.
 const ABILITIES: Array[StringName] = [
 	&"fire_breath", &"thunder_bolt", &"killer_shadow", &"gold_fumble", &"primal_sweep", &"celestial_skewer", &"angelic_jab",
+	&"holy_oppression",
 ]
+
+## What the dragon finishes before the Prince is back. Elysium has two.
+const ULTIMATES: Array[StringName] = [&"ultimate", &"holy_oppression"]
 
 ## Meshes to hide: the models have one for each state of their eyes.
 @export var hidden_meshes: Array[StringName] = []
@@ -28,11 +32,11 @@ func play_like(animation: StringName) -> void:
 	if not animations.has_animation(animation):
 		return
 	animations.stop(true)
-	animations.play(animation, -1, ATTACK_SPEED if animation in [&"attack", &"ultimate"] else 1.0)
+	animations.play(animation, -1, ATTACK_SPEED if animation == &"attack" or animation in ULTIMATES else 1.0)
 
 
 ## Seconds until its ultimate is over. 0 when it isn't playing it.
 func ultimate_time_left() -> float:
-	if animations.current_animation != &"ultimate":
+	if animations.current_animation not in ULTIMATES:
 		return 0.0
 	return (animations.current_animation_length - animations.current_animation_position) / animations.get_playing_speed()

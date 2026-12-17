@@ -58,6 +58,15 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
         [typeof(CounterFang)] = ("counter_fang", 1.2f),
         [typeof(TornadoBash)] = ("tornado_bash", 0.7f), // Axe's 1 Spin
         [typeof(SilentReaper)] = ("silent_reaper", 0.9f), // Dagger's Diagonal Spin
+        [typeof(MajesticTide)] = ("majestic_tide", 0.85f),
+        [typeof(SanctusArrow)] = ("sanctus_arrow", 1.15f), // When the bow is released
+        [typeof(DragonbroodDemonspear)] = ("dragonbrood_demonspear", 0.8f),
+        [typeof(GracefulBullet)] = ("graceful_bullet", 1.7f), // He spins first
+        [typeof(RavensRidicule)] = ("ravens_ridicule", 1.45f), // Waits for the enemy first
+        [typeof(ParryingSlash)] = ("parrying_slash", 1.7f), // After the parry
+        [typeof(SacredBlade)] = ("sacred_blade", 0.3f),
+        [typeof(FaeriePunishment)] = ("faerie_punishment", 0.25f),
+        [typeof(ButterflyKiss)] = ("butterfly_kiss", 1.5f),
         [typeof(DragonsClaw)] = ("dragons_claw", 1f),
         [typeof(LovesLiberation)] = ("loves_liberation", 1f),
         [typeof(CarbunculusBalletto)] = ("carbunculus_balletto", 0.5f),

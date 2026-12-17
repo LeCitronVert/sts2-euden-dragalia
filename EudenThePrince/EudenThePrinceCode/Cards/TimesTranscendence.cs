@@ -28,12 +28,15 @@ public class TimesTranscendence() : EudenThePrinceCard(1, CardType.Skill, CardRa
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar(GaugeVar, 25m)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.Static(StaticHoverTip.ReplayStatic)];
 
-    protected override bool IsPlayable => ChronosNyx.Others(Owner).Any();
+    protected override bool IsPlayable => OtherAbilities.Any();
+
+    /// <summary>The Dragons that have one: <see cref="Elysium"/> doesn't.</summary>
+    private IEnumerable<DragonCard> OtherAbilities => ChronosNyx.Others(Owner).Where(dragon => dragon.Ability is IDragonAbility);
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         if (CombatState is not { } combat) return;
-        var abilities = ChronosNyx.Others(Owner).Select(dragon => dragon.CreateSkill(dragon.Ability, combat)).ToList();
+        var abilities = OtherAbilities.Select(dragon => dragon.CreateSkill(dragon.Ability, combat)).ToList();
         if (abilities.Count == 0) return;
         var ability = abilities[0];
         if (abilities.Count > 1)

@@ -22,6 +22,9 @@ public abstract class WyrmprintCard(int cost, CardRarity rarity) : EudenThePrinc
     /// <summary>When its owner went back to their normal form.</summary>
     public virtual Task OnRevert() => Task.CompletedTask;
 
+    /// <summary>When the fight is over, with its owner alive or revived.</summary>
+    public virtual Task OnCombatEnd() => Task.CompletedTask;
+
     /// <summary>When an enemy entered Break during its owner's turn.</summary>
     public virtual Task OnEnemyBreak(PlayerChoiceContext choiceContext) => Task.CompletedTask;
 }

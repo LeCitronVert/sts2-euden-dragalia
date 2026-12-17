@@ -12,7 +12,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace EudenThePrince.EudenThePrinceCode.Powers;
 
 /// <summary>
-/// Less damage from attacks, but no shapeshifting (<see cref="Shapeshifting.CanShapeshift"/>). The amount is the number of
+/// Less damage from attacks, but no shapeshifting and no Pacts (<see cref="Shapeshifting.IsLocked"/>). The amount is the number of
 /// turns left, this one included: it goes down after the enemies' turn.
 /// </summary>
 public class DaughterOfChaosPower : EudenThePrincePower

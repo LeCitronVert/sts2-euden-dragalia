@@ -37,6 +37,7 @@ public class BreakPower : EudenThePrincePower
 
     public override async Task AfterRemoved(Creature oldOwner)
     {
+        await HolyOppressionPower.BreakEnded();
         if (oldOwner.IsAlive) await OverdriveGauges.Recover(oldOwner);
     }
 }

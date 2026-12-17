@@ -3,6 +3,7 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Rooms;
 
 namespace EudenThePrince.EudenThePrinceCode.Wyrmprints;
 
@@ -19,6 +20,11 @@ public class WyrmprintEvents() : CustomSingletonModel(HookType.Combat)
     {
         if (creature is not { Player: { } player, IsAlive: true }) return;
         foreach (var card in WyrmprintPile.WyrmprintsOf(player)) await card.OnHpChanged();
+    }
+
+    public override async Task AfterCombatEnd(CombatRoom room)
+    {
+        foreach (var card in room.CombatState.Players.SelectMany(WyrmprintPile.WyrmprintsOf).ToList()) await card.OnCombatEnd();
     }
 
     /// <summary>The player went back to their normal form.</summary>

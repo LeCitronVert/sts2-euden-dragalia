@@ -13,7 +13,7 @@ namespace EudenThePrince.EudenThePrinceCode.Cards;
 public class SorrowsRequiem() : EudenThePrinceCard(1, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new HpLossVar(6m), new PowerVar<RegenPower>(3m), new PowerVar<LifeShieldPower>(6m)];
+        [new HpLossVar(3m), new PowerVar<RegenPower>(3m), new PowerVar<LifeShieldPower>(6m)];
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         [HoverTipFactory.FromPower<RegenPower>(), HoverTipFactory.FromPower<LifeShieldPower>()];
 

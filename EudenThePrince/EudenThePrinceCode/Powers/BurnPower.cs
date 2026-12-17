@@ -1,5 +1,6 @@
 using BaseLib.Hooks;
 using Godot;
+using EudenThePrince.EudenThePrinceCode.Extensions;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -58,7 +59,7 @@ public class BurnPower : EudenThePrincePower
         // Shapeshifted, the gauge takes the damage
         if (Owner.CombatState == null || Owner.HasPower<ShapeshiftedPower>()) return [];
         var intendedHits = Owner.Monster is { } monster
-            ? monster.NextMove.Intents.OfType<AttackIntent>().Sum(intent => intent.Repeats) - _hitsThisTurn
+            ? monster.NextMove.Intents.OfType<AttackIntent>().Sum(intent => IntendedAttacks.HitsOf(Owner, intent)) - _hitsThisTurn
             : 0;
         return
         [

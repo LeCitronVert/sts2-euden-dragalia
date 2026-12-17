@@ -40,6 +40,9 @@ public sealed class PactColumn
             OfPower<ParalysisPower>("PARALYSIS", dragon => dragon.PactAttackParalysis),
             OfPower<PoisonPower>("POISON", dragon => dragon.PactAttackPoison),
             OfPower<PoisonPower>("TURN_POISON", dragon => dragon.PactTurnPoison),
+            OfPower<LifeShieldPower>("LIFE_SHIELD", dragon => dragon.PactAttackLifeShield),
+            OfPower<GaugeShredderPower>("TURN_GAUGE", dragon => dragon.PactTurnGauge),
+            OfPower<UrielsPointsPower>("POINTS", dragon => dragon.PactPoints),
             OfPower<ChargesPower>("CHARGES", dragon => dragon.PactDebuffCharges),
         ];
         foreach (var row in _rows) Root.AddChild(row.Root);

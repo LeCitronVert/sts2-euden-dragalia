@@ -2,7 +2,10 @@
 - powers: trimmed and fit into images/powers (64x64) and images/powers/big (256x256)
 - relics: the same into images/relics (94x94, with a white outline made from its shape) and images/relics/big (256x256)
 - cards: cropped into images/card_portraits (250x190) and images/card_portraits/big (1000x760)
+- Dragons: their card's art, cropped again around their face into images/gauge (256x256)
 - the pactstones (four of them on a dark grid): one is cut out for the energy icons and the energy counter
+
+A folder named "cards" only has card art, and one named "buffs" only powers: some cards share their name with a power or a relic.
 
 Usage: python3 tools/import_art.py <folder>
 """
@@ -41,10 +44,35 @@ POWERS = {
     "vivifying_star": ["vivifying_star"],
     "angelic_declaration": ["angelic_declaration"],
     "new_form": ["new_form"],
+    "bondforged_form": ["bondforged_form"],
+    "brave_bastion": ["brave_bastion"],
+    "defense_doublebuff": ["defense_doublebuff"],
+    "holy_oppression": ["holy_oppression"],
+    "kimonotte": ["kimonotte"],
+    "knights_spirit": ["knights_spirit"],
+    "lethal_stratagem": ["lethal_stratagem"],
+    "ravens_ridicule": ["ravens_ridicule"],
+    "uriel_points": ["uriels_points"],
+    "victoria_strategy": ["victoria_strategy"],
 }
 RELICS = ["shining_pact", "brilliant_dragalia"]
 # Card: where the middle of the crop is, from 0 (left) to 1 (right)
-CARDS = {"dragon_and_tamer": 0.66, "give_me_your_wounded": 0.5, "flash_of_genius": 0.45}
+CARDS = {
+    "dragon_and_tamer": 0.66, "give_me_your_wounded": 0.5, "flash_of_genius": 0.45,
+    "gabriel": 0.5, "angelic_embrace": 0.5, "angelic_devotion": 0.5, "uriel": 0.5, "scorching_lesson": 0.55,
+    "angelic_blaze": 0.5, "elysium": 0.5, "holy_oppression": 0.5, "holy_bastion": 0.5,
+    "imperial_castling": 0.5, "majestic_tide": 0.5, "banish_evil": 0.5, "sanctus_arrow": 0.5, "fathers_love": 0.5,
+    "bondforged_form": 0.5, "healing_wave": 0.5, "dragonbrood_demonspear": 0.5, "victoria_strategy": 0.5,
+    "graceful_bullet": 0.5, "ravens_ridicule": 0.5, "parrying_slash": 0.5, "knights_spirit": 0.55, "sacred_blade": 0.5,
+    "peregrine_blade": 0.5, "lethal_stratagem": 0.5, "faerie_punishment": 1.0, "kimonotte": 0.5, "butterfly_kiss": 0.45,
+    "todays_bonus": 0.5, "defense_doublebuff": 0.5, "broken_identity": 0.5,
+}
+# The ones whose file has another name
+CARD_FILES = {"dragonbrood_demonspear": "demonbrood_dragonspear"}
+# A border on the right of the file to leave out, in pixels
+BORDERS = {"sacred_blade": 10, "lethal_stratagem": 18}
+# Dragon: the middle of its face and the side of the square around it, in parts of the art's width and height, and of its height
+PORTRAITS = {"gabriel": (0.54, 0.5, 1.0), "uriel": (0.42, 0.45, 0.9), "elysium": (0.5, 0.45, 0.9)}
 
 PACTSTONES = "energy_pactstones"
 PACTSTONE = (12, 327, 313, 627)  # The gold one, the Prince's color
@@ -147,14 +175,16 @@ def main():
         path = folder / f"{name}.png"
         return Image.open(path).convert("RGBA") if path.exists() else None
 
+    only_cards = folder.name == "cards"
+    only_powers = folder.name == "buffs"
     for name, powers in POWERS.items():
-        if image := load(name):
+        if not only_cards and (image := load(name)):
             for power in powers:
                 save(fit(image, 64, 1), "powers", f"{power}_power.png")
                 save(fit(image, 256, 4), "powers", "big", f"{power}_power.png")
 
     for name in RELICS:
-        if image := load(name):
+        if not only_cards and (image := load(name)):
             icon = fit(image, 94, 7)
             save(icon, "relics", f"{name}.png")
             save(fit(image, 256, 16), "relics", "big", f"{name}.png")
@@ -163,10 +193,19 @@ def main():
             save(outline, "relics", f"{name}_outline.png")
 
     for name, middle in CARDS.items():
-        if image := load(name):
+        if not only_powers and (image := load(CARD_FILES.get(name, name))):
+            image = image.crop((0, 0, image.width - BORDERS.get(name, 0), image.height))
             image = crop_card(image.convert("RGB"), middle)
             save(image.resize((1000, 760), Image.LANCZOS), "card_portraits", "big", f"{name}.png")
             save(image.resize((250, 190), Image.LANCZOS), "card_portraits", f"{name}.png")
+
+    for name, (x, y, side) in PORTRAITS.items():
+        if not only_powers and (image := load(name)):
+            side = round(side * image.height)
+            left = min(max(round(x * image.width - side / 2), 0), image.width - side)
+            top = min(max(round(y * image.height - side / 2), 0), image.height - side)
+            image = image.convert("RGB").crop((left, top, left + side, top + side))
+            save(image.resize((256, 256), Image.LANCZOS), "gauge", f"{name}.png")
 
     if image := load(PACTSTONES):
         stone = cut_pactstone(image)

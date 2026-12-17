@@ -1,3 +1,4 @@
+using EudenThePrince.EudenThePrinceCode.Extensions;
 using EudenThePrince.EudenThePrinceCode.Powers;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -47,7 +48,7 @@ public readonly record struct ShapeshiftForecast(int Gauge, int Hp)
             foreach (var intent in monster.NextMove.Intents.OfType<AttackIntent>())
             {
                 decimal damage = intent.GetSingleDamage([creature], enemy);
-                for (var i = 0; i < intent.Repeats; i++)
+                for (var i = 0; i < IntendedAttacks.HitsOf(enemy, intent); i++)
                 {
                     var blocked = Math.Min(block, damage);
                     block -= blocked;

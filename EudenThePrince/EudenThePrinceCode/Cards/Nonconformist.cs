@@ -1,3 +1,5 @@
+using EudenThePrince.EudenThePrinceCode.Dragons;
+using EudenThePrince.EudenThePrinceCode.Wyrmprints;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -7,7 +9,8 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace EudenThePrince.EudenThePrinceCode.Cards;
 
-/// <summary>Counts the deck of the run, not what was added during combat. A card and its upgrade are the same one.</summary>
+/// <summary>Counts the deck of the run, not what was added during combat. A card and its upgrade are the same one.
+/// Dragons and Wyrmprints don't count: they are never drawn.</summary>
 public class Nonconformist() : EudenThePrinceCard(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
@@ -18,7 +21,8 @@ public class Nonconformist() : EudenThePrinceCard(3, CardType.Attack, CardRarity
     ];
 
     private static int UniqueCards(CardModel card) =>
-        PileType.Deck.GetPile(card.Owner).Cards.Select(other => other.Id).Distinct().Count();
+        PileType.Deck.GetPile(card.Owner).Cards.Where(other => other is not (DragonCard or WyrmprintCard))
+            .Select(other => other.Id).Distinct().Count();
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

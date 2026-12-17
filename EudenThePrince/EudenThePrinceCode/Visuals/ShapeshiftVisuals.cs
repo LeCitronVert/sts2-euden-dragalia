@@ -14,6 +14,8 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 /// </summary>
 public static class ShapeshiftVisuals
 {
+    private static readonly string BondforgedModelPath = Path.Join(MainFile.ResPath, "models", "bondforged", "c100001_14.fbx");
+
     private const string AuraName = "ShapeshiftAura";
 
     private static readonly Color AuraColor = new("ffc21f");
@@ -46,6 +48,32 @@ public static class ShapeshiftVisuals
             return;
         }
 
+        // With the model: gone with it if the fight is left halfway
+        Flash(model ?? node.Visuals, () =>
+        {
+            // He may have reverted already: combat just ended
+            if (model != null ? model.GetNodeOrNull(AuraName) == null : !creature.HasPower<ShapeshiftedPower>()) return;
+            Swap(node, model, scene, true);
+        });
+    }
+
+    /// <summary>
+    /// The Prince looks like his Bondforged self for the rest of the fight, behind the same flash, without interrupting what he's
+    /// doing. Nothing happens for another character.
+    /// </summary>
+    public static void Bondforge(Creature creature)
+    {
+        if (FindModel(creature) is not { } model) return;
+        var scene = DragonPreloader.Get(BondforgedModelPath);
+        if (LocalContext.IsMe(creature.Player)) Flash(model, Swap);
+        else Swap();
+
+        void Swap() => model.Call("change_model", scene);
+    }
+
+    /// <summary>A white screen that hides a change.</summary>
+    private static void Flash(Node host, Action change)
+    {
         var flash = new ColorRect
         {
             Color = FlashColor with { A = 0f },
@@ -54,17 +82,11 @@ public static class ShapeshiftVisuals
         flash.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var layer = new CanvasLayer { Layer = FlashLayer };
         layer.AddChild(flash);
-        // With the model: gone with it if the fight is left halfway
-        (model ?? node.Visuals).AddChild(layer);
+        host.AddChild(layer);
 
         var tween = layer.CreateTween();
         tween.TweenProperty(flash, "color:a", 1f, FlashIn);
-        tween.TweenCallback(Callable.From(() =>
-        {
-            // He may have reverted already: combat just ended
-            if (model != null ? model.GetNodeOrNull(AuraName) == null : !creature.HasPower<ShapeshiftedPower>()) return;
-            Swap(node, model, scene, true);
-        }));
+        tween.TweenCallback(Callable.From(change));
         tween.TweenInterval(FlashHold);
         tween.TweenProperty(flash, "color:a", 0f, FlashOut).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
         tween.TweenCallback(Callable.From(layer.QueueFree));

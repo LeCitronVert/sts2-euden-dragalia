@@ -19,6 +19,9 @@ public abstract class AngelCard(CardRarity rarity) : DragonCard(rarity)
     /// <summary>Its Sigil, if it's this one: the Charges its owner gains whenever they gain a buff.</summary>
     public virtual decimal SigilBuffCharges => 0m;
 
+    /// <summary>Its Sigil, if it's this one: the Life Shield its owner gains at the end of their turn for each energy left.</summary>
+    public virtual decimal SigilEnergyLifeShield => 0m;
+
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
         [DragonKeywords.Dragon, DragonKeywords.Angel, DragonKeywords.Pact, DragonKeywords.Sigil];
 }

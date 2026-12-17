@@ -29,5 +29,11 @@
   "EUDENTHEPRINCE-TIMES_TRANSCENDENCE.choose": "Choose a Dragon Ability to play.",
   "EUDENTHEPRINCE-EXALTED_GLORY.title": "Exalted Glory",
   "EUDENTHEPRINCE-EXALTED_GLORY.description": "Charges when a player deals or takes damage, and more with [gold]Dragon Haste[/gold].\nAt 100%, whoever readied it can click it to play ALL players' chosen cards.",
-  "EUDENTHEPRINCE-EXALTED_GLORY.choose": "Choose up to {MaxCount} cards to send to your Exalted Glory pile."
+  "EUDENTHEPRINCE-EXALTED_GLORY.choose": "Choose up to {MaxCount} cards to send to your Exalted Glory pile.",
+  "EUDENTHEPRINCE-PACT_LIFE_SHIELD.title": "Pact: Life Shield",
+  "EUDENTHEPRINCE-PACT_LIFE_SHIELD.description": "Your Attacks grant you [blue]{Amount}[/blue] [gold]Life Shield[/gold].\nFrom: {Dragons}.",
+  "EUDENTHEPRINCE-PACT_TURN_GAUGE.title": "Pact: Gauge each turn",
+  "EUDENTHEPRINCE-PACT_TURN_GAUGE.description": "At the end of your turn, gain [blue]{Amount}%[/blue] [gold]Gauge Shredder[/gold] and [gold]Gauge Punisher[/gold].\nFrom: {Dragons}.",
+  "EUDENTHEPRINCE-PACT_POINTS.title": "Pact: Uriel's Points",
+  "EUDENTHEPRINCE-PACT_POINTS.description": "Gain [blue]{Amount}[/blue] Points when you fully block an attack or deal unblocked damage with an Attack. Lose some when you take unblocked attack damage or fail to break [gold]Block[/gold].\nFrom: {Dragons}."
 }

@@ -33,7 +33,7 @@ public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, Card
 
     public override string Title => IsUpgraded ? $"{TitleLocString.GetFormattedText()} Lv. {Level}" : base.Title;
 
-    /// <summary>The canonical Dragon Ability it gives.</summary>
+    /// <summary>The canonical Dragon Ability it gives. Another Dragon Ultimate for <see cref="Elysium"/>.</summary>
     public abstract CardModel Ability { get; }
 
     /// <summary>The canonical Dragon Ultimate it gives.</summary>
@@ -75,6 +75,15 @@ public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, Card
     /// <summary>Its Pact, if it's this one: the Strength and Dexterity it counts for (<see cref="Shapeshifting"/>).</summary>
     public virtual decimal PactStrength => 0m;
 
+    /// <summary>Its Pact, if it's this one: Life Shield its owner's Attacks give them (<see cref="Shapeshifting"/>).</summary>
+    public virtual decimal PactAttackLifeShield => 0m;
+
+    /// <summary>Its Pact, if it's this one: Gauge Shredder and Gauge Punisher at the end of its owner's turn, in % (<see cref="Shapeshifting"/>).</summary>
+    public virtual decimal PactTurnGauge => 0m;
+
+    /// <summary>Its Pact, if it's this one: the Points its owner gains for a good attack or defense (<see cref="UrielsPoints"/>).</summary>
+    public virtual decimal PactPoints => 0m;
+
     /// <summary>Whether its Pact replaces the other Dragons' ones.</summary>
     public virtual bool DisablesOtherPacts => false;
 
@@ -106,7 +115,7 @@ public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, Card
     private bool GivesUpgraded(CardModel canonical) =>
         canonical.MaxUpgradeLevel > 0 && Level >= UpgradeLevelOf(canonical);
 
-    private int UpgradeLevelOf(CardModel canonical) => canonical.Id == Ultimate.Id ? UltimateUpgradeLevel : AbilityUpgradeLevel;
+    private static int UpgradeLevelOf(CardModel canonical) => canonical.Keywords.Contains(DragonKeywords.DragonUltimate) ? UltimateUpgradeLevel : AbilityUpgradeLevel;
 
     /// <summary>The "+" after its cards' names: {AbilityPlus} and {UltimatePlus}. Green when previewing the upgrade that adds it.</summary>
     protected override void AddExtraArgsToDescription(LocString description)

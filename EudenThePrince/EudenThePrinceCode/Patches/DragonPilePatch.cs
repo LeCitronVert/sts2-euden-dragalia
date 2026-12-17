@@ -19,6 +19,7 @@ public static class DragonPilePatch
     [HarmonyPostfix]
     public static void Postfix(Player __instance, ICombatState state)
     {
+        SittingOut.TakeOut(__instance);
         Move<DragonCard>(__instance, DragonPile.For(__instance));
         Move<WyrmprintCard>(__instance, WyrmprintPile.For(__instance));
         // Every player's are in place

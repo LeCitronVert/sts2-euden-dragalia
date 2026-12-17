@@ -64,6 +64,18 @@ LIBRARIES = {
         "onmyoji_incantation": (["Onmyoji Incantation"], False),
         "drive_buster": (["Drive Buster"], False),
         "carbunculus_balletto": (["Carbunculus Balletto"], False),
+        "majestic_tide": (["Majestic Tide"], False),
+        "sanctus_arrow": (["Sanctus Arrow"], False),
+        "dragonbrood_demonspear": (["LAN_SKL_01_01_11027201"], False),  # Dragonbrood Demonspear, at full speed
+        "graceful_bullet": (["Graceful Bullet"], False),
+        "ravens_ridicule": (["Raven's Ridicule"], False),
+        "parrying_slash": (["Parrying Slash"], False),
+        "sacred_blade": (["Sacred Blade"], False),
+        "faerie_punishment": (["Faerie Punishment"], False),
+        "butterfly_kiss": (["Butterfly Kiss"], False),
+        "imperial_castling": (["Imperial Castling"], False),
+        "victoria_strategy": (["Victoria Strategy"], False),
+        "lethal_stratagem": (["Lethal Stratagem"], False),
         # These two with a shorter pause before they strike
         "floral_revolution": (["SWD_SKL_01_01_11025901>SWD_SKL_01_02_11025901>SWD_SKL_01_03_11025901"], False),
         "counter_fang": (["AXE_SKL_02_01_10004202>AXE_SKL_02_02_10004202&ts=4>AXE_SKL_02_03_10004202"], False),
@@ -85,6 +97,7 @@ LIBRARIES = {
         "primal_sweep": (["3 Spins"], False),
         "celestial_skewer": (["3 Spins"], False),
         "angelic_jab": (["3 Spins"], False),
+        "holy_oppression": (["3 Spins"], False),
     },
     # The codes are the ones of the viewer's list for d210001_01. Names shared with the Prince's are played together with his.
     "midgardsormr_animations": {
@@ -189,6 +202,33 @@ LIBRARIES = {
         "cast": (["D21013201_030_01"], False),  # Transform
         "ultimate": (["D21013201_060_01&ts=1.7"], False),  # Angelic Declaration: same name as the card
         "shapeshift": (["D21013201_030_01"], False),  # Transform
+    },
+    # d210145_01
+    "gabriel_animations": {
+        "idle": (["D21014501_000_01"], True),  # Idle
+        "cast": (["D21014501_030_01"], False),  # Transform
+        "shapeshift": (["D21014501_030_01"], False),  # Transform
+        "attack": (["D21014501_040_01"], False),  # Combo, its first hit
+        "ultimate": (["D21014501_060_01"], False),  # Angelic Devotion: same name as the card
+    },
+    # d210163_01
+    "uriel_animations": {
+        "idle": (["D21016301_000_01"], True),  # Idle
+        "hit": (["D21016301_004_01&ts=0.4"], False),  # Brake
+        "cast": (["D21016301_030_01"], False),  # Transform
+        "shapeshift": (["D21016301_030_01"], False),  # Transform
+        "attack": (["D21016301_041_01"], False),  # Combo, its fourth hit
+        "ultimate": (["D21016301_060_01"], False),  # Angelic Blaze: same name as the card
+    },
+    # d210173_01
+    "elysium_animations": {
+        "idle": (["D21017301_000_01"], True),  # Idle
+        "hit": (["D21017301_004_01&ts=0.4"], False),  # Brake
+        "cast": (["D21017301_030_01"], False),  # Transform
+        "shapeshift": (["D21017301_030_01"], False),  # Transform
+        "attack": (["D21017301_040_01"], False),  # Combo, its first hit
+        "holy_oppression": (["D21017301_070_01>D21017301_070_02>D21017301_070_03"], False),  # Dragon Strike
+        "ultimate": (["D21017301_060_01"], False),  # Holy Bastion: same name as the card
     },
     # Onmyoji Incantation's shikigami: e0150101, the viewer's Lesser Demon
     "shikigami_animations": {

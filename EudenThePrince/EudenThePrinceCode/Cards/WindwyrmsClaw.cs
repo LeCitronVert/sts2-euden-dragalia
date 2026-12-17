@@ -32,5 +32,5 @@ public class WindwyrmsClaw() : EudenThePrinceCard(1, CardType.Attack, CardRarity
             .Execute(choiceContext);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
 }
