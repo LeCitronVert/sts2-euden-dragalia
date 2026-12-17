@@ -1,27 +1,29 @@
-using MegaCrit.Sts2.Core.Combat;
-using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
 namespace EudenThePrince.EudenThePrinceCode.Relics;
 
-/// <summary><see cref="ShiningPact"/>'s upgrade. Any enemy's death counts.</summary>
+/// <summary>
+/// <see cref="ShiningPact"/>'s upgrade: its owner's cards give Dragon Energy too. The hand going away at the end of the turn isn't
+/// discarding, like for the game's own effects.
+/// </summary>
 public class BrilliantDragalia() : DragonEnergyRelic(2m)
 {
-    private const string KillEnergyVar = "KillDragonEnergy";
+    private const string CardEnergyVar = "CardDragonEnergy";
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [.. base.CanonicalVars, new DynamicVar(KillEnergyVar, 5m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [.. base.CanonicalVars, new DynamicVar(CardEnergyVar, 1m)];
 
-#if STS2_BETA
-    public override Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, CardModel? source,
-        bool wasRemovalPrevented, float deathAnimLength)
-#else
-    public override Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, bool wasRemovalPrevented,
-        float deathAnimLength)
-#endif
+    public override Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if (creature.Side == CombatSide.Enemy && !wasRemovalPrevented) Gain(KillEnergyVar);
+        if (cardPlay.Card.Owner == Owner) Gain(CardEnergyVar);
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterCardDiscarded(PlayerChoiceContext choiceContext, CardModel card)
+    {
+        if (card.Owner == Owner) Gain(CardEnergyVar);
         return Task.CompletedTask;
     }
 }

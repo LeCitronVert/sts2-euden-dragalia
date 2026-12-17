@@ -70,9 +70,22 @@ public class Shareshifting() : CustomSingletonModel(HookType.Combat)
         return Task.CompletedTask;
     }
 
-    private static void GainEnergy(Player player)
+#if STS2_BETA
+    public override Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, CardModel? source,
+        bool wasRemovalPrevented, float deathAnimLength)
+#else
+    public override Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, bool wasRemovalPrevented,
+        float deathAnimLength)
+#endif
+    {
+        if (wasRemovalPrevented || creature.CombatState is not { } combat) return Task.CompletedTask;
+        foreach (var player in combat.Players) GainEnergy(player, DragonEnergyRelic.KillEnergy);
+        return Task.CompletedTask;
+    }
+
+    private static void GainEnergy(Player player, decimal energy = EnergyGain)
     {
         if (SharedGauge(player) > 0 && !player.Relics.Any(relic => relic is DragonEnergyRelic))
-            Shapeshifting.GainEnergy(player, EnergyGain);
+            Shapeshifting.GainEnergy(player, energy);
     }
 }
