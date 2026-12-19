@@ -1,0 +1,84 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://EudenThePrince/scenes/vfx/fire_breath.gd" id="1_script"]
+[ext_resource type="Shader" path="res://EudenThePrince/shaders/dl_effect.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://EudenThePrince/images/vfx/fire_ramp.png" id="3_ramp"]
+[ext_resource type="Texture2D" path="res://EudenThePrince/images/vfx/fire_cloud.png" id="fire_cloud"]
+[ext_resource type="Texture2D" path="res://EudenThePrince/images/vfx/fireball.png" id="fireball"]
+[ext_resource type="Texture2D" path="res://EudenThePrince/images/vfx/fire_sparks.png" id="fire_sparks"]
+
+[sub_resource type="ShaderMaterial" id="Material_fire"]
+shader = ExtResource("2_shader")
+shader_parameter/ramp = ExtResource("3_ramp")
+
+[sub_resource type="CanvasItemMaterial" id="Material_sparks"]
+blend_mode = 1
+particles_animation = true
+particles_anim_h_frames = 2
+particles_anim_v_frames = 2
+particles_anim_loop = false
+
+[sub_resource type="Gradient" id="Gradient_cool"]
+offsets = PackedFloat32Array(0, 0.15, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 0.5, 1, 1, 1, 0.75, 1, 1, 1, 0.5, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_sparks"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 0.85, 0.4, 1, 1, 0.5, 0.1, 1, 1, 0.2, 0, 0)
+
+[sub_resource type="Curve" id="Curve_grow"]
+_data = [Vector2(0, 0.25), 0.0, 1.4, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[node name="FireBreath" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Flames" type="CPUParticles2D" parent="."]
+material = SubResource("Material_fire")
+emitting = false
+amount = 45
+texture = ExtResource("fire_cloud")
+lifetime = 0.32
+lifetime_randomness = 0.2
+local_coords = false
+spread = 5.0
+gravity = Vector2(0, -300)
+angular_velocity_min = -250.0
+angular_velocity_max = 250.0
+angle_max = 360.0
+scale_amount_min = 3.2
+scale_amount_max = 5.0
+scale_amount_curve = SubResource("Curve_grow")
+color_ramp = SubResource("Gradient_cool")
+
+[node name="Fireballs" type="CPUParticles2D" parent="."]
+material = SubResource("Material_fire")
+emitting = false
+amount = 14
+texture = ExtResource("fireball")
+lifetime = 0.27
+local_coords = false
+particle_flag_align_y = true
+spread = 3.0
+gravity = Vector2(0, 0)
+angle_min = 90.0
+angle_max = 90.0
+scale_amount_min = 2.0
+scale_amount_max = 3.2
+scale_amount_curve = SubResource("Curve_grow")
+color_ramp = SubResource("Gradient_cool")
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+material = SubResource("Material_sparks")
+emitting = false
+amount = 24
+texture = ExtResource("fire_sparks")
+lifetime = 0.4
+local_coords = false
+spread = 12.0
+gravity = Vector2(0, -200)
+angle_max = 360.0
+scale_amount_min = 0.5
+scale_amount_max = 1.2
+color_ramp = SubResource("Gradient_sparks")
+anim_offset_max = 1.0

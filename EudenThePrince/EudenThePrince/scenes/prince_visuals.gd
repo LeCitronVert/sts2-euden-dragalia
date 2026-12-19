@@ -133,6 +133,16 @@ func change_model(scene: PackedScene) -> void:
 	set_face(ANIMATION_FACES.get(animations.current_animation, DEFAULT_FACE))
 
 
+## The dragon shown in his place. Null when there's none.
+func current_dragon() -> Sprite2D:
+	return _dragon
+
+
+# The dragon has its own.
+func has_effects() -> bool:
+	return _dragon == null
+
+
 ## Seconds until the dragon's ultimate is over. 0 when there's none.
 func ultimate_time_left() -> float:
 	return _dragon.ultimate_time_left() if _dragon != null else 0.0

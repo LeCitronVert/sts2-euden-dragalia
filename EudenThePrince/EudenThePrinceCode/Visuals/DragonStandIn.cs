@@ -56,5 +56,5 @@ public static class DragonStandIn
         dragon.Position = -dragon.Call("feet_position").AsVector2() * dragon.Scale;
     }
 
-    private static Node2D? Find(NCreature creature) => creature.Visuals?.GetNodeOrNull<Node2D>(NodeName);
+    public static Node2D? Find(NCreature creature) => creature.Visuals?.GetNodeOrNull<Node2D>(NodeName);
 }

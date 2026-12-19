@@ -2,6 +2,7 @@ using BaseLib.Utils;
 using EudenThePrince.EudenThePrinceCode.Dragons;
 using EudenThePrince.EudenThePrinceCode.Enums;
 using EudenThePrince.EudenThePrinceCode.Powers;
+using EudenThePrince.EudenThePrinceCode.Visuals;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -17,8 +18,8 @@ namespace EudenThePrince.EudenThePrinceCode.Cards;
 public class FireBreath() : EudenThePrinceCard(1, CardType.Attack, CardRarity.Token, TargetType.AnyEnemy), IDragonAbility
 {
     private const string GaugeVar = "Gauge";
-    /// <summary>When the flames come out in the dragon's animation.</summary>
-    private const float HitDelay = 0.95f;
+    /// <summary>When the flames reach the enemy (see scenes/vfx/fire_breath.gd).</summary>
+    private const float HitDelay = 1.15f;
 
     public int GaugeCost => DynamicVars[GaugeVar].IntValue;
 
@@ -35,7 +36,8 @@ public class FireBreath() : EudenThePrinceCard(1, CardType.Attack, CardRarity.To
         ArgumentNullException.ThrowIfNull(cardPlay.Target);
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, cardPlay).Targeting(cardPlay.Target)
             .WithAttackerAnim("fire_breath", HitDelay)
-            .WithHitFx("vfx/vfx_attack_slash")
+            .WithAttackerFx(() => FireVfx.Breath(Owner.Creature, cardPlay.Target))
+            .WithHitVfxNode(FireVfx.Impact)
             .Execute(choiceContext);
         if (cardPlay.Target.IsAlive)
             await PowerCmd.Apply<BurnPower>(choiceContext, cardPlay.Target, DynamicVars[nameof(BurnPower)].BaseValue, Owner.Creature, this);

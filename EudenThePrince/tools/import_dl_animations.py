@@ -7,6 +7,8 @@ the FBX files are in centimetres, the clips aren't.
 Animations are picked by the name the dl-model viewer shows ("Take Damage"), or by code ("CMN_KNB_01"). Viewer codes can
 chain clips ("A>B&ts=0.5"): ts (speed) and dur (part of the clip, in %) are applied, @ face changes are ignored.
 
+After adding an animation, run this script, then import_dl_effects.py: it gives it its original effects.
+
 Usage: python3 tools/import_dl_animations.py [path to dl-model, default ~/dl-model]
 """
 import json

@@ -1,0 +1,1 @@
+{"attack":[{"at":0.5,"effect":"EFF_DRG_21013101_001","trigger":8,"place":"root","offset":[0.0,0.0,0.5]}],"primal_sweep":[{"at":0.833,"speed":0.8,"effect":"EFF_DRG_21013101_001","trigger":10,"place":"root","offset":[0.0,0.0,0.5]}],"ultimate":[{"at":0.3,"speed":2.0,"effect":"EFF_DRG_21013101_002","trigger":0,"place":"root","offset":[0.0,0.0,1.5],"follows":true}]}

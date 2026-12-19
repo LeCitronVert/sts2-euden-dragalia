@@ -99,6 +99,13 @@ public static class ShapeshiftVisuals
         return FindModel(node) is { } model ? model.Call("ultimate_time_left").AsSingle() : DragonStandIn.UltimateTimeLeft(node);
     }
 
+    /// <summary>The dragon shown in a player's place (scenes/dragon_visuals.gd). Null when there's none.</summary>
+    public static Node2D? FindDragon(Creature creature)
+    {
+        if (NCombatRoom.Instance?.GetCreatureNode(creature) is not { } node) return null;
+        return FindModel(node) is { } model ? model.Call("current_dragon").As<Node2D>() : DragonStandIn.Find(node);
+    }
+
     /// <summary>Nothing happens if he isn't a dragon, or about to be.</summary>
     public static void Revert(Creature creature)
     {

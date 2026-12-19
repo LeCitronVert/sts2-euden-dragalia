@@ -40,3 +40,18 @@ func ultimate_time_left() -> float:
 	if animations.current_animation not in ULTIMATES:
 		return 0.0
 	return (animations.current_animation_length - animations.current_animation_position) / animations.get_playing_speed()
+
+
+## Where its breath comes out, in global coordinates. Its middle if the model has no jaw.
+func mouth_position() -> Vector2:
+	var head := skeleton.find_bone("jHead")
+	var jaw := skeleton.find_bone("jJaw")
+	if head < 0 or jaw < 0:
+		return global_position
+	# The jaw's bone is at its joint: the tip is further, away from the head's
+	return to_global(_bone_position(head).lerp(_bone_position(jaw), 1.6))
+
+
+func _bone_position(bone: int) -> Vector2:
+	var camera: Camera3D = $Viewport/Camera
+	return camera.unproject_position(skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin) - Vector2(viewport.size) / 2.0

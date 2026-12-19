@@ -45,7 +45,8 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
 
     /// <summary>
     /// The cards with their own animation: its name in tools/import_dl_animations.py, and when its main slash lands.
-    /// Every new attack with an animation of the same name in the dl-model viewer goes here.
+    /// Every new attack with an animation of the same name in the dl-model viewer goes here. Its effects come with it, once
+    /// tools/import_dl_effects.py has run.
     /// </summary>
     private static readonly Dictionary<Type, (string Name, float Delay)> Named = new()
     {
@@ -86,6 +87,7 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
     public override Task BeforeAttack(AttackCommand command)
     {
         if (command.Attacker is not { IsPlayer: true } attacker) return Task.CompletedTask;
+        ModelEffects.Aim(attacker, command.SingleTarget);
         // A card with its own animation keeps it
         var name = AnimNameRef(command);
         if (name is not (Generic or Heavy)) return Task.CompletedTask;

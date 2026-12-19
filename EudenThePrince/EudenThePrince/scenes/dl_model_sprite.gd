@@ -3,6 +3,7 @@ extends Sprite2D
 ## Expects Viewport/Model (an imported .fbx) and Viewport/AnimationPlayer.
 
 const MODEL_SHADER := preload("res://EudenThePrince/shaders/dl_model.gdshader")
+const Effects := preload("res://EudenThePrince/scenes/vfx/dl_effects.gd")
 const OUTLINE_SHADER := preload("res://EudenThePrince/shaders/dl_outline.gdshader")
 
 const BLEND := 0.12
@@ -17,6 +18,9 @@ const BLEND := 0.12
 ## Some models have another node around it.
 @onready var skeleton: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
 
+## What its animations' slashes, projectiles... are drawn on. Null if they don't have any.
+var effects: Effects
+
 
 func _ready() -> void:
 	texture = viewport.get_texture()
@@ -26,7 +30,21 @@ func _ready() -> void:
 	animations.root_node = animations.get_path_to(skeleton.get_parent())
 	animations.playback_default_blend_time = BLEND
 	animations.animation_finished.connect(_on_animation_finished)
+	effects = Effects.create(self)
+	if effects != null:
+		add_child(effects)
 	animations.play(default_animation)
+
+
+## Who the next effects are for (see dl_effects.gd). Drawn in this layer from now on, to be over the enemies.
+func aim(middle: Vector2, feet: Vector2, layer: Node) -> void:
+	if effects != null:
+		effects.aim(middle, feet, layer)
+
+
+## If its animations show theirs.
+func has_effects() -> bool:
+	return true
 
 
 ## Where the model stands, from this sprite's center and before its scale.
