@@ -15,6 +15,8 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 public static class ShapeshiftVisuals
 {
     private static readonly string BondforgedModelPath = Path.Join(MainFile.ResPath, "models", "bondforged", "c100001_14.fbx");
+    /// <summary>A village boy in his colours (tools/recolor_village_boy.py).</summary>
+    private static readonly string NewFormModelPath = Path.Join(MainFile.ResPath, "models", "new_form", "c120019_01.fbx");
 
     private const string AuraName = "ShapeshiftAura";
 
@@ -57,14 +59,20 @@ public static class ShapeshiftVisuals
         });
     }
 
+    /// <summary>The Prince looks like his Bondforged self for the rest of the fight.</summary>
+    public static void Bondforge(Creature creature) => ChangeModel(creature, BondforgedModelPath);
+
+    /// <summary>The same with his New Form.</summary>
+    public static void EnterNewForm(Creature creature) => ChangeModel(creature, NewFormModelPath);
+
     /// <summary>
-    /// The Prince looks like his Bondforged self for the rest of the fight, behind the same flash, without interrupting what he's
-    /// doing. Nothing happens for another character.
+    /// Another model of the Prince, behind the same flash, without interrupting what he's doing. Nothing happens for another
+    /// character.
     /// </summary>
-    public static void Bondforge(Creature creature)
+    private static void ChangeModel(Creature creature, string path)
     {
         if (FindModel(creature) is not { } model) return;
-        var scene = DragonPreloader.Get(BondforgedModelPath);
+        var scene = DragonPreloader.Get(path);
         if (LocalContext.IsMe(creature.Player)) Flash(model, Swap);
         else Swap();
 

@@ -200,7 +200,6 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
     private static void EndVisuals(Player player)
     {
         ShapeshiftVisuals.Revert(player.Creature);
-        OverdriveAura.Remove(player.Creature);
         ShapeshiftMusic.Stop(player);
     }
 

@@ -1,4 +1,5 @@
 using EudenThePrince.EudenThePrinceCode.Dragons;
+using EudenThePrince.EudenThePrinceCode.Visuals;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -36,8 +37,11 @@ public class NewFormPower : EudenThePrincePower
     public void SpeedUp() => DynamicVars[SpeedVar].BaseValue += SpeedPerBreak;
 
     /// <summary>The first Overdrive is free: the Dragon Energy is kept for the next one.</summary>
-    public override Task AfterApplied(Creature? applier, CardModel? cardSource) =>
-        CanEnterOverdrive ? EnterOverdrive(new ThrowingPlayerChoiceContext()) : Task.CompletedTask;
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        ShapeshiftVisuals.EnterNewForm(Owner);
+        return CanEnterOverdrive ? EnterOverdrive(new ThrowingPlayerChoiceContext()) : Task.CompletedTask;
+    }
 
     // Every way to fill the gauge comes from damage dealt or taken
 

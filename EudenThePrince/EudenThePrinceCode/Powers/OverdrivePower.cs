@@ -42,14 +42,7 @@ public class OverdrivePower : EudenThePrincePower
     public override Task AfterApplied(Creature? applier, CardModel? cardSource)
     {
         Max = Math.Max(1, Amount);
-        OverdriveAura.Show(Owner);
         OverdriveArc.Show(Owner);
-        return Task.CompletedTask;
-    }
-
-    public override Task AfterRemoved(Creature oldOwner)
-    {
-        OverdriveAura.Remove(oldOwner);
         return Task.CompletedTask;
     }
 
