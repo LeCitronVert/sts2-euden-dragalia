@@ -35,7 +35,8 @@ namespace EudenThePrince.EudenThePrinceCode.Dragons;
 /// turn, he draws <see cref="RevertDraw"/> cards.</item>
 /// <item>The Dragons in the Dragon Pile have a Pact: an effect that works as long as he has enough energy to shapeshift. The one he
 /// became keeps its own, whatever his energy. Angels also have a Sigil, for a whole gauge of it.</item>
-/// <item>With <see cref="NewFormPower"/>, none of it works any more, and a full gauge starts his Overdrive instead.</item>
+/// <item>With <see cref="NewFormPower"/>, none of it works any more, and a full gauge starts his Overdrive instead.
+/// During it, what he gains fills the Overdrive Gauge back up (<see cref="OverdrivePower"/>).</item>
 /// </list>
 /// </summary>
 public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
@@ -96,10 +97,17 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
     public static void GainEnergy(Player player, decimal percent)
     {
         var creature = player.Creature;
-        if (creature.HasPower<ShapeshiftedPower>() || creature.HasPower<OverdrivePower>() || creature.HasPower<PlayerBreakPower>()) return;
-        if (Capacity(player) == 0) return;
+        if (creature.HasPower<ShapeshiftedPower>() || creature.HasPower<PlayerBreakPower>()) return;
+        var capacity = Capacity(player);
+        if (capacity == 0) return;
         percent *= DragonHastePower.Multiplier(creature);
         if (creature.GetPower<NewFormPower>() is { } newForm) percent *= newForm.ChargeSpeed;
+        if (creature.GetPower<OverdrivePower>() is { } overdrive)
+        {
+            // Both are the same bar (DragonGauge)
+            overdrive.Refill(percent / capacity);
+            return;
+        }
         SetEnergy(player, Energy(player) + percent);
         DragonPreloader.Update(player);
     }

@@ -84,10 +84,20 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
     private static readonly AccessTools.FieldRef<AttackCommand, int> HitCountRef =
         AccessTools.FieldRefAccess<AttackCommand, int>("_hitCount");
 
+#if STS2_BETA
+    private static Creature? SingleTarget(AttackCommand command) => command.SingleTarget;
+#else
+    // Private on live
+    private static readonly AccessTools.FieldRef<AttackCommand, Creature?> SingleTargetRef =
+        AccessTools.FieldRefAccess<AttackCommand, Creature?>("_singleTarget");
+
+    private static Creature? SingleTarget(AttackCommand command) => SingleTargetRef(command);
+#endif
+
     public override Task BeforeAttack(AttackCommand command)
     {
         if (command.Attacker is not { IsPlayer: true } attacker) return Task.CompletedTask;
-        ModelEffects.Aim(attacker, command.SingleTarget);
+        ModelEffects.Aim(attacker, SingleTarget(command));
         // A card with its own animation keeps it
         var name = AnimNameRef(command);
         if (name is not (Generic or Heavy)) return Task.CompletedTask;

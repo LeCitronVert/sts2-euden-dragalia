@@ -154,7 +154,7 @@
   "EUDENTHEPRINCE-AKASHIC_REPOSE.title": "Akashic Repose",
   "EUDENTHEPRINCE-AKASHIC_REPOSE.description": "[gold]Exhaust[/gold] all Attacks in your [gold]Hand[/gold].\nGain [gold]Block[/gold] equal to their damage.{InCombat:\n(Gain {CalculatedBlock:diff()} [gold]Block[/gold])|}",
   "EUDENTHEPRINCE-NEW_FORM.title": "New Form",
-  "EUDENTHEPRINCE-NEW_FORM.description": "You can't use your Dragons and their related effects.\nEnter [gold]Overdrive[/gold]. Afterwards, gain 3 times as much Dragon Energy, and enter [gold]Overdrive[/gold] again when it's full.",
+  "EUDENTHEPRINCE-NEW_FORM.description": "You can't use your Dragons and their related effects.\nEnter [gold]Overdrive[/gold], and again whenever your Dragon Energy is full. Gain 3 times as much Dragon Energy.",
   "EUDENTHEPRINCE-GOLD_FAFNIR.title": "Gold Fafnir",
   "EUDENTHEPRINCE-GOLD_FAFNIR.description": "[gold]Pact[/gold]: Your Attacks grant you {PactGold:diff()} Gold.\n[gold]Dragon Ability[/gold]: Gold Fumble{AbilityPlus}.\n[gold]Dragon Ultimate[/gold]: Gold Heal.",
   "EUDENTHEPRINCE-MIDGARDSORMR_ZERO.title": "Midgardsormr Zero",
