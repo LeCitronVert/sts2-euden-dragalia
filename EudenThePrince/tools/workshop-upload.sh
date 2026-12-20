@@ -13,7 +13,7 @@ set -euo pipefail
 
 MOD_ID=EudenThePrince
 MOD_UPLOADER=${MOD_UPLOADER:-$HOME/Downloads/ModUploader-osx-arm64/ModUploader}
-WORKSHOP_DIR=${WORKSHOP_DIR:-$HOME/Downloads/ModUploader-osx-arm64/EudenThePrince}
+WORKSHOP_DIR=${WORKSHOP_DIR:-$HOME/Downloads/ModUploader-osx-arm64/EudenDragaliaLost}
 
 no_upload=false
 skip_pck=false
