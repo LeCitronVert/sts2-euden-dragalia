@@ -16,6 +16,7 @@ OUTLINE = 7
 # Word: (file, colours from the top of the letters to the bottom, outline)
 WORDS = {
     "OVERDRIVE!": ("overdrive", ("fff4fa", "f6cfe6", "ffffff"), "682438"),
+    "OD!": ("overdrive_short", ("fff4fa", "f6cfe6", "ffffff"), "682438"),  # On small enemies
     "BREAK!": ("break", ("f4fbff", "bfe2ff", "ffffff"), "1c3c78"),
 }
 

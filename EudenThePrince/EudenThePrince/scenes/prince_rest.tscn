@@ -14,26 +14,35 @@ scale = Vector2(0.925, 0.925)
 default_animation = &"rest"
 shows_sword = false
 
+[node name="SelectionReticle" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = -110.0
+offset_top = -300.0
+offset_right = 170.0
+offset_bottom = 200.0
+mouse_filter = 2
+
 [node name="Hitbox" type="Control" parent="ControlRoot"]
 unique_name_in_owner = true
 anchors_preset = 0
-offset_left = -140.0
-offset_top = -295.0
-offset_right = 140.0
-offset_bottom = 210.0
+offset_left = -110.0
+offset_top = -300.0
+offset_right = 170.0
+offset_bottom = 200.0
 
 [node name="ThoughtBubbleRight" type="Control" parent="ControlRoot"]
 unique_name_in_owner = true
 anchors_preset = 0
-offset_left = 120.0
+offset_left = 150.0
 offset_top = -230.0
-offset_right = 120.0
+offset_right = 150.0
 offset_bottom = -230.0
 
 [node name="ThoughtBubbleLeft" type="Control" parent="ControlRoot"]
 unique_name_in_owner = true
 anchors_preset = 0
-offset_left = -120.0
+offset_left = -90.0
 offset_top = -230.0
-offset_right = -120.0
+offset_right = -90.0
 offset_bottom = -230.0

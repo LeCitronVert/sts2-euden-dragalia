@@ -23,6 +23,54 @@ const DIRECTION := 65.0
 ## Dragalia Lost's axes are mirrored compared to Godot's.
 const MIRROR := Vector3(-1.0, 1.0, 1.0)
 
+## Of all the effects, compared to the models. They were made for a camera that's much further away.
+const SIZE := 0.5
+## On top of it, for those that would still cover most of the fight.
+const SIZES := {
+	"EFF_AXE_020400_001": 0.8,
+	"EFF_AXE_04s0301_006": 0.4,
+	"EFF_BOW_030204_002": 0.85,
+	"EFF_BOW_04s0101_001": 0.65,
+	"EFF_BOW_04s0102_001": 0.55,
+	"EFF_BOW_04s0203_006": 0.6,
+	"EFF_CAN_04s0205_001": 0.4,
+	"EFF_CMN_IN_000": 0.7,
+	"EFF_CMN_IN_001": 0.7,
+	"EFF_DAG_030400_001": 0.65,
+	"EFF_DAG_04s0303_ate_002": 0.8,
+	"EFF_DAG_04s0305_003": 0.8,
+	"EFF_DRG_21002201_004": 0.65,
+	"EFF_DRG_21013101_002": 0.75,
+	"EFF_DRG_21013201_002": 0.6,
+	"EFF_DRG_21013201_003": 0.7,
+	"EFF_DRG_21015401_002": 0.55,
+	"EFF_DRG_21015401_smon_003": 0.5,
+	"EFF_DRG_21016301_002": 0.5,
+	"EFF_DRG_21016301_004": 0.6,
+	"EFF_DRG_21016401_002": 0.8,
+	"EFF_DRG_21017301_002": 0.75,
+	"EFF_DRG_21017301_003": 0.6,
+	"EFF_GUN_04s0002_002": 0.28,
+	"EFF_GUN_04s0101_003": 0.85,
+	"EFF_KAT_03s0001_001": 0.6,
+	"EFF_KAT_04s0003_002": 0.4,
+	"EFF_LAN_04s0101_002": 0.5,
+	"EFF_LAN_04s0105_001": 0.55,
+	"EFF_LAN_04s0404_002": 0.65,
+	"EFF_ROD_040204_001": 0.55,
+	"EFF_ROD_04s0301_001": 0.65,
+	"EFF_ROD_04s0405_001": 0.45,
+	"EFF_ROD_04s0405_002": 0.35,
+	"EFF_SWD_04s0002_002": 0.6,
+	"EFF_SWD_04s0201_001": 0.8,
+	"EFF_SWD_04s0203_003": 0.4,
+	"EFF_SWD_04s0304_001": 0.45,
+	"EFF_SWD_04s0304_002": 0.7,
+	"EFF_SWD_04s0304_006": 0.6,
+}
+## Those around the model shrink towards this height, in meters: at its feet, slashes would end up around its ankles.
+const SHRINK_HEIGHT := 0.25
+
 ## Seconds a projectile takes to reach the enemies.
 const TRAVEL := 0.2
 ## The same, from the sky.
@@ -172,14 +220,14 @@ func _spawn(spawn: Dictionary) -> void:
 			moving["from"] = moving["to"] + Vector3(-1.0, offset.y, 0.0)
 			moving["duration"] = FALL
 		"target":
-			effect.transform = Transform3D(_towards() * Basis.from_scale(MIRROR), _at(_target_feet) + offset)
+			effect.transform = Transform3D(_towards() * Basis.from_scale(MIRROR * _size(spawn)), _at(_target_feet) + offset)
 		_:
 			effect.transform = _place(spawn)
 			if spawn.get("follows", false):
 				_moving.append(moving)
 	if moving.has("to"):
 		moving["time"] = 0.0
-		effect.transform = Transform3D(_looking(moving["to"] - moving["from"]), moving["from"])
+		effect.transform = Transform3D(_looking(moving["to"] - moving["from"]) * Basis.from_scale(MIRROR * _size(spawn)), moving["from"])
 		_moving.append(moving)
 	else:
 		var lasting := { "effect": effect }
@@ -221,17 +269,24 @@ func _move(delta: float) -> void:
 			var hit: Dictionary = moving["spawn"]["hit"]
 			var burst := _start(hit["effect"], int(hit["trigger"]), effect.speed)
 			if burst != null:
-				burst.transform = Transform3D(_towards() * Basis.from_scale(MIRROR), moving["to"])
+				burst.transform = Transform3D(_towards() * Basis.from_scale(MIRROR * _size(hit)), moving["to"])
 				_lasting.append({ "effect": burst })
 	_moving = still
 
 
+static func _size(spawn: Dictionary) -> float:
+	return SIZE * SIZES.get(spawn["effect"], 1.0)
+
+
 ## Where an effect of the model itself is now.
 func _place(spawn: Dictionary) -> Transform3D:
+	var size := _size(spawn)
 	var offset := _vector(spawn["offset"]) * MIRROR
 	var turn := _vector(spawn.get("turn", [0.0, 0.0, 0.0])) * Vector3(1.0, -1.0, -1.0) * PI / 180.0
-	var local := Transform3D(Basis.from_euler(turn) * Basis.from_scale(MIRROR * spawn.get("scale", 1.0)), offset)
+	var local := Transform3D(Basis.from_euler(turn) * Basis.from_scale(MIRROR * size * spawn.get("scale", 1.0)), offset)
 	if spawn["place"] != "bone":
+		if spawn["place"] != "ground":
+			local.origin.y += maxf(0.0, SHRINK_HEIGHT - offset.y) * (1.0 - size)
 		return _owner() * local
 	var bone := _bone(spawn["bone"])
 	if not spawn["turns"]:
@@ -252,7 +307,7 @@ func _towards() -> Basis:
 ## With its Z axis along the way.
 func _looking(way: Vector3) -> Basis:
 	var up := Vector3.UP if absf(way.normalized().y) < 0.99 else Vector3.RIGHT
-	return Basis.looking_at(way, up, true) * Basis.from_scale(MIRROR)
+	return Basis.looking_at(way, up, true)
 
 
 func _bone(bone_name: String) -> Transform3D:

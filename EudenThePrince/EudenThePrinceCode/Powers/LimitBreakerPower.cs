@@ -11,24 +11,24 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace EudenThePrince.EudenThePrinceCode.Powers;
 
 /// <summary>
-/// Force Strike and more damage for the owner's next Attacks. The amount is how many are left. Each card played has its own,
+/// Gauge Shredder and more damage for the owner's next Attacks. The amount is how many are left. Each card played has its own,
 /// so several of them boost the same Attacks.
 /// </summary>
-public class LimitBreakerPower : EudenThePrincePower, IForceStrike
+public class LimitBreakerPower : EudenThePrincePower, IGaugeShredder
 {
-    private const string ForceStrikeVar = "ForceStrike";
+    private const string GaugeShredderVar = "GaugeShredder";
 
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
     public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar(ForceStrikeVar, 1m), new ExtraDamageVar(0m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar(GaugeShredderVar, 0m), new ExtraDamageVar(0m)];
 
-    public decimal ForceStrike => DynamicVars[ForceStrikeVar].BaseValue;
+    public decimal GaugeShredder => DynamicVars[GaugeShredderVar].BaseValue;
 
-    public void SetBonus(decimal forceStrike, decimal damage)
+    public void SetBonus(decimal gaugeShredder, decimal damage)
     {
-        DynamicVars[ForceStrikeVar].BaseValue = forceStrike;
+        DynamicVars[GaugeShredderVar].BaseValue = gaugeShredder;
         DynamicVars.ExtraDamage.BaseValue = damage;
     }
 

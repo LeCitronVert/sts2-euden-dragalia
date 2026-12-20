@@ -14,9 +14,9 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace EudenThePrince.EudenThePrinceCode.Overdrive;
 
 /// <summary>
-/// The enemies' Overdrive Gauges. The Prince's damage reveals an enemy's, if he has <see cref="GaugeShredderPower"/> or it's
-/// from a Force Strike (<see cref="ForceStrikes"/>). Nobody else can reveal one. Then every ally's unblocked attack damage
-/// drains it, and more with these two. The other characters' drains it faster too (<see cref="HiddenShredding"/>).
+/// The enemies' Overdrive Gauges. The Prince's damage reveals an enemy's, if it has Gauge Shredder
+/// (<see cref="GaugeShredding"/>). Nobody else can reveal one. Then every ally's unblocked attack damage
+/// drains it, and more with Gauge Shredder. The other characters' drains it faster too (<see cref="HiddenShredding"/>).
 /// Until it's empty, the enemy hits harder (<see cref="EnemyOverdrivePower"/>). At 0, it's stunned and gets <see cref="BreakPower"/>,
 /// and every player is rewarded (<see cref="RewardPlayers"/>).
 /// </summary>
@@ -63,7 +63,7 @@ public class OverdriveGauges() : CustomSingletonModel(HookType.Combat)
         if (gauge == null)
         {
             if (!IsPrince(ally)) return;
-            if ((ally.GetPowerAmount<GaugeShredderPower>() <= 0 && ForceStrikes.Multiplier(cardSource) <= 1m) || result.TotalDamage + prevented <= 0) return;
+            if (GaugeShredding.Of(ally, cardSource, target) <= 0m || result.TotalDamage + prevented <= 0) return;
             gauge = Create(target, 0);
         }
 
@@ -79,8 +79,7 @@ public class OverdriveGauges() : CustomSingletonModel(HookType.Combat)
 
     /// <summary>What a hit that takes this much HP, and this much Block, takes from the enemy's gauge.</summary>
     public static decimal Drain(Creature enemy, Creature ally, CardModel? card, decimal hpLost, decimal blocked) =>
-        hpLost * (1m + ally.GetPowerAmount<GaugeShredderPower>() / 100m + HiddenShredding(ally, hpLost + blocked))
-               * ForceStrikes.Multiplier(card) * DrainSpeed(enemy);
+        hpLost * (1m + GaugeShredding.Of(ally, card, enemy) / 100m + HiddenShredding(ally, hpLost + blocked)) * DrainSpeed(enemy);
 
     /// <summary>
     /// The Gauge Shredder that the other characters have without being told: the weaker the hit, the more. Block counts in its

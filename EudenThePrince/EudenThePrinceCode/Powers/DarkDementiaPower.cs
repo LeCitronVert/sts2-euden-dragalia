@@ -11,12 +11,12 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace EudenThePrince.EudenThePrinceCode.Powers;
 
 /// <summary>
-/// The owner's next Attack takes no HP, but has Force Strike. The HP it would have taken still drain the Overdrive Gauge
-/// (<see cref="OverdriveGauges"/>). Each card played has its own, for the same Attack: their Force Strikes multiply.
+/// The owner's next Attack takes no HP, but has Gauge Shredder. The HP it would have taken still drain the Overdrive Gauge
+/// (<see cref="OverdriveGauges"/>). Each card played has its own, for the same Attack: their Gauge Shredder adds up.
 /// </summary>
-public class DarkDementiaPower : EudenThePrincePower, IForceStrike
+public class DarkDementiaPower : EudenThePrincePower, IGaugeShredder
 {
-    private const string ForceStrikeVar = "ForceStrike";
+    private const string GaugeShredderVar = "GaugeShredder";
 
     /// <summary>The HP not taken from each enemy by the current hit. The game deals with all of them before the gauges do.</summary>
     private Dictionary<Creature, decimal> _prevented = [];
@@ -25,9 +25,9 @@ public class DarkDementiaPower : EudenThePrincePower, IForceStrike
     public override PowerStackType StackType => PowerStackType.Single;
     public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar(ForceStrikeVar, 1m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar(GaugeShredderVar, 0m)];
 
-    public decimal ForceStrike => DynamicVars[ForceStrikeVar].BaseValue;
+    public decimal GaugeShredder => DynamicVars[GaugeShredderVar].BaseValue;
 
     protected override void DeepCloneFields()
     {
@@ -36,7 +36,7 @@ public class DarkDementiaPower : EudenThePrincePower, IForceStrike
         _prevented = [];
     }
 
-    public void SetForceStrike(decimal forceStrike) => DynamicVars[ForceStrikeVar].BaseValue = forceStrike;
+    public void SetGaugeShredder(decimal gaugeShredder) => DynamicVars[GaugeShredderVar].BaseValue = gaugeShredder;
 
 #if STS2_BETA
     public override decimal ModifyHpLostAfterOstyLate(Creature target, decimal amount, ValueProp props, Creature? dealer,

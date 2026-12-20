@@ -1,23 +1,24 @@
-using EudenThePrince.EudenThePrinceCode.Enums;
 using EudenThePrince.EudenThePrinceCode.Overdrive;
+using EudenThePrince.EudenThePrinceCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace EudenThePrince.EudenThePrinceCode.Cards;
 
-public class SilentReaper() : EudenThePrinceCard(2, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy), IForceStrike
+public class SilentReaper() : EudenThePrinceCard(2, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy), IGaugeShredder
 {
-    private const string ForceStrikeVar = "ForceStrike";
+    private const string GaugeShredderVar = "GaugeShredder";
 
-    public decimal ForceStrike => DynamicVars[ForceStrikeVar].BaseValue;
+    public decimal GaugeShredder => DynamicVars[GaugeShredderVar].BaseValue;
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [PrinceKeywords.ForceStrike];
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<GaugeShredderPower>()];
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(13m, ValueProp.Move), new DynamicVar(ForceStrikeVar, 3m)];
+        [new DamageVar(13m, ValueProp.Move), new DynamicVar(GaugeShredderVar, 200m)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -30,6 +31,6 @@ public class SilentReaper() : EudenThePrinceCard(2, CardType.Attack, CardRarity.
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(4m);
-        DynamicVars[ForceStrikeVar].UpgradeValueBy(1m);
+        DynamicVars[GaugeShredderVar].UpgradeValueBy(100m);
     }
 }

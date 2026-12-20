@@ -11,7 +11,7 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 
 /// <summary>
 /// An enemy's revealed Overdrive Gauge, after Dragalia Lost's: a thinner bar under the right part of its health bar, with
-/// "OVERDRIVE!" over its bottom edge. During a Break, it's full and blue, and says "BREAK!" (tools/build_gauge_words.py).
+/// "OVERDRIVE!" over its bottom edge ("OD!" on small enemies). During a Break, it's full and blue, and says "BREAK!" (tools/build_gauge_words.py).
 /// The powers and the name move down to make room for it. While an Attack is held over the enemy, the part it would take
 /// pulses in red, and a faded "BREAK!" takes the word's place if nothing would be left (<see cref="OverdriveForecast"/>).
 /// A player's is an <see cref="OverdriveArc"/>.
@@ -48,6 +48,9 @@ public static class OverdriveBar
     private const float WordRightGap = 0.13f;
     /// <summary>On small enemies, the word shrinks to this part of the gauge's width.</summary>
     private const float MaxWordWidth = 0.8f;
+
+    /// <summary>When "OVERDRIVE!" would shrink below this height, it's "OD!" instead.</summary>
+    private const float MinOverdriveHeight = 20f;
 
     /// <summary>How far the powers and the name move down.</summary>
     private const float Room = 30f;
@@ -181,13 +184,18 @@ public static class OverdriveBar
         var gaugeWidth = container.Size.X * (1f - Start) - RightInset;
         word.Modulate = Colors.White with { A = opacity };
         word.Texture = WordTexture(name);
-        var size = word.Texture.GetSize();
-        var width = Math.Min(WordHeight * size.X / size.Y, gaugeWidth * MaxWordWidth);
+        if (name == "overdrive" && WordWidth(word.Texture, gaugeWidth) / Aspect(word.Texture) < MinOverdriveHeight)
+            word.Texture = WordTexture("overdrive_short");
+        var width = WordWidth(word.Texture, gaugeWidth);
         word.OffsetRight = -gaugeWidth * WordRightGap;
         word.OffsetLeft = word.OffsetRight - width;
         word.OffsetTop = WordTop;
-        word.OffsetBottom = WordTop + width * size.Y / size.X;
+        word.OffsetBottom = WordTop + width / Aspect(word.Texture);
     }
+
+    private static float WordWidth(Texture2D word, float gaugeWidth) => Math.Min(WordHeight * Aspect(word), gaugeWidth * MaxWordWidth);
+
+    private static float Aspect(Texture2D word) => word.GetSize().Aspect();
 
     private static void MakeRoom(Node creatureNode)
     {
@@ -202,7 +210,7 @@ public static class OverdriveBar
             name.Position += down;
     }
 
-    /// <param name="name">"overdrive" or "break".</param>
+    /// <param name="name">"overdrive", "overdrive_short" or "break".</param>
     internal static Texture2D WordTexture(string name) =>
         GD.Load<Texture2D>(Path.Join(MainFile.ResPath, "images", "gauge", $"{name}.png"));
 

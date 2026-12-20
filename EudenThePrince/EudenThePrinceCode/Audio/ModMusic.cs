@@ -20,7 +20,8 @@ public static class ModMusic
     private static AudioStreamPlayer? _player;
     private static string? _track;
 
-    private static string TrackPath(string name) => Path.Join(MainFile.ResPath, "audio", $"{name}.ogg");
+    /// <summary>Not Path.Join: on Windows, its backslashes would never match a ResourcePath.</summary>
+    private static string TrackPath(string name) => $"{MainFile.ResPath}/audio/{name}.ogg";
 
     /// <summary>BaseLib shares its players between mods: the stream tells whether this one still plays our track.</summary>
     public static bool IsPlaying(string track) =>

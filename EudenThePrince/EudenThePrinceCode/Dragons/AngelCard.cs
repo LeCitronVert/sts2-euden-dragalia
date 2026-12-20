@@ -10,8 +10,8 @@ namespace EudenThePrince.EudenThePrinceCode.Dragons;
 /// </summary>
 public abstract class AngelCard(CardRarity rarity) : DragonCard(rarity)
 {
-    /// <summary>Its Sigil, if it's this one: the Force Strike of its owner's Attacks.</summary>
-    public virtual decimal SigilForceStrike => 1m;
+    /// <summary>Its Sigil, if it's this one: the Gauge Shredder of its owner's Attacks, in %.</summary>
+    public virtual decimal SigilGaugeShredder => 0m;
 
     /// <summary>Its Sigil, if it's this one: what it powers <see cref="AngelicDeclaration"/> up by at the end of the turn.</summary>
     public virtual decimal SigilDeclaration => 0m;

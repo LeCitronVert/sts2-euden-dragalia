@@ -1,7 +1,9 @@
+using System.Reflection;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Nodes.Audio;
 using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
+using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.Saves;
 
 namespace EudenThePrince.EudenThePrinceCode.Audio;
@@ -58,21 +60,43 @@ public static class CharacterSelectMusic
         if (_muted || _selected) Refresh();
     }
 
-    [HarmonyPostfix, HarmonyPatch(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen.SelectCharacter))]
-    public static void Select(NCharacterSelectButton charSelectButton)
-    {
-        _selected = IsEuden(charSelectButton);
-        if (!_selected) _hovered = false;
-        if (_muted || _selected) Refresh();
-    }
-
-    /// <summary>Right away when leaving: the run's music is about to start.</summary>
-    [HarmonyPrefix]
-    [HarmonyPatch(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen.OnSubmenuClosed))]
-    [HarmonyPatch(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen.BeginRun))]
+    /// <summary>In case a screen went away without saying so.</summary>
+    [HarmonyPrefix, HarmonyPatch(typeof(RunManager), nameof(RunManager.Launch))]
     public static void Leave()
     {
         _hovered = _selected = false;
         Stop();
+    }
+
+    /// <summary>Every mode has its own character select screen, with the same buttons. The live branch doesn't have all of them.</summary>
+    private static IEnumerable<MethodBase> OfScreens(params string[] methods) =>
+        AccessTools.GetTypesFromAssembly(typeof(ICharacterSelectButtonDelegate).Assembly)
+            .Where(type => type.IsClass && typeof(ICharacterSelectButtonDelegate).IsAssignableFrom(type))
+            .SelectMany(screen => methods.Select(method => AccessTools.DeclaredMethod(screen, method)))
+            .Where(method => method != null);
+
+    [HarmonyPatch]
+    public static class SelectPatch
+    {
+        private static IEnumerable<MethodBase> TargetMethods() => OfScreens(nameof(NCharacterSelectScreen.SelectCharacter));
+
+        [HarmonyPostfix]
+        public static void Select(NCharacterSelectButton charSelectButton)
+        {
+            _selected = IsEuden(charSelectButton);
+            if (!_selected) _hovered = false;
+            if (_muted || _selected) Refresh();
+        }
+    }
+
+    /// <summary>Right away when leaving: the run's music is about to start.</summary>
+    [HarmonyPatch]
+    public static class LeavePatch
+    {
+        private static IEnumerable<MethodBase> TargetMethods() =>
+            OfScreens(nameof(NCharacterSelectScreen.OnSubmenuClosed), nameof(NCharacterSelectScreen.BeginRun));
+
+        [HarmonyPrefix]
+        public static void Prefix() => Leave();
     }
 }

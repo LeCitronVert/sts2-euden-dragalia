@@ -1,4 +1,3 @@
-using EudenThePrince.EudenThePrinceCode.Enums;
 using EudenThePrince.EudenThePrinceCode.Overdrive;
 using EudenThePrince.EudenThePrinceCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
@@ -11,18 +10,17 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace EudenThePrince.EudenThePrinceCode.Cards;
 
-public class SacredBlade() : EudenThePrinceCard(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy), IForceStrike
+public class SacredBlade() : EudenThePrinceCard(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy), IGaugeShredder
 {
-    private const string ForceStrikeVar = "ForceStrike";
+    private const string GaugeShredderVar = "GaugeShredder";
 
-    public decimal ForceStrike => DynamicVars[ForceStrikeVar].BaseValue;
-
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [PrinceKeywords.ForceStrike];
+    public decimal GaugeShredder => DynamicVars[GaugeShredderVar].BaseValue;
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new DamageVar(8m, ValueProp.Move), new PowerVar<ParalysisPower>(1m), new DynamicVar(ForceStrikeVar, 2m)];
+        [new DamageVar(8m, ValueProp.Move), new PowerVar<ParalysisPower>(1m), new DynamicVar(GaugeShredderVar, 100m)];
 
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<ParalysisPower>()];
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [HoverTipFactory.FromPower<GaugeShredderPower>(), HoverTipFactory.FromPower<ParalysisPower>()];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -39,6 +37,6 @@ public class SacredBlade() : EudenThePrinceCard(1, CardType.Attack, CardRarity.U
     {
         DynamicVars.Damage.UpgradeValueBy(4m);
         DynamicVars[nameof(ParalysisPower)].UpgradeValueBy(1m);
-        DynamicVars[ForceStrikeVar].UpgradeValueBy(1m);
+        DynamicVars[GaugeShredderVar].UpgradeValueBy(100m);
     }
 }
