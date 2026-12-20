@@ -78,6 +78,7 @@ LIBRARIES = {
         "imperial_castling": (["Imperial Castling"], False),
         "victoria_strategy": (["Victoria Strategy"], False),
         "lethal_stratagem": (["Lethal Stratagem"], False),
+        "renegade_dragonfall": (["Renegade Dragonfall"], False),
         # These two with a shorter pause before they strike
         "floral_revolution": (["SWD_SKL_01_01_11025901>SWD_SKL_01_02_11025901>SWD_SKL_01_03_11025901"], False),
         "counter_fang": (["AXE_SKL_02_01_10004202>AXE_SKL_02_02_10004202&ts=4>AXE_SKL_02_03_10004202"], False),
@@ -231,6 +232,19 @@ LIBRARIES = {
         "attack": (["D21017301_040_01"], False),  # Combo, its first hit
         "holy_oppression": (["D21017301_070_01>D21017301_070_02>D21017301_070_03"], False),  # Dragon Strike
         "ultimate": (["D21017301_060_01"], False),  # Holy Bastion: same name as the card
+    },
+    # d210115_01. She only comes behind the player for her skill (Visuals/DragonCameo.cs)
+    "andromeda_animations": {
+        "idle": (["D21011501_000_01"], True),  # Idle
+        "ultimate": (["D21011501_060_01"], False),  # Unblessed Bonds
+    },
+    # Exalted Glory's: Elisanne, Ranzal, Cleo and Luca, who all share these (Visuals/StrifeFinaleInterop.cs)
+    "allies_animations": {
+        "idle": (["Idle"], True),
+        "hallowed_waters": (["LAN_SKL_01_01_10000201"], False),  # Elisanne's
+        "tornado_bash": (["AXE_004_02"], False),  # Ranzal: Axe's 1 Spin, as the card's
+        "elder_cure": (["Elder Cure"], False),  # Cleo's
+        "radiant_bonds": (["Radiant Bonds"], False),  # Luca's
     },
     # Onmyoji Incantation's shikigami: e0150101, the viewer's Lesser Demon
     "shikigami_animations": {

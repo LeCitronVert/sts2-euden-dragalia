@@ -37,6 +37,8 @@ namespace EudenThePrince.EudenThePrinceCode.Dragons;
 /// became keeps its own, whatever his energy. Angels also have a Sigil, for a whole gauge of it.</item>
 /// <item>With <see cref="NewFormPower"/>, none of it works any more, and a full gauge starts his Overdrive instead.
 /// During it, what he gains fills the Overdrive Gauge back up (<see cref="OverdrivePower"/>).</item>
+/// <item>With a <see cref="RenegadeQueen"/>, the Dragon Energy starts an Overdrive too, when its owner wants, instead of
+/// shapeshifting (<see cref="OverdriveToggle"/>). The Pacts still work.</item>
 /// </list>
 /// </summary>
 public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
@@ -77,7 +79,7 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
 
     /// <summary>
     /// The size of the player's gauge, in %, for both the Dragon Energy and the Shapeshift Gauge: the Prince's own, and what
-    /// others share with him. Someone else only has the shared part.
+    /// others share with him. Someone else only has the shared part. A <see cref="RenegadeQueen"/> adds its own to either.
     /// </summary>
     private static int BaseCapacity(Player player)
     {
@@ -85,7 +87,7 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         var isOwnGauge = player.Character is Character.EudenThePrince || player.Relics.Any(relic => relic is DragonEnergyRelic)
             // A Dragon that came from somewhere else, Exhausted while they are one
             || (shared == 0 && (DragonPile.DragonsOf(player).Count > 0 || player.Creature.HasPower<ShapeshiftedPower>()));
-        return (isOwnGauge ? OwnCapacity : 0) + shared;
+        return (isOwnGauge ? OwnCapacity : 0) + shared + RenegadeQueen.EquippedBy(player).Sum(card => card.Capacity);
     }
 
     /// <summary>The player's Dragon Energy, in %.</summary>
@@ -120,6 +122,14 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         return true;
     }
 
+    /// <summary>Takes everything the player has, and returns it.</summary>
+    public static decimal UseAllEnergy(Player player)
+    {
+        var energy = Energy(player);
+        SetEnergy(player, 0m);
+        return energy;
+    }
+
     private static void SetEnergy(Player player, decimal percent) =>
         SavedEnergy.Set(player, (int)(Math.Clamp(percent, 0m, Capacity(player)) * Unit));
 
@@ -138,6 +148,7 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         && player.PlayerCombatState?.Phase == PlayerTurnPhase.Play
         && !player.Creature.HasPower<ShapeshiftedPower>()
         && !player.Creature.HasPower<NewFormPower>()
+        && !OverdriveToggle.IsUsedBy(player)
         && !IsLocked(player)
         && Energy(player) >= EnergyCost
         && DragonPile.DragonsOf(player).Count > 0;
@@ -158,6 +169,12 @@ public class Shapeshifting() : CustomSingletonModel(HookType.Combat)
         if (creature.CombatState is not { } combat) return;
 
         SetEnergy(player, Energy(player) - EnergyCost);
+        if (!dragon.IsShapeshift)
+        {
+            await dragon.InsteadOfShapeshifting(choiceContext);
+            await CardCmd.Exhaust(choiceContext, dragon);
+            return;
+        }
         ShapeshiftMusic.Start(player);
         ShapeshiftVisuals.Charge(creature);
         await CreatureCmd.TriggerAnim(creature, "shapeshift", TransformDelay);

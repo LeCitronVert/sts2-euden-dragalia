@@ -167,6 +167,7 @@ public static class ShapeshiftVisuals
     public static Node? FindModel(Creature creature) =>
         NCombatRoom.Instance?.GetCreatureNode(creature) is { } node ? FindModel(node) : null;
 
-    private static Node? FindModel(Node node) =>
+    /// <summary>The same, in visuals that may not be a creature's.</summary>
+    public static Node? FindModel(Node node) =>
         node.HasMethod("shapeshift") ? node : node.GetChildren().Select(FindModel).FirstOrDefault(found => found != null);
 }

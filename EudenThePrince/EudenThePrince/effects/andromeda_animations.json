@@ -1,0 +1,1 @@
+{"ultimate":[{"at":0.0,"effect":"EFF_DRG_21011501_002","trigger":8,"place":"root","offset":[0.0,0.0,0.0]},{"at":0.0,"effect":"EFF_DRG_21011501_002","trigger":10,"place":"bone","offset":[0.0,0.0,0.0],"bone":"jHandR","turns":true,"follows":true},{"at":0.667,"effect":"EFF_DRG_21011501_002","trigger":9,"place":"target","offset":[0.0,0.0,0.0]}]}

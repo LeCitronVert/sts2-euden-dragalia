@@ -26,6 +26,7 @@ const ANIMATION_WEAPONS := {
 	&"combustion_slash": BLADE,
 	&"shadow_weaver": DAGGERS,
 	&"silent_reaper": DAGGERS,
+	&"renegade_dragonfall": DAGGERS,
 	&"tornado_bash": AXE,
 	&"counter_fang": AXE,
 	&"radiant_bonds": BOW,

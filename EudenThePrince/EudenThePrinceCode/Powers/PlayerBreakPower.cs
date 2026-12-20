@@ -24,8 +24,14 @@ public class PlayerBreakPower : EudenThePrincePower
 
     public override Task AfterApplied(Creature? applier, CardModel? cardSource)
     {
-        OverdriveArc.Show(Owner);
+        OverdriveBar.Refresh(Owner);
         if (Owner.Player is { PlayerCombatState.Phase: PlayerTurnPhase.Play } player) SkipTurn(player);
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterRemoved(Creature oldOwner)
+    {
+        OverdriveBar.Refresh(oldOwner);
         return Task.CompletedTask;
     }
 

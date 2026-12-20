@@ -83,9 +83,12 @@ public class Shareshifting() : CustomSingletonModel(HookType.Combat)
         return Task.CompletedTask;
     }
 
+    /// <summary>The cards of the event A Dragon's Shape, for another character: they'd have no way to fill their gauge either.</summary>
+    private static bool HasEventCard(Player player) => player.Deck.Cards.Any(card => card is Andromeda or RenegadeQueen);
+
     private static void GainEnergy(Player player, decimal energy = EnergyGain)
     {
-        if (SharedGauge(player) > 0 && !player.Relics.Any(relic => relic is DragonEnergyRelic))
-            Shapeshifting.GainEnergy(player, energy);
+        if (player.Relics.Any(relic => relic is DragonEnergyRelic)) return;
+        if (SharedGauge(player) > 0 || HasEventCard(player)) Shapeshifting.GainEnergy(player, energy);
     }
 }

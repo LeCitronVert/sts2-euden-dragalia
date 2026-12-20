@@ -1,3 +1,4 @@
+using EudenThePrince.EudenThePrinceCode.Cards;
 using EudenThePrince.EudenThePrinceCode.Dragons;
 using EudenThePrince.EudenThePrinceCode.Wyrmprints;
 using EudenThePrince.EudenThePrinceCode.Powers;
@@ -18,8 +19,8 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 /// shapeshift, with a bar of segments of 50% on its left: two, unless a Shareshift, a Father's Love or a Broken Identity is equipped. The bar shows the Dragon
 /// Energy, then the Shapeshift Gauge (gold) while Shapeshifted, with what the enemies' intended attacks and Poison are about to take in red. Under the relics, in
 /// combat only. While shapeshifting is locked, the portrait is black with a red stripe across it. On its right, what the Pacts
-/// do (<see cref="PactColumn"/>). With <see cref="NewFormPower"/>, it can't be clicked, and shows the Overdrive Gauge (orange) during
-/// Overdrive. The other players see a <see cref="MiniDragonGauge"/>.
+/// do (<see cref="PactColumn"/>). With <see cref="NewFormPower"/>, it can't be clicked, and shows the Overdrive Gauge (blue) during
+/// Overdrive. With a <see cref="RenegadeQueen"/>, it's the same, but a click starts the Overdrive (<see cref="OverdriveToggle"/>). The other players see a <see cref="MiniDragonGauge"/>.
 /// </summary>
 public sealed class DragonGauge
 {
@@ -31,7 +32,7 @@ public sealed class DragonGauge
     private static readonly Color FullSegment = new("bfe6ff");
     private static readonly Color PartialSegment = new("4a8ff0");
     private static readonly Color ShapeshiftSegment = new("ffc94a");
-    private static readonly Color OverdriveSegment = new("f39a3d");
+    private static readonly Color OverdriveSegment = new("2f6bff");
     private static readonly Color Forecast = new("ff2a2a");
     private static readonly Color HpLoss = new("ff6b6b");
     private static readonly Color LockStripe = new("d81e1e");
@@ -186,7 +187,7 @@ public sealed class DragonGauge
     /// <summary>The Prince, or anybody else who got a Dragon or some Dragon Energy.</summary>
     internal static bool IsUsedBy(Player player) =>
         player.Character is Character.EudenThePrince || Shapeshifting.Energy(player) > 0m
-        || DragonPile.DragonsOf(player).Count > 0 || player.Creature.HasPower<ShapeshiftedPower>();
+        || DragonPile.DragonsOf(player).Count > 0 || OverdriveToggle.IsUsedBy(player) || player.Creature.HasPower<ShapeshiftedPower>();
 
     /// <summary>Where another gauge can go: on the right of this one and its Pacts, or in its place when it's hidden.</summary>
     public Vector2 NextPosition() => TargetPosition() + new Vector2(Root.Visible ? Size.X + PactGap + PactColumnWidth : 0f, 0f);
@@ -208,7 +209,7 @@ public sealed class DragonGauge
     {
         var capacity = Shapeshifting.Capacity(player);
         var creature = player.Creature;
-        if (creature.HasPower<NewFormPower>())
+        if (creature.HasPower<NewFormPower>() || OverdriveToggle.IsUsedBy(player))
         {
             return creature.GetPower<OverdrivePower>() is { } overdrive
                 ? (overdrive.Amount * (decimal)capacity / overdrive.Max, capacity, Mode.Overdrive)
@@ -226,15 +227,15 @@ public sealed class DragonGauge
     {
         var (value, capacity, mode) = ReadBar(player);
         var portrait = mode is Mode.NewForm or Mode.Overdrive
-            ? Path.Join(MainFile.ResPath, "images", "gauge", "new_form.png")
+            ? Path.Join(MainFile.ResPath, "images", "gauge", player.Creature.HasPower<NewFormPower>() ? "new_form.png" : "renegade_queen.png")
             : (CurrentDragon(player) ?? DragonPile.DragonsOf(player).FirstOrDefault())?.GaugePortraitPath;
         var forecast = mode == Mode.Shapeshifted ? Forecasted(player) : default;
         var isEnergy = mode == Mode.DragonEnergy;
-        return new State(value, capacity, forecast, mode, isEnergy && CanClick(player), isEnergy && Shapeshifting.IsLocked(player), portrait);
+        return new State(value, capacity, forecast, mode, CanClick(player), isEnergy && Shapeshifting.IsLocked(player), portrait);
     }
 
     private static bool CanClick(Player player) =>
-        Shapeshifting.CanShapeshift(player)
+        (Shapeshifting.CanShapeshift(player) || OverdriveToggle.CanEnter(player))
         && !CombatManager.Instance.PlayerActionsDisabled
         && !CombatManager.Instance.IsPlayerReadyToEndTurn(player);
 
@@ -271,7 +272,8 @@ public sealed class DragonGauge
         Root.AcceptEvent();
         if (LocalPlayer is not { } player || !CanClick(player)) return;
         NHoverTipSet.Remove(Root);
-        RunManager.Instance.ActionQueueSynchronizer.RequestEnqueue(new ShapeshiftAction(player));
+        RunManager.Instance.ActionQueueSynchronizer.RequestEnqueue(
+            OverdriveToggle.IsUsedBy(player) ? new OverdriveAction(player) : new ShapeshiftAction(player));
     }
 
     private void ShowHoverTips()
@@ -280,7 +282,8 @@ public sealed class DragonGauge
         var key = _state.Mode switch
         {
             Mode.Shapeshifted => "EUDENTHEPRINCE-SHAPESHIFT_GAUGE",
-            Mode.NewForm or Mode.Overdrive => "EUDENTHEPRINCE-OVERDRIVE_GAUGE",
+            Mode.NewForm or Mode.Overdrive => OverdriveToggle.IsUsedBy(player)
+                ? "EUDENTHEPRINCE-OVERDRIVE_GAUGE_TOGGLE" : "EUDENTHEPRINCE-OVERDRIVE_GAUGE",
             _ => "EUDENTHEPRINCE-DRAGON_GAUGE",
         };
         var description = new LocString("static_hover_tips", $"{key}.description");

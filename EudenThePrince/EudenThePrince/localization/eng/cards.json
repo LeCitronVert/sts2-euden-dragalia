@@ -259,5 +259,11 @@
   "EUDENTHEPRINCE-DEFENSE_DOUBLEBUFF.description": "Lose {DexterityPower} [gold]Dexterity[/gold].\nWhenever you gain [gold]Block[/gold], gain as much [gold]Life Shield[/gold].",
   "EUDENTHEPRINCE-BROKEN_IDENTITY.title": "Broken Identity",
   "EUDENTHEPRINCE-BROKEN_IDENTITY.description": "[gold]Wyrmprint[/gold]: Your Shapeshift Gauge is halved and you have -{DragonHastePower}% [gold]Dragon Haste[/gold]. At the end of combat, [gold]Upgrade[/gold] ALL Dragons in your [gold]Deck[/gold]{IfUpgraded:show: twice|}.",
-  "EUDENTHEPRINCE-BANISH_EVIL.resting": "[gold]Sitting out[/gold]: {Left} {Left:plural:fight|fights} left."
+  "EUDENTHEPRINCE-BANISH_EVIL.resting": "[gold]Sitting out[/gold]: {Left} {Left:plural:fight|fights} left.",
+  "EUDENTHEPRINCE-ANDROMEDA.title": "Andromeda",
+  "EUDENTHEPRINCE-ANDROMEDA.description": "[gold]Pact[/gold]: Gain {PactVigor:diff()} [gold]Vigor[/gold] whenever you gain a buff or debuff.\nWhen you try to Shapeshift, instead gain {LifeShieldPower:diff()} [gold]Life Shield[/gold].",
+  "EUDENTHEPRINCE-RENEGADE_QUEEN.title": "Renegade Queen",
+  "EUDENTHEPRINCE-RENEGADE_QUEEN.description": "[gold]Wyrmprint[/gold]: Grants an Overdrive Gauge with {Capacity:diff()}% capacity, replacing your Shapeshift Gauge. When it's at least 50% full, you can click it to enter [gold]Overdrive[/gold].\nIn [gold]Overdrive[/gold], play [gold]{IfUpgraded:show:Renegade Dragonfall+|Renegade Dragonfall}[/gold] at the start of each turn.",
+  "EUDENTHEPRINCE-RENEGADE_DRAGONFALL.title": "Renegade Dragonfall",
+  "EUDENTHEPRINCE-RENEGADE_DRAGONFALL.description": "Deal {InCombat:{CalculatedDamage:diff()}|{CalculationBase:diff()}} damage to ALL enemies.\nDeals {ExtraDamage:diff()} additional damage for each unique buff you have."
 }

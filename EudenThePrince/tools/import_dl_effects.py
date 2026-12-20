@@ -64,6 +64,7 @@ ACTIONS = {
         "sacred_blade": [(200005, 0.2)],
         "parrying_slash": [(191233, 1.6)],  # The counter is its last part
         "counter_fang": [(491370, None), (491371, None)],  # In two actions
+        "renegade_dragonfall": [(391201, None)],  # Only exists once Bellina is transformed: not one of her two skills
         # Only seen on the dragons
         **{name: [] for name in ("ultimate", "fire_breath", "thunder_bolt", "killer_shadow", "gold_fumble", "primal_sweep",
                                  "celestial_skewer", "angelic_jab", "holy_oppression")},
@@ -93,6 +94,7 @@ RESIZED = {  # {(effect, number of the unit in it): size}. 0 to leave it out
     ("EFF_DRG_21013101_002", 3): 0.35, ("EFF_DRG_21016401_002", 32): 0.4,
     ("EFF_DRG_21016301_001", 21): 0, ("EFF_DRG_21016501_001", 32): 0,  # Flat slabs, next to the model
     ("EFF_KAT_04s0302_003", 0): 0,  # A plain disc
+    ("EFF_DAG_04s0205_001", 28): 0,  # A glow that ends up far behind the enemies
 }
 ELEMENT = 3
 # The weapons' usual attacks are a single effect instead, with a trigger for each element: these 5, then the one without any

@@ -14,7 +14,8 @@ namespace EudenThePrince.EudenThePrinceCode.Visuals;
 /// "OVERDRIVE!" over its bottom edge ("OD!" on small enemies). During a Break, it's full and blue, and says "BREAK!" (tools/build_gauge_words.py).
 /// The powers and the name move down to make room for it. While an Attack is held over the enemy, the part it would take
 /// pulses in red, and a faded "BREAK!" takes the word's place if nothing would be left (<see cref="OverdriveForecast"/>).
-/// A player's is an <see cref="OverdriveArc"/>.
+/// A player's (<see cref="OverdrivePower"/>) looks the same, but it's blue, with "OD!", and red during their Break
+/// (<see cref="PlayerBreakPower"/>). It goes away when neither is there any more.
 /// </summary>
 public static class OverdriveBar
 {
@@ -26,8 +27,9 @@ public static class OverdriveBar
     internal static readonly Color Frame = new("0a1a2e");
     internal static readonly Color Track = new("465058");
     // From left to right
-    internal static readonly Color[] OverdriveColors = [new("f6d766"), new("ee9c48"), new("f8cf6a")];
-    internal static readonly Color[] BreakColors = [new("8fdcff"), new("3c8cf0"), new("7fd0ff")];
+    private static readonly Color[] OrangeColors = [new("f6d766"), new("ee9c48"), new("f8cf6a")];
+    internal static readonly Color[] BlueColors = [new("8fdcff"), new("3c8cf0"), new("7fd0ff")];
+    internal static readonly Color[] RedColors = [new("ff9a8a"), new("d8262c"), new("ff7f70")];
     private static readonly Color Forecast = new("a81616");
     /// <summary>Its opacity goes back and forth between 1 and this.</summary>
     private const float ForecastFade = 0.45f;
@@ -60,31 +62,55 @@ public static class OverdriveBar
     private static readonly AccessTools.FieldRef<NPowerContainer, Vector2?> PowersPositionRef =
         AccessTools.FieldRefAccess<NPowerContainer, Vector2?>("_originalPosition");
 
-    private static Texture2D? _overdriveFill;
-    private static Texture2D? _breakFill;
+    /// <summary>What a bar shows.</summary>
+    /// <param name="Ratio">The part of it that's filled, from 0 to 1.</param>
+    private readonly record struct Look(float Ratio, Texture2D Fill, string Word);
 
-    public static void Refresh(Creature enemy)
+    private static readonly Lazy<Texture2D> OrangeFill = new(() => Gradient(OrangeColors));
+    private static readonly Lazy<Texture2D> BlueFill = new(() => Gradient(BlueColors));
+    private static readonly Lazy<Texture2D> RedFill = new(() => Gradient(RedColors));
+
+    /// <summary>Null when the creature has no bar.</summary>
+    private static Look? LookOf(Creature creature)
     {
-        if (OverdriveGauges.Of(enemy) is not { } gauge) return;
-        if (NCombatRoom.Instance?.GetCreatureNode(enemy) is not { } node) return;
+        if (creature.IsPlayer)
+        {
+            if (creature.HasPower<PlayerBreakPower>()) return new Look(1f, RedFill.Value, "break_player");
+            return creature.GetPower<OverdrivePower>() is { } overdrive
+                ? new Look(Math.Clamp(overdrive.Amount / (float)overdrive.Max, 0f, 1f), BlueFill.Value, "overdrive_player")
+                : null;
+        }
+        if (OverdriveGauges.Of(creature) is not { } gauge) return null;
+        return creature.HasPower<BreakPower>()
+            ? new Look(1f, BlueFill.Value, "break")
+            : new Look((float)(gauge.Value / gauge.Max), OrangeFill.Value, "overdrive");
+    }
+
+    public static void Refresh(Creature creature)
+    {
+        if (NCombatRoom.Instance?.GetCreatureNode(creature) is not { } node) return;
         if (Find<NHealthBar>(node)?.HpBarContainer is not { } container) return;
 
         var bar = container.GetNodeOrNull<Control>(NodeName);
+        if (LookOf(creature) is not { } look)
+        {
+            // A player's only: the enemies keep theirs
+            if (bar == null || !creature.IsPlayer) return;
+            container.RemoveChild(bar);
+            bar.QueueFree();
+            MakeRoom(node, -Room);
+            return;
+        }
         if (bar == null)
         {
             bar = Create(container);
-            MakeRoom(node);
+            MakeRoom(node, Room);
         }
 
-        var isBroken = enemy.HasPower<BreakPower>();
         var fill = bar.GetNode<TextureRect>($"Track/{FillName}");
-        fill.Texture = isBroken
-            ? _breakFill ??= Gradient(BreakColors)
-            : _overdriveFill ??= Gradient(OverdriveColors);
-        var ratio = isBroken ? 1f : (float)(gauge.Value / gauge.Max);
-        fill.CreateTween().TweenProperty(fill, "anchor_right", ratio, TweenSeconds);
-
-        SetWord(container, bar, isBroken ? "break" : "overdrive");
+        fill.Texture = look.Fill;
+        fill.CreateTween().TweenProperty(fill, "anchor_right", look.Ratio, TweenSeconds);
+        SetWord(container, bar, look.Word);
     }
 
     /// <summary>What the card would do to this enemy's gauge, until <see cref="HideForecasts"/>.</summary>
@@ -197,9 +223,9 @@ public static class OverdriveBar
 
     private static float Aspect(Texture2D word) => word.GetSize().Aspect();
 
-    private static void MakeRoom(Node creatureNode)
+    private static void MakeRoom(Node creatureNode, float room)
     {
-        var down = new Vector2(0f, Room);
+        var down = new Vector2(0f, room);
         if (Find<NPowerContainer>(creatureNode) is { } powers)
         {
             // It goes back to this one whenever its powers change
@@ -210,7 +236,7 @@ public static class OverdriveBar
             name.Position += down;
     }
 
-    /// <param name="name">"overdrive", "overdrive_short" or "break".</param>
+    /// <param name="name">"overdrive", "overdrive_short", "break", "overdrive_player" or "break_player".</param>
     internal static Texture2D WordTexture(string name) =>
         GD.Load<Texture2D>(Path.Join(MainFile.ResPath, "images", "gauge", $"{name}.png"));
 

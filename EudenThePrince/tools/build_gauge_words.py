@@ -1,5 +1,6 @@
-"""Draws the words of the enemies' Overdrive Gauge, like Dragalia Lost's, and the icon of the Overdrive powers in the same
-style. Uses one of macOS's fonts.
+"""Draws the words of the Overdrive Gauges, like Dragalia Lost's, and the icon of the Overdrive powers in the same style: the
+enemies' are orange (Break: blue), the players' blue (Break: red). Also makes the players' Break icon, a red version of the
+enemies'. Uses one of macOS's fonts.
 
 Usage: python3 tools/build_gauge_words.py
 """
@@ -19,10 +20,18 @@ WORDS = {
     "OD!": ("overdrive_short", ("fff4fa", "f6cfe6", "ffffff"), "682438"),  # On small enemies
     "BREAK!": ("break", ("f4fbff", "bfe2ff", "ffffff"), "1c3c78"),
 }
+PLAYER_WORDS = {
+    "OD!": ("overdrive_player", ("f4fbff", "bfe2ff", "ffffff"), "1c3c78"),
+    "BREAK!": ("break_player", ("fff6f4", "ffc9c2", "ffffff"), "7a1418"),
+}
 
 ICON_WORD = "OD!"
-ICON_COLORS = (("ffffff", "ffd9ee", "ff8fc4", "ffc4e0"), "682438")  # More contrast than the gauge's: it's seen smaller
-ICONS = ("overdrive_power", "enemy_overdrive_power")
+# More contrast than the gauge's: they're seen smaller
+ICONS = {
+    "enemy_overdrive_power": (("ffffff", "ffd9ee", "ff8fc4", "ffc4e0"), "682438"),
+    "overdrive_power": (("ffffff", "d3ecff", "5aaeff", "b4dcff"), "163a80"),
+}
+RED_ICON = ("break_power", "player_break_power")  # From the first
 ICON_SIZES = {"powers": 64, "powers/big": 256}
 ICON_OUTLINE = 0.13  # Of the capitals' height
 ICON_STRETCH = 1.3  # Taller letters, to fill the square
@@ -64,23 +73,34 @@ def draw_word(word, colors, outline, cap_height, stroke):
     return image
 
 
+def redden(image):
+    """The same picture in shades of red. Its brightest parts stay light, and its dark background gets a little red."""
+    tones = ImageOps.colorize(image.convert("L"), black="#1a0407", mid="#d3222a", white="#fff0ec", midpoint=120)
+    tones.putalpha(image.getchannel("A"))
+    return tones
+
+
 def main():
-    for word, (name, colors, outline) in WORDS.items():
+    for word, (name, colors, outline) in [*WORDS.items(), *PLAYER_WORDS.items()]:
         image = draw_word(word, colors, outline, CAP_HEIGHT * DRAW, OUTLINE * DRAW)
         image = image.resize((image.width // DRAW, image.height // DRAW), Image.LANCZOS)
         image.save(IMAGES / "gauge" / f"{name}.png")
         print(name, image.size)
 
-    word = draw_word(ICON_WORD, *ICON_COLORS, 800, round(800 * ICON_OUTLINE))
-    word = word.crop(word.getbbox())
-    for folder, size in ICON_SIZES.items():
-        width = size - 2 * round(size / 64)
-        fitted = word.resize((width, round(word.height * width / word.width * ICON_STRETCH)), Image.LANCZOS)
-        icon = Image.new("RGBA", (size, size))
-        icon.paste(fitted, ((size - fitted.width) // 2, (size - fitted.height) // 2))
-        for name in ICONS:
+    for name, icon_colors in ICONS.items():
+        word = draw_word(ICON_WORD, *icon_colors, 800, round(800 * ICON_OUTLINE))
+        word = word.crop(word.getbbox())
+        for folder, size in ICON_SIZES.items():
+            width = size - 2 * round(size / 64)
+            fitted = word.resize((width, round(word.height * width / word.width * ICON_STRETCH)), Image.LANCZOS)
+            icon = Image.new("RGBA", (size, size))
+            icon.paste(fitted, ((size - fitted.width) // 2, (size - fitted.height) // 2))
             icon.save(IMAGES / folder / f"{name}.png")
-        print(folder, icon.size, fitted.size)
+            print(folder, name, icon.size, fitted.size)
+
+    source, name = RED_ICON
+    for folder in ICON_SIZES:
+        redden(Image.open(IMAGES / folder / f"{source}.png").convert("RGBA")).save(IMAGES / folder / f"{name}.png")
 
 
 if __name__ == "__main__":

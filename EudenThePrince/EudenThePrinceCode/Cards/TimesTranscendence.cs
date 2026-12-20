@@ -36,7 +36,7 @@ public class TimesTranscendence() : EudenThePrinceCard(1, CardType.Skill, CardRa
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         if (CombatState is not { } combat) return;
-        var abilities = OtherAbilities.Select(dragon => dragon.CreateSkill(dragon.Ability, combat)).ToList();
+        var abilities = OtherAbilities.Select(dragon => dragon.CreateSkill(dragon.Ability!, combat)).ToList();
         if (abilities.Count == 0) return;
         var ability = abilities[0];
         if (abilities.Count > 1)

@@ -12,7 +12,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace EudenThePrince.EudenThePrinceCode.Powers;
 
 /// <summary>
-/// A player's Overdrive (<see cref="NewFormPower"/>): more Attack damage, the more is left of the gauge (the amount, at first their
+/// A player's Overdrive (<see cref="NewFormPower"/>, <see cref="Cards.RenegadeQueen"/>): more Attack damage, the more is left of the gauge (the amount, at first their
 /// max HP), until it's empty. Only unblocked attack damage drains it. The Dragon Energy they gain fills it back up.
 /// </summary>
 public class OverdrivePower : EudenThePrincePower
@@ -42,9 +42,18 @@ public class OverdrivePower : EudenThePrincePower
     public override Task AfterApplied(Creature? applier, CardModel? cardSource)
     {
         Max = Math.Max(1, Amount);
-        OverdriveArc.Show(Owner);
+        OverdriveBar.Refresh(Owner);
         return Task.CompletedTask;
     }
+
+    public override Task AfterRemoved(Creature oldOwner)
+    {
+        OverdriveBar.Refresh(oldOwner);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>For an Overdrive that doesn't start with a full gauge: how much of it is filled, from 0 to 1.</summary>
+    public void StartAt(decimal ratio) => ChangeGauge(Math.Ceiling(ratio * Max) - Max);
 
     public override decimal ModifyDamageMultiplicative(Creature? target, decimal amount, ValueProp props, Creature? dealer,
         CardModel? cardSource, CardPlay? cardPlay) =>
@@ -77,5 +86,6 @@ public class OverdrivePower : EudenThePrincePower
         // First, for whatever the new amount refreshes
         DynamicVars[BonusVar].BaseValue = Math.Round(FullBonus * shown / Max);
         SetAmount(shown);
+        OverdriveBar.Refresh(Owner);
     }
 }

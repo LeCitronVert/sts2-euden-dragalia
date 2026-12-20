@@ -23,7 +23,7 @@ POWERS = {
     "dragon_haste": ["dragon_haste"],
     "gauge_shredder": ["gauge_shredder"],
     "gauge_punisher": ["gauge_punisher"],
-    "break": ["break", "player_break"],
+    "break": ["break"],  # The players' is a red version of it: run build_gauge_words.py afterwards
     "shapeshifted": ["shapeshifted"],
     "life_shield": ["life_shield"],
     "paralysis": ["paralysis"],

@@ -35,5 +35,7 @@
   "EUDENTHEPRINCE-PACT_TURN_GAUGE.title": "Pact: Gauge each turn",
   "EUDENTHEPRINCE-PACT_TURN_GAUGE.description": "At the end of your turn, gain [blue]{Amount}%[/blue] [gold]Gauge Shredder[/gold] and [gold]Gauge Punisher[/gold].\nFrom: {Dragons}.",
   "EUDENTHEPRINCE-PACT_POINTS.title": "Pact: Uriel's Points",
-  "EUDENTHEPRINCE-PACT_POINTS.description": "Gain [blue]{Amount}[/blue] Points when you fully block an attack or deal unblocked damage with an Attack. Lose some when you take unblocked attack damage or fail to break [gold]Block[/gold].\nFrom: {Dragons}."
+  "EUDENTHEPRINCE-PACT_POINTS.description": "Gain [blue]{Amount}[/blue] Points when you fully block an attack or deal unblocked damage with an Attack. Lose some when you take unblocked attack damage or fail to break [gold]Block[/gold].\nFrom: {Dragons}.",
+  "EUDENTHEPRINCE-OVERDRIVE_GAUGE_TOGGLE.title": "Overdrive Gauge",
+  "EUDENTHEPRINCE-OVERDRIVE_GAUGE_TOGGLE.description": "When it's at least 50% full, click to enter [gold]Overdrive[/gold]. Unblocked Attack damage taken then drains this gauge, and Dragon Energy gained refills it. The more is left, the more Attack damage you deal. When it reaches 0, enter [gold]Break[/gold].\nDragon Energy persists between fights."
 }

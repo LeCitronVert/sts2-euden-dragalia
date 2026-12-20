@@ -16,6 +16,12 @@ public class WyrmprintEvents() : CustomSingletonModel(HookType.Combat)
         foreach (var card in combat.Players.SelectMany(WyrmprintPile.WyrmprintsOf).ToList()) await card.OnCombatStart();
     }
 
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
+    {
+        if (player.Creature.IsDead) return;
+        foreach (var card in WyrmprintPile.WyrmprintsOf(player)) await card.OnTurnStart(choiceContext);
+    }
+
     public override async Task AfterCurrentHpChanged(Creature creature, decimal delta)
     {
         if (creature is not { Player: { } player, IsAlive: true }) return;

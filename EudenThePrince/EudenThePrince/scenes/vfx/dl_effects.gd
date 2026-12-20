@@ -76,6 +76,9 @@ const TRAVEL := 0.2
 ## The same, from the sky.
 const FALL := 0.25
 
+## Effects that don't show, for when something else does it better.
+var without: Array = []
+
 var _model: Sprite2D
 ## The game's pixels for one of the model's, and where this is in it.
 var _pixel: Vector2
@@ -161,6 +164,7 @@ func _on_animation_started(animation: StringName) -> void:
 	_animation = animation
 	_position = 0.0
 	_pending = (_table.get(String(animation), []) as Array).duplicate() if _model.has_effects() else []
+	_pending = _pending.filter(func(spawn: Dictionary) -> bool: return not without.has(spawn["effect"]))
 	if not _pending.is_empty():
 		if _viewport == null:
 			_make_viewport()

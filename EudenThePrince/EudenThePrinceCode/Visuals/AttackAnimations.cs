@@ -73,8 +73,12 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
         [typeof(CarbunculusBalletto)] = ("carbunculus_balletto", 0.5f),
         [typeof(ClemensPunishment)] = ("clemens_punishment", 1f),
         [typeof(DriveBuster)] = ("drive_buster", 0.6f),
+        [typeof(RenegadeDragonfall)] = ("renegade_dragonfall", 0.5f), // Bellina's: shown for every character (EffectsForAll)
         [typeof(LightstreamShot)] = ("lightstream_shot", 0.36f), // Manacaster's Burst Shoot
     };
+
+    /// <summary>The ones other characters can have: they keep their own animation, but the effects show too.</summary>
+    private static readonly HashSet<Type> EffectsForAll = [typeof(RenegadeDragonfall)];
 
     /// <summary>Part of the max HP a single hit has to take to knock the Prince away.</summary>
     private const decimal HugeHitRatio = 0.25m;
@@ -107,7 +111,15 @@ public class AttackAnimations() : CustomSingletonModel(HookType.Combat)
             command.WithAttackerAnim(Generic, DragonDelay).OnlyPlayAnimOnce();
             return Task.CompletedTask;
         }
-        if (!IsPrince(attacker)) return Task.CompletedTask;
+        if (!IsPrince(attacker))
+        {
+            if (command.ModelSource?.GetType() is { } card && EffectsForAll.Contains(card))
+            {
+                ModelEffects.PlayAlone(attacker, Named[card].Name);
+                command.WithAttackerAnim(name, Named[card].Delay);
+            }
+            return Task.CompletedTask;
+        }
 
         if (command.ModelSource is { } source && Named.TryGetValue(source.GetType(), out var named))
         {

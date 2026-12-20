@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
@@ -33,11 +34,20 @@ public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, Card
 
     public override string Title => IsUpgraded ? $"{TitleLocString.GetFormattedText()} Lv. {Level}" : base.Title;
 
-    /// <summary>The canonical Dragon Ability it gives. Another Dragon Ultimate for <see cref="Elysium"/>.</summary>
-    public abstract CardModel Ability { get; }
+    /// <summary>
+    /// The canonical Dragon Ability it gives. Another Dragon Ultimate for <see cref="Elysium"/>. Null for a Dragon nobody
+    /// becomes (<see cref="IsShapeshift"/>).
+    /// </summary>
+    public abstract CardModel? Ability { get; }
 
-    /// <summary>The canonical Dragon Ultimate it gives.</summary>
-    public abstract CardModel Ultimate { get; }
+    /// <summary>The canonical Dragon Ultimate it gives. Null for a Dragon nobody becomes.</summary>
+    public abstract CardModel? Ultimate { get; }
+
+    /// <summary>Whether choosing it shapeshifts its owner. If not, <see cref="InsteadOfShapeshifting"/> happens.</summary>
+    public virtual bool IsShapeshift => true;
+
+    /// <summary>What choosing it does when its owner doesn't become it.</summary>
+    public virtual Task InsteadOfShapeshifting(PlayerChoiceContext choiceContext) => Task.CompletedTask;
 
     /// <summary>Its 3D model's scene (scenes/dragon_visuals.gd).</summary>
     public abstract string ModelPath { get; }
@@ -84,6 +94,9 @@ public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, Card
     /// <summary>Its Pact, if it's this one: the Points its owner gains for a good attack or defense (<see cref="UrielsPoints"/>).</summary>
     public virtual decimal PactPoints => 0m;
 
+    /// <summary>Its Pact, if it's this one: Vigor for each buff or debuff its owner gains (<see cref="Dragons.PactVigor"/>).</summary>
+    public virtual decimal PactPowerVigor => 0m;
+
     /// <summary>Whether its Pact replaces the other Dragons' ones.</summary>
     public virtual bool DisablesOtherPacts => false;
 
@@ -93,11 +106,14 @@ public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, Card
     protected override bool IsPlayable => false;
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        new[] { Ability, Ultimate }.Select(canonical => HoverTipFactory.FromCard(canonical, GivesUpgraded(canonical)));
+        new[] { Ability, Ultimate }.OfType<CardModel>().Select(canonical => HoverTipFactory.FromCard(canonical, GivesUpgraded(canonical)));
 
     /// <summary>New copies of its Dragon Ability and Dragon Ultimate, then Cancel Shapeshift, for its owner.</summary>
     public IReadOnlyList<CardModel> CreateSkills(ICombatState combat) =>
-        [CreateSkill(Ability, combat), CreateSkill(Ultimate, combat), combat.CreateCard(ModelDb.Card<CancelShapeshift>(), Owner)];
+    [
+        .. new[] { Ability, Ultimate }.OfType<CardModel>().Select(canonical => CreateSkill(canonical, combat)),
+        combat.CreateCard(ModelDb.Card<CancelShapeshift>(), Owner),
+    ];
 
     /// <summary>A new copy of one of its two cards, upgraded if the Dragon's level is high enough.</summary>
     public CardModel CreateSkill(CardModel canonical, ICombatState combat)
@@ -124,9 +140,9 @@ public abstract class DragonCard(CardRarity rarity) : EudenThePrinceCard(0, Card
         description.Add("UltimatePlus", Plus(Ultimate));
     }
 
-    private string Plus(CardModel canonical)
+    private string Plus(CardModel? canonical)
     {
-        if (!GivesUpgraded(canonical)) return "";
+        if (canonical == null || !GivesUpgraded(canonical)) return "";
         return UpgradePreviewType.IsPreview() && Level == UpgradeLevelOf(canonical) ? "[green]+[/green]" : "+";
     }
 

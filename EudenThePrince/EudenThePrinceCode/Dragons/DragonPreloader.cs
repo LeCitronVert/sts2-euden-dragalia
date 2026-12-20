@@ -19,10 +19,11 @@ public static class DragonPreloader
         // Never while the game loads or leaves a room
         if (!CombatManager.Instance.IsInProgress || CombatManager.Instance.IsOverOrEnding) return;
         if (Shapeshifting.Energy(player) < Shapeshifting.EnergyCost) return;
-        foreach (var dragon in DragonPile.DragonsOf(player)) Start(dragon.ModelPath);
+        foreach (var dragon in DragonPile.DragonsOf(player)) Preload(dragon.ModelPath);
     }
 
-    private static void Start(string path)
+    /// <summary>For a model that isn't a Dragon's, too.</summary>
+    public static void Preload(string path)
     {
         if (Loaded.ContainsKey(path) || Loading.Contains(path)) return;
         // On a single thread (no sub-threads): the game's own loader is known to get stuck with several

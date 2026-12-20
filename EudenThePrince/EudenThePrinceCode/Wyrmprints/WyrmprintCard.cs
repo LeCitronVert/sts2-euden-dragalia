@@ -16,6 +16,9 @@ public abstract class WyrmprintCard(int cost, CardRarity rarity) : EudenThePrinc
     /// <summary>What it does before the first turn, if anything (see <see cref="WyrmprintEvents"/>).</summary>
     public virtual Task OnCombatStart() => Task.CompletedTask;
 
+    /// <summary>At the start of each of its owner's turns, once they drew their cards.</summary>
+    public virtual Task OnTurnStart(PlayerChoiceContext choiceContext) => Task.CompletedTask;
+
     /// <summary>When its owner's HP changed, or the Shapeshift Gauge lost some instead.</summary>
     public virtual Task OnHpChanged() => Task.CompletedTask;
 
